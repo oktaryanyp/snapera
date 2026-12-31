@@ -90,8 +90,11 @@
     body.auth-authenticated #authLoginGate { display: none !important; }
     body.role-booth #btnAdminLock { display: none !important; }
     body.role-booth.booth-locked #btnKioskLogout { display: none !important; }
+    body.role-booth.booth-locked #toastContainer { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+    body.role-booth.booth-locked { user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
     body.role-booth.booth-unlocked #btnKioskLogout { display: inline-flex !important; }
     body.role-admin #btnKioskLogout { display: inline-flex !important; }
+    html.qr-session-mode #boothFullscreenGuard { display: none !important; }
 
     /* Split-Card Login UI */
     .auth-login-shell {

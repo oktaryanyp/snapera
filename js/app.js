@@ -2193,6 +2193,9 @@
     }
 
     function showToast(msg, type = "info") {
+      if (window.__snaperaAuthSession?.role === "booth" && window.__snaperaBoothLocked === true) {
+        return;
+      }
       const container = document.getElementById("toastContainer");
       const el = document.createElement("div");
       const colors = {
@@ -10498,19 +10501,78 @@ Terima kasih sudah berfoto di ${brandName}!`;
           if (window.lucide) lucide.createIcons();
         };
 
+        // Native Popup Blocker while Booth is Locked
+        const __nativeAlert = window.alert.bind(window);
+        const __nativeConfirm = window.confirm.bind(window);
+        const __nativePrompt = window.prompt.bind(window);
+        const __nativeOpen = window.open.bind(window);
+        const isBoothLockedNow = () => window.__snaperaAuthSession?.role === "booth" && booth1State.locked === true;
+
+        window.alert = (m) => { if (isBoothLockedNow()) return; return __nativeAlert(m); };
+        window.confirm = (m) => { if (isBoothLockedNow()) return false; return __nativeConfirm(m); };
+        window.prompt = (m, d) => { if (isBoothLockedNow()) return null; return __nativePrompt(m, d); };
+        window.open = (...args) => { if (isBoothLockedNow()) return null; return __nativeOpen(...args); };
+
+        const requestBoothFullscreen = () => {
+          try {
+            const el = document.documentElement;
+            const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+            if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+              const res = req.call(el, { navigationUI: "hide" });
+              if (res && typeof res.catch === "function") res.catch(() => {});
+            }
+            if (navigator.keyboard && typeof navigator.keyboard.lock === "function") {
+              navigator.keyboard.lock(["Escape", "F11", "Tab", "MetaLeft", "MetaRight"]).catch(() => {});
+            }
+          } catch (_) {}
+        };
+
+        const releaseBoothFullscreen = () => {
+          try {
+            if (navigator.keyboard && typeof navigator.keyboard.unlock === "function") {
+              navigator.keyboard.unlock();
+            }
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+              const ex = document.exitFullscreen || document.webkitExitFullscreen;
+              if (ex) ex.call(document).catch?.(() => {});
+            }
+          } catch (_) {}
+        };
+
+        const syncFullscreenGuard = () => {
+          const guard = document.getElementById("boothFullscreenGuard");
+          if (!guard) return;
+          const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          if (isBoothLockedNow() && !inFs) {
+            guard.classList.remove("hidden");
+            guard.classList.add("flex");
+            if (window.lucide) lucide.createIcons();
+          } else {
+            guard.classList.add("hidden");
+            guard.classList.remove("flex");
+          }
+        };
+
         const applyAuthBodyClasses = () => {
           const sess = window.__snaperaAuthSession;
           const b = document.body;
+          window.__snaperaBoothLocked = !!(sess?.role === "booth" && booth1State.locked);
           b.classList.remove("auth-unauthenticated", "auth-authenticated", "role-admin", "role-booth", "booth-locked", "booth-unlocked");
           if (!sess) {
             b.classList.add("auth-unauthenticated");
+            syncFullscreenGuard();
             return;
           }
           b.classList.add("auth-authenticated");
           if (sess.role === "admin") {
             b.classList.add("role-admin");
+            syncFullscreenGuard();
           } else {
             b.classList.add("role-booth", booth1State.locked ? "booth-locked" : "booth-unlocked");
+            if (!booth1State.locked) {
+              try { if (navigator.keyboard?.unlock) navigator.keyboard.unlock(); } catch (_) {}
+            }
+            syncFullscreenGuard();
           }
         };
 
@@ -10604,7 +10666,9 @@ Terima kasih sudah berfoto di ${brandName}!`;
             await persistBooth1Cloud({ online: false });
           }
           window.__snaperaAuthSession = null;
+          window.__snaperaBoothLocked = false;
           try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
+          releaseBoothFullscreen();
           switchAppMode("kiosk");
           applyAuthBodyClasses();
           showToast("Berhasil keluar ke halaman login.", "info");
@@ -10645,14 +10709,18 @@ Terima kasih sudah berfoto di ${brandName}!`;
             document.getElementById("authInputPassword").value = "";
 
             if (acc.role === "booth") {
+              // Trigger fullscreen synchronously within user submit gesture
+              booth1State.locked = true;
+              window.__snaperaBoothLocked = true;
+              requestBoothFullscreen();
               if (state?.admin) state.admin.activeBoothName = "Booth 1";
               const topBooth = document.getElementById("adminTopBoothText");
               if (topBooth) topBooth.textContent = "Booth 1";
-              await persistBooth1Cloud({ locked: true, online: true });
               switchAppMode("kiosk");
               setScreen("welcome");
               applyAuthBodyClasses();
-              showToast("Masuk sebagai Booth 1 — Layar otomatis terkunci di Cloud.", "success");
+              await persistBooth1Cloud({ locked: true, online: true });
+              syncFullscreenGuard();
             } else {
               await pullBooth1Rest();
               switchAppMode("kiosk");
@@ -10682,16 +10750,35 @@ Terima kasih sudah berfoto di ${brandName}!`;
         }
 
         window.addEventListener("contextmenu", (e) => {
-          if (window.__snaperaAuthSession?.role === "booth" && booth1State.locked) e.preventDefault();
+          if (isBoothLockedNow()) e.preventDefault();
+        });
+        window.addEventListener("dragstart", (e) => {
+          if (isBoothLockedNow()) e.preventDefault();
         });
         window.addEventListener("keydown", (e) => {
-          if (window.__snaperaAuthSession?.role === "booth" && booth1State.locked) {
-            if (e.key === "Escape" || e.key === "F11" || (e.altKey && e.key === "ArrowLeft")) {
-              e.preventDefault();
-              showToast("🔒 Layar Booth 1 terkunci oleh Admin.", "error");
-            }
+          if (!isBoothLockedNow()) return;
+          const k = (e.key || "").toLowerCase();
+          const blockedKey =
+            k === "escape" || k === "f11" || k === "f12" || k === "f5" ||
+            (e.altKey && (k === "arrowleft" || k === "arrowright" || k === "f4")) ||
+            ((e.ctrlKey || e.metaKey) && ["r", "p", "s", "f", "u", "w", "t", "n", "l", "k"].includes(k)) ||
+            ((e.ctrlKey || e.metaKey) && e.shiftKey && ["i", "j", "c"].includes(k));
+          if (blockedKey) {
+            e.preventDefault();
+            e.stopPropagation();
           }
-        });
+        }, true);
+
+        document.addEventListener("fullscreenchange", syncFullscreenGuard);
+        document.addEventListener("webkitfullscreenchange", syncFullscreenGuard);
+
+        const fsGuardEl = document.getElementById("boothFullscreenGuard");
+        if (fsGuardEl) {
+          fsGuardEl.addEventListener("click", () => {
+            requestBoothFullscreen();
+            setTimeout(syncFullscreenGuard, 150);
+          });
+        }
 
         window.addEventListener("storage", (e) => {
           if (e.key === BOOTH1_STATE_KEY && e.newValue) {

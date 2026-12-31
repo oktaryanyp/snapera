@@ -1848,6 +1848,20 @@
     </div>
   </div>
 
+  <!-- Booth Fullscreen Lock Guard (Hanya muncul jika Booth 1 terkunci & keluar dari fullscreen) -->
+  <div id="boothFullscreenGuard" class="hidden fixed inset-0 z-[90] bg-[#140e3d]/80 backdrop-blur-md flex-col items-center justify-center p-6 text-center text-white cursor-pointer select-none">
+    <div class="w-16 h-16 rounded-3xl bg-white/15 border border-white/25 flex items-center justify-center mb-4 shadow-xl">
+      <i data-lucide="maximize-2" class="w-8 h-8 text-white"></i>
+    </div>
+    <h2 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">Mode Layar Penuh Booth Terkunci</h2>
+    <p class="text-xs sm:text-sm text-indigo-100/85 font-medium max-w-sm mt-2">
+      Sentuh di mana saja pada layar untuk kembali ke mode layar penuh photobooth.
+    </p>
+    <button type="button" id="btnResumeBoothFullscreen" class="mt-5 px-7 py-3 rounded-full bg-white text-[#1d1654] font-display font-extrabold text-sm shadow-lg active:scale-95 transition">
+      Kembali ke Layar Penuh
+    </button>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[75] flex flex-col gap-2 pointer-events-none"></div>
 
