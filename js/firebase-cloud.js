@@ -48,40 +48,55 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
       projectId: firebaseConfig.projectId,
 
       async uploadSessionFiles({ id, label, time, createdAt, pngBlob, gifBlob, pngDataUrl, gifDataUrl }) {
-        // 1) Try Firebase Storage first for full-resolution HD PNG & Live GIF files
-        try {
-          let pngUrl = "";
-          let gifUrl = "";
-          if (pngBlob) {
-            const pRef = storageRef(storage, `sessions/${id}/photo.png`);
-            await withTimeout(uploadBytes(pRef, pngBlob, { contentType: "image/png" }), 15000);
-            pngUrl = await withTimeout(getDownloadURL(pRef), 8000);
-          }
-          if (gifBlob) {
-            const gRef = storageRef(storage, `sessions/${id}/live.gif`);
-            await withTimeout(uploadBytes(gRef, gifBlob, { contentType: "image/gif" }), 15000);
-            gifUrl = await withTimeout(getDownloadURL(gRef), 8000);
-          }
-          await withTimeout(setDoc(doc(db, "snapera_sessions", id), {
-            id, label, time, createdAt, pngUrl, gifUrl, storageMode: "storage"
-          }), 10000);
-          return { ok: true, mode: "storage", pngUrl, gifUrl };
-        } catch (storageErr) {
-          // 2) Fallback: save directly to Cloud Firestore (staying safely under 1MB document limit)
-          try {
-            const compactPng = pngDataUrl ? await compressDataUrlForFirestore(pngDataUrl, 450, 0.8) : "";
-            const compactGif = (gifDataUrl && gifDataUrl.length < 520000) ? gifDataUrl : compactPng;
-            await withTimeout(setDoc(doc(db, "snapera_sessions", id), {
-              id, label, time, createdAt,
-              pngUrl: compactPng,
-              gifUrl: compactGif,
-              storageMode: "firestore"
-            }), 10000);
-            return { ok: true, mode: "firestore", pngUrl: compactPng, gifUrl: compactGif };
-          } catch (fsErr) {
-            return { ok: false, error: fsErr?.message || storageErr?.message || "cloud_error" };
-          }
+        // 1) Write compact preview to Cloud Firestore IMMEDIATELY (<1s, guaranteed <800KB)
+        //    so Admin Gallery & Visitor Gallery sync in REAL TIME across all devices right away!
+        let compactPng = pngDataUrl ? await compressDataUrlForFirestore(pngDataUrl, 360, 0.78) : "";
+        if (compactPng.length > 350000) {
+          compactPng = await compressDataUrlForFirestore(pngDataUrl, 280, 0.68);
         }
+        const safeGifBudget = Math.max(0, 760000 - compactPng.length);
+        const compactGif = (gifDataUrl && gifDataUrl.length <= safeGifBudget) ? gifDataUrl : compactPng;
+
+        try {
+          await withTimeout(setDoc(doc(db, "snapera_sessions", id), {
+            id, label, time, createdAt,
+            pngUrl: compactPng,
+            gifUrl: compactGif,
+            storageMode: "firestore"
+          }), 10000);
+        } catch (fsErr) {
+          console.error("Firestore save failed:", fsErr);
+          return { ok: false, error: fsErr?.code || fsErr?.message || "firestore_error" };
+        }
+
+        // 2) Non-blocking upgrade: try uploading full HD PNG & Live GIF to Firebase Storage
+        (async () => {
+          try {
+            let pngUrl = "";
+            let gifUrl = "";
+            if (pngBlob) {
+              const pRef = storageRef(storage, `sessions/${id}/photo.png`);
+              await withTimeout(uploadBytes(pRef, pngBlob, { contentType: "image/png" }), 12000);
+              pngUrl = await withTimeout(getDownloadURL(pRef), 6000);
+            }
+            if (gifBlob) {
+              const gRef = storageRef(storage, `sessions/${id}/live.gif`);
+              await withTimeout(uploadBytes(gRef, gifBlob, { contentType: "image/gif" }), 12000);
+              gifUrl = await withTimeout(getDownloadURL(gRef), 6000);
+            }
+            if (pngUrl || gifUrl) {
+              await setDoc(doc(db, "snapera_sessions", id), {
+                ...(pngUrl ? { pngUrl } : {}),
+                ...(gifUrl ? { gifUrl } : {}),
+                storageMode: "storage"
+              }, { merge: true });
+            }
+          } catch (_) {
+            // Storage not enabled (e.g. Spark free plan) — Firestore realtime sync already succeeded!
+          }
+        })();
+
+        return { ok: true, mode: "firestore", pngUrl: compactPng, gifUrl: compactGif };
       },
 
       async getSessionFromCloud(sessionId) {
@@ -130,17 +145,22 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
         }
       },
 
-      subscribeSessions(onSessions) {
+      subscribeSessions(onSessions, onError) {
         try {
-          const q = query(collection(db, "snapera_sessions"), orderBy("createdAt", "desc"), limit(100));
-          return onSnapshot(q, (snap) => {
+          // Listen directly to collection without requiring any custom index, then sort client-side!
+          return onSnapshot(collection(db, "snapera_sessions"), (snap) => {
             const list = [];
             snap.forEach(d => list.push({ ...d.data(), cloudSaved: true }));
-            onSessions(list);
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            onSessions(list.slice(0, 100));
           }, (err) => {
-            console.warn("Firestore sync error:", err?.message || err);
+            console.warn("Firestore realtime sync error:", err?.code || err?.message || err);
+            if (typeof onError === "function") onError(err);
           });
-        } catch (_) { return () => {}; }
+        } catch (err) {
+          if (typeof onError === "function") onError(err);
+          return () => {};
+        }
       }
     };
 

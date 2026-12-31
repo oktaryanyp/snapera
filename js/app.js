@@ -7729,9 +7729,48 @@
       });
 
       // Gallery
+      const updateGalleryCloudStatus = (text, tone = "ok") => {
+        const el = document.getElementById("adminGalleryCloudStatus");
+        if (!el) return;
+        el.textContent = text;
+        el.className = tone === "ok"
+          ? "px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold"
+          : tone === "err"
+            ? "px-3 py-1.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold"
+            : "px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold";
+      };
+
+      const btnSyncGal = document.getElementById("btnSyncAdminGallery");
+      if (btnSyncGal) {
+        btnSyncGal.addEventListener("click", async () => {
+          if (!window.SnaperaCloud || !window.SnaperaCloud.fetchAllSessions) {
+            showToast("Firebase Cloud sedang memuat...", "info");
+            return;
+          }
+          updateGalleryCloudStatus("☁️ Menyinkronkan...", "warn");
+          try {
+            const fresh = await window.SnaperaCloud.fetchAllSessions();
+            state.admin.gallery = fresh;
+            renderAdminGallery();
+            updateGalleryCloudStatus(`🟢 Realtime Aktif (${fresh.length} sesi)`, "ok");
+            showToast(`Galeri tersinkron: ${fresh.length} sesi dari Firebase.`, "success");
+          } catch (err) {
+            const msg = err?.code || err?.message || "Akses ditolak";
+            updateGalleryCloudStatus(`🔴 Gagal Sync (${msg})`, "err");
+            showToast("Gagal sinkron Firestore. Periksa Rules di Firebase Console.", "warn");
+          }
+        });
+      }
+
       document.getElementById("btnClearAdminGallery").addEventListener("click", () => {
+        const toDelete = [...state.admin.gallery];
         state.admin.gallery = [];
         renderAdminGallery();
+        if (window.SnaperaCloud && window.SnaperaCloud.deleteSessionFromCloud) {
+          toDelete.forEach(item => {
+            if (item && item.id) window.SnaperaCloud.deleteSessionFromCloud(item.id).catch(() => {});
+          });
+        }
         showToast("Galeri arsip dikosongkan.", "info");
       });
 
@@ -8260,9 +8299,13 @@
             if (!localItem.cloudSaved && !byId.has(localItem.id)) byId.set(localItem.id, localItem);
           });
           state.admin.gallery = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 100);
+          updateGalleryCloudStatus(`🟢 Realtime Aktif (${cloudSessions.length} sesi)`, "ok");
           if (state.mode === "admin") renderAdminGallery();
           const microModal = document.getElementById("modalMicrosite");
           if (microModal && !microModal.classList.contains("hidden")) renderMicrositeGalleryThumbs();
+        }, (err) => {
+          const code = err?.code || err?.message || "permission-denied";
+          updateGalleryCloudStatus(`🔴 Firestore Error: ${code}`, "err");
         });
 
         // If opened via QR Code (?session=GAL-...), load and show customer's real cloud softfile!
