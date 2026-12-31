@@ -508,6 +508,10 @@
                   <div></div>
                 </div>
               </div>
+
+              <button id="btnResetPhotoEdit" type="button" class="w-full py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-700 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset ke Posisi Semula
+              </button>
             </div>
 
             <div id="overlayControlsBox" class="hidden flex-col gap-3.5">
@@ -540,6 +544,10 @@
                   <button type="button" data-ov-align="right" class="py-1.5 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700 transition active:scale-95">Kanan</button>
                 </div>
               </div>
+
+              <button type="button" id="btnResetOverlayEdit" class="w-full py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Posisi &amp; Ukuran
+              </button>
 
               <div class="grid grid-cols-2 gap-1.5">
                 <button type="button" id="btnDuplicateOverlay" class="py-2.5 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
@@ -603,7 +611,7 @@
 
               <div id="wiz-bg" class="wiz-pane hidden flex-col gap-3">
                 <div class="text-xs text-zinc-600 font-medium">Ubah warna dasar atau motif frame kapan saja.</div>
-                <div id="editorBgGrid" class="grid grid-cols-2 gap-2.5"></div>
+                <div id="editorBgGrid" class="grid grid-cols-2 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
               </div>
 
               <div id="wiz-decor" class="wiz-pane hidden flex-col gap-3">

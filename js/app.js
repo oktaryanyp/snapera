@@ -3,7 +3,7 @@
        ================================================================ */
     const STORAGE_KEY = "snapera_kiosk_state_v11";
 
-    const REMOVED_DUPLICATE_FRAME_IDS = new Set(["ed_moments2_dark", "ed_collage4_dark", "ed_side3_dark", "ed_grid6_dark", "ed_split4_dark", "ed_tags3_dark", "ed_details3_dark", "cl_strip3_dark", "cl_strip4_dark", "th_wavy_white3", "social_playlist_light3", "th_maroon_heart", "tkt_blue_movie4", "social_playlist_dark3", "tr_lace_heart4", "tr_gallery_frames3", "tr_baroque_gold3", "tr_collage_kitchen3", "tr_collage_pop3"]);
+    const REMOVED_DUPLICATE_FRAME_IDS = new Set(["ed_moments2_dark", "ed_collage4_dark", "ed_side3_dark", "ed_grid6_dark", "ed_split4_dark", "ed_tags3_dark", "ed_details3_dark", "cl_strip3_dark", "cl_strip4_dark", "th_wavy_white3", "social_playlist_light3", "th_maroon_heart", "tkt_blue_movie4", "social_playlist_dark3", "tr_lace_heart4", "tr_gallery_frames3", "tr_baroque_gold3", "tr_collage_kitchen3", "tr_collage_pop3", "tk_music_crimson"]);
     const DEFAULT_LAYOUTS = [
       /* ========== 1. EDITORIAL MINIMAL (3x8 Photostrip, Tanpa Unsur Natal) ========== */
       {
@@ -862,25 +862,6 @@
           { x: 186, y: 568, w: 146, h: 276, shape: "sharp", r: 0 }
         ]
       },
-      {
-        id: "tk_music_crimson",
-        category: "Tiket & Sosial",
-        name: "Now Playing Crimson 3-Cut",
-        desc: "3 pose rounded • Kartu pemutar musik gelap di atas gradien crimson",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "tk_music_crimson",
-        darkMode: true,
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 40, y: 46, w: 280, h: 204, shape: "round", r: 16 },
-          { x: 40, y: 264, w: 280, h: 204, shape: "round", r: 16 },
-          { x: 40, y: 482, w: 280, h: 204, shape: "round", r: 16 }
-        ]
-      },
       /* ========== BATCH 4: KOLEKSI 16 TEMPLATE REFERENSI BARU ========== */
       {
         id: "tr_mspaint3",
@@ -1079,25 +1060,6 @@
         slots: [
           { x: 32, y: 80, w: 296, h: 378, shape: "round", r: 10 },
           { x: 32, y: 502, w: 296, h: 378, shape: "round", r: 10 }
-        ]
-      },
-      {
-        id: "social_spotify_dark3",
-        category: "Tiket & Sosial",
-        name: "Dark Music Player 3-Cut",
-        desc: "3 pose pemutar musik gelap estetik • Tombol play & progres",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "social_spotify_dark3",
-        darkMode: true,
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 24, y: 40, w: 312, h: 238, shape: "sharp", r: 0 },
-          { x: 24, y: 292, w: 312, h: 238, shape: "sharp", r: 0 },
-          { x: 24, y: 544, w: 312, h: 238, shape: "sharp", r: 0 }
         ]
       },
       {
@@ -1317,15 +1279,32 @@
 
     const BACKGROUNDS = [
       { id: "frameDefault", name: "Bawaan Frame", type: "theme", preview: "linear-gradient(135deg,#0024c3 0%,#a855f7 50%,#fde047 100%)", textCol: "#12121a" },
+      // Viral TikTok Solid Aesthetic
       { id: "white", name: "Pure White", type: "solid", value: "#ffffff", textCol: "#12121a" },
-      { id: "pastelPink", name: "Pastel Blush", type: "solid", value: "#ffd6e7", textCol: "#591c37" },
+      { id: "butterYellow", name: "Butter Yellow", type: "solid", value: "#fef08a", textCol: "#713f12" },
+      { id: "coquettePink", name: "Coquette Pink", type: "solid", value: "#ffd6e7", textCol: "#591c37" },
+      { id: "matchaLatte", name: "Matcha Latte", type: "solid", value: "#cfe1b9", textCol: "#283618" },
+      { id: "babyBlue", name: "Baby Blue", type: "solid", value: "#cfe8ff", textCol: "#1e3a8a" },
       { id: "lavender", name: "Soft Lavender", type: "solid", value: "#e9d8fd", textCol: "#3c1e66" },
       { id: "cream", name: "Warm Cream", type: "solid", value: "#fff3d6", textCol: "#5c4014" },
+      { id: "cherryBurgundy", name: "Cherry Burgundy", type: "solid", value: "#6d1429", textCol: "#ffffff" },
+      { id: "mochaEspresso", name: "Mocha Espresso", type: "solid", value: "#4a3525", textCol: "#ffffff" },
+      { id: "cobaltBlue", name: "Cobalt Blue", type: "solid", value: "#1d4ed8", textCol: "#ffffff" },
       { id: "noir", name: "Midnight Noir", type: "solid", value: "#16161c", textCol: "#ffffff" },
-      { id: "royalBlue", name: "Snapera Blue", type: "solid", value: "#0024c3", textCol: "#ffffff" },
-      { id: "gradAura", name: "Aura Gradient", type: "gradient", colors: ["#ffc8dd", "#cdb4db", "#bde0fe"], textCol: "#2b1d3d" },
+      // Viral TikTok Gradients
+      { id: "gradAura", name: "Aura Dream", type: "gradient", colors: ["#ffafcc", "#cdb4db", "#a2d2ff"], textCol: "#2b1d3d" },
       { id: "gradSunset", name: "Peach Sunset", type: "gradient", colors: ["#ffcdb2", "#ffb4a2", "#e5989b"], textCol: "#4a1c24" },
-      { id: "checker", name: "Y2K Checker", type: "checker", c1: "#fff0f6", c2: "#ffc2dc", textCol: "#4a1530" },
+      { id: "gradChrome", name: "Chrome Silver", type: "gradient", colors: ["#f4f4f5", "#cbd5e1", "#e2e8f0"], textCol: "#18181b" },
+      { id: "gradBerry", name: "Berry Aura", type: "gradient", colors: ["#fda4af", "#c084fc", "#818cf8"], textCol: "#2e1065" },
+      // Viral Kotak Catur (Checkerboard)
+      { id: "checkerBw", name: "Catur Hitam Putih", type: "checker", c1: "#ffffff", c2: "#18181b", textCol: "#12121a" },
+      { id: "checkerPink", name: "Catur Pink Y2K", type: "checker", c1: "#fff0f6", c2: "#ff9ebb", textCol: "#4a1530" },
+      { id: "checkerBlue", name: "Catur Biru", type: "checker", c1: "#eff6ff", c2: "#3b82f6", textCol: "#1e3a8a" },
+      { id: "checkerMatcha", name: "Catur Matcha", type: "checker", c1: "#f4f9ed", c2: "#84a98c", textCol: "#283618" },
+      { id: "checkerButter", name: "Catur Butter", type: "checker", c1: "#fefce8", c2: "#facc15", textCol: "#713f12" },
+      { id: "checkerCherry", name: "Catur Cherry", type: "checker", c1: "#fff1f2", c2: "#9f1239", textCol: "#881337" },
+      { id: "checkerLilac", name: "Catur Lilac", type: "checker", c1: "#f5f3ff", c2: "#a78bfa", textCol: "#3b0764" },
+      // Cute Patterns
       { id: "polka", name: "Sky Polka", type: "polka", c1: "#e0f2fe", c2: "#93c5fd", textCol: "#1e3a8a" },
       { id: "hearts", name: "Mini Hearts", type: "hearts", c1: "#fff5f7", c2: "#f472b6", textCol: "#831843" }
     ];
@@ -2652,7 +2631,7 @@
         // Film & Cinema
         "film_grid_double6",
         // Tiket & Sosial
-        "tkt_lace_oval3", "tkt_train3", "tkt_menes_be4", "tkt_snack_pack3", "tkt_hello_receipt2", "social_spotify_dark3",
+        "tkt_lace_oval3", "tkt_train3", "tkt_menes_be4", "tkt_snack_pack3", "tkt_hello_receipt2",
         // Strip Klasik
         "cl_stamp_clip3"
       ];
@@ -6860,7 +6839,11 @@ if (t === "ed_moments2") {
           active ? "border-[#12121a] bg-white shadow-sm" : "border-transparent bg-white/70 hover:bg-white"
         }`;
         let swatchStyle = `background:${bg.value || bg.c1}`;
-        if (bg.type === "gradient") swatchStyle = `background:linear-gradient(135deg, ${bg.colors.join(",")})`;
+        if (bg.type === "theme" && bg.preview) swatchStyle = `background:${bg.preview}`;
+        else if (bg.type === "gradient") swatchStyle = `background:linear-gradient(135deg, ${bg.colors.join(",")})`;
+        else if (bg.type === "checker") swatchStyle = `background:repeating-conic-gradient(${bg.c1} 0% 25%, ${bg.c2} 0% 50%) 50% / 10px 10px`;
+        else if (bg.type === "polka") swatchStyle = `background:radial-gradient(${bg.c2} 28%, ${bg.c1} 30%) 0 0 / 9px 9px`;
+        else if (bg.type === "hearts") swatchStyle = `background:radial-gradient(${bg.c2} 25%, ${bg.c1} 27%) 0 0 / 10px 10px`;
         btn.innerHTML = `
           <span class="w-7 h-7 rounded-xl border border-black/10 shrink-0" style="${swatchStyle}"></span>
           <span class="text-xs font-bold text-zinc-800 truncate">${bg.name}</span>
@@ -7009,11 +6992,6 @@ if (t === "ed_moments2") {
     }
 
     function drawFrameBackground(ctx, bg, w, h, customBg) {
-      if (customBg && state.editor.bgId === "pastelPink") {
-        ctx.fillStyle = customBg;
-        ctx.fillRect(0, 0, w, h);
-        return;
-      }
       if (bg.type === "solid") {
         ctx.fillStyle = bg.value;
         ctx.fillRect(0, 0, w, h);
@@ -9129,6 +9107,33 @@ Terima kasih sudah berfoto di ${brandName}!`;
         const tf = state.editor.slotTransforms[state.editor.selectedSlotIdx];
         if (tf) { tf.offsetX = 0; tf.offsetY = 0; renderEditorCanvas(); }
       });
+      const resetPhotoBtn = document.getElementById("btnResetPhotoEdit");
+      if (resetPhotoBtn) {
+        resetPhotoBtn.addEventListener("click", () => {
+          const idx = state.editor.selectedSlotIdx;
+          state.editor.slotTransforms[idx] = { scale: 1, rotate: 0, flipX: false, offsetX: 0, offsetY: 0 };
+          playTone(460, 0.06);
+          syncLeftControls();
+          renderEditorCanvas();
+          showToast(`Edit Foto (Slot ${idx + 1}) dikembalikan ke posisi semula.`, "info");
+        });
+      }
+      const resetOvBtn = document.getElementById("btnResetOverlayEdit");
+      if (resetOvBtn) {
+        resetOvBtn.addEventListener("click", () => {
+          const ov = state.editor.overlays.find(o => o.id === state.editor.selectedOverlayId);
+          if (!ov) return;
+          const layout = getCurrentLayout();
+          ov.x = Math.round((layout.canvasW || 360) / 2);
+          ov.y = Math.round((layout.canvasH || 960) / 2);
+          ov.rot = 0;
+          ov.size = ov.type === "text" ? 28 : 88;
+          playTone(460, 0.06);
+          syncLeftControls();
+          renderEditorCanvas();
+          showToast("Posisi & ukuran objek dikembalikan ke semula.", "info");
+        });
+      }
       document.querySelectorAll(".nudge-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const [dx, dy] = btn.dataset.nudge.split(",").map(Number);
