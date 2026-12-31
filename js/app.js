@@ -7333,9 +7333,63 @@
         else if (state.screen === "editor") setScreen("capture");
       });
 
+      const ADMIN_PASSWORD = "123123";
+      const openAdminLoginModal = () => {
+        const modal = document.getElementById("modalAdminLogin");
+        const inp = document.getElementById("inputAdminPassword");
+        const err = document.getElementById("adminLoginError");
+        if (inp) inp.value = "";
+        if (err) err.classList.add("hidden");
+        if (modal) modal.classList.remove("hidden");
+        setTimeout(() => { if (inp) inp.focus(); }, 60);
+      };
+      const closeAdminLoginModal = () => {
+        const modal = document.getElementById("modalAdminLogin");
+        if (modal) modal.classList.add("hidden");
+      };
+      const submitAdminLogin = () => {
+        const inp = document.getElementById("inputAdminPassword");
+        const err = document.getElementById("adminLoginError");
+        const val = (inp ? inp.value : "").trim();
+        if (val === ADMIN_PASSWORD) {
+          playSuccessChime();
+          closeAdminLoginModal();
+          switchAppMode("admin");
+        } else {
+          playTone(220, 0.12, "sawtooth", 0.08);
+          if (err) err.classList.remove("hidden");
+          if (inp) { inp.value = ""; inp.focus(); }
+        }
+      };
+
       document.getElementById("btnAdminLock").addEventListener("click", () => {
         playTone(540, 0.06);
-        switchAppMode("admin");
+        openAdminLoginModal();
+      });
+      document.getElementById("btnCancelAdminLogin").addEventListener("click", closeAdminLoginModal);
+      document.getElementById("btnSubmitAdminLogin").addEventListener("click", submitAdminLogin);
+      document.getElementById("inputAdminPassword").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitAdminLogin();
+        else if (e.key === "Escape") closeAdminLoginModal();
+      });
+      document.querySelectorAll(".admin-pin-key").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const inp = document.getElementById("inputAdminPassword");
+          const err = document.getElementById("adminLoginError");
+          if (err) err.classList.add("hidden");
+          if (inp && inp.value.length < 12) {
+            playTone(520, 0.03);
+            inp.value += btn.dataset.pinKey;
+          }
+        });
+      });
+      document.getElementById("btnAdminPinClear").addEventListener("click", () => {
+        const inp = document.getElementById("inputAdminPassword");
+        if (inp) inp.value = "";
+      });
+      document.getElementById("btnAdminPinBack").addEventListener("click", () => {
+        const inp = document.getElementById("inputAdminPassword");
+        if (inp) inp.value = inp.value.slice(0, -1);
       });
 
       document.getElementById("btnStartSession").addEventListener("click", () => {
@@ -7555,20 +7609,41 @@
       document.querySelectorAll(".review-tab").forEach(b => b.addEventListener("click", () => { playTone(500, 0.04); setReviewTab(b.dataset.reviewTab); }));
       document.getElementById("btnDownloadPng").addEventListener("click", exportHighResPNG);
       document.getElementById("btnDownloadGif").addEventListener("click", exportRealGIF);
-      document.getElementById("btnOpenMicrositeModal").addEventListener("click", () => {
-        const mainUrl = state.review.pngDataUrl || "";
-        document.getElementById("micrositeMainImg").src = mainUrl;
+      function renderMicrositeGalleryThumbs() {
         const thumbRow = document.getElementById("micrositeThumbRow");
+        const mainImg = document.getElementById("micrositeMainImg");
+        if (!thumbRow || !mainImg) return;
         thumbRow.innerHTML = "";
-        const items = [mainUrl, state.review.gifObjectUrl, ...state.capturedPhotos.filter(Boolean).map(p => p.src)].filter(Boolean);
-        items.forEach(u => {
+
+        const currentItems = [
+          state.review.pngDataUrl,
+          state.review.gifObjectUrl,
+          ...state.capturedPhotos.filter(Boolean).map(p => p.src)
+        ].filter(Boolean);
+        const cloudItems = state.admin.gallery.flatMap(g => [g.pngUrl, g.gifUrl]).filter(Boolean);
+        const allUrls = Array.from(new Set([...currentItems, ...cloudItems])).slice(0, 50);
+
+        if (!mainImg.src && allUrls.length) mainImg.src = allUrls[0];
+        allUrls.forEach(u => {
           const im = document.createElement("img");
           im.src = u;
           im.className = "w-11 h-11 rounded-lg object-cover border-2 border-zinc-700 hover:border-pink-400 cursor-pointer shrink-0";
-          im.addEventListener("click", () => { document.getElementById("micrositeMainImg").src = u; });
+          im.addEventListener("click", () => { mainImg.src = u; });
           thumbRow.appendChild(im);
         });
+      }
+
+      document.getElementById("btnOpenMicrositeModal").addEventListener("click", async () => {
+        document.getElementById("micrositeMainImg").src = state.review.pngDataUrl || (state.admin.gallery[0] ? state.admin.gallery[0].pngUrl : "");
+        renderMicrositeGalleryThumbs();
         openModal("modalMicrosite");
+        if (window.SnaperaCloud && window.SnaperaCloud.fetchAllSessions) {
+          const fresh = await window.SnaperaCloud.fetchAllSessions().catch(() => null);
+          if (Array.isArray(fresh) && fresh.length) {
+            state.admin.gallery = fresh;
+            renderMicrositeGalleryThumbs();
+          }
+        }
       });
       document.getElementById("btnCloseMicrosite").addEventListener("click", () => closeModal("modalMicrosite"));
       document.getElementById("btnMicrositeDownload").addEventListener("click", exportHighResPNG);
@@ -8182,10 +8257,12 @@
           const byId = new Map();
           cloudSessions.forEach(item => byId.set(item.id, { ...item, cloudSaved: true }));
           state.admin.gallery.forEach(localItem => {
-            if (!byId.has(localItem.id)) byId.set(localItem.id, localItem);
+            if (!localItem.cloudSaved && !byId.has(localItem.id)) byId.set(localItem.id, localItem);
           });
-          state.admin.gallery = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 40);
+          state.admin.gallery = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 100);
           if (state.mode === "admin") renderAdminGallery();
+          const microModal = document.getElementById("modalMicrosite");
+          if (microModal && !microModal.classList.contains("hidden")) renderMicrositeGalleryThumbs();
         });
 
         // If opened via QR Code (?session=GAL-...), load and show customer's real cloud softfile!

@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
     import {
-      getFirestore, doc, setDoc, getDoc, deleteDoc, collection,
+      getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, collection,
       query, orderBy, limit, onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
     import {
@@ -115,14 +115,31 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
         } catch (_) { return () => {}; }
       },
 
+      async fetchAllSessions() {
+        try {
+          const q = query(collection(db, "snapera_sessions"), orderBy("createdAt", "desc"), limit(100));
+          const snap = await withTimeout(getDocs(q), 10000);
+          const list = [];
+          snap.forEach(d => list.push({ ...d.data(), cloudSaved: true }));
+          return list;
+        } catch (_) {
+          const snap = await withTimeout(getDocs(collection(db, "snapera_sessions")), 10000);
+          const list = [];
+          snap.forEach(d => list.push({ ...d.data(), cloudSaved: true }));
+          return list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 100);
+        }
+      },
+
       subscribeSessions(onSessions) {
         try {
-          const q = query(collection(db, "snapera_sessions"), orderBy("createdAt", "desc"), limit(30));
+          const q = query(collection(db, "snapera_sessions"), orderBy("createdAt", "desc"), limit(100));
           return onSnapshot(q, (snap) => {
             const list = [];
-            snap.forEach(d => list.push(d.data()));
+            snap.forEach(d => list.push({ ...d.data(), cloudSaved: true }));
             onSessions(list);
-          }, () => {});
+          }, (err) => {
+            console.warn("Firestore sync error:", err?.message || err);
+          });
         } catch (_) { return () => {}; }
       }
     };
