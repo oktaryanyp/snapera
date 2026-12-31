@@ -6435,6 +6435,25 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
       try {
         if (cfg.provider === "webhook" && cfg.webhookUrl) {
+          // Build guaranteed JPG strip + Live GIF + original individual photos array for email attachment
+          let stripJpgBase64 = (state.review.lastUploadPayload && state.review.lastUploadPayload.pngDataUrl) || state.review.pngDataUrl || "";
+          if (stripJpgBase64 && stripJpgBase64.startsWith("data:image/png")) {
+            try {
+              const tmpImg = new Image();
+              await new Promise((res, rej) => { tmpImg.onload = res; tmpImg.onerror = rej; tmpImg.src = stripJpgBase64; });
+              const jc = document.createElement("canvas");
+              jc.width = tmpImg.naturalWidth || 900;
+              jc.height = tmpImg.naturalHeight || 2400;
+              jc.getContext("2d").drawImage(tmpImg, 0, 0);
+              stripJpgBase64 = jc.toDataURL("image/jpeg", 0.92);
+            } catch (_) {}
+          }
+          const gifBase64Payload = (state.review.lastUploadPayload && state.review.lastUploadPayload.gifDataUrl) || state.review.gifDataUrl || "";
+          const rawSingles = (state.review.lastUploadPayload && Array.isArray(state.review.lastUploadPayload.singlePhotos))
+            ? state.review.lastUploadPayload.singlePhotos
+            : [];
+          const photosBase64 = rawSingles.filter(Boolean);
+
           const gasPayload = JSON.stringify({
             to: email,
             subject: emailSubject,
@@ -6442,8 +6461,10 @@ Terima kasih sudah berfoto di ${brandName}!`;
             layoutName,
             downloadLink: shareUrl,
             message: emailMessage,
-            pngBase64: (state.review.lastUploadPayload && state.review.lastUploadPayload.pngDataUrl) || state.review.pngDataUrl || "",
-            gifBase64: (state.review.lastUploadPayload && state.review.lastUploadPayload.gifDataUrl) || state.review.gifDataUrl || "",
+            jpgBase64: stripJpgBase64,
+            pngBase64: stripJpgBase64,
+            gifBase64: gifBase64Payload,
+            photosBase64: photosBase64,
             timestamp: new Date().toISOString()
           });
           const isGasUrl = /script\.google\.com/i.test(cfg.webhookUrl);
@@ -6468,7 +6489,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
           }
           playSuccessChime();
           statusEl.className = "text-[11px] text-emerald-700 font-bold mt-2";
-          statusEl.textContent = `✓ Foto HD & Live GIF otomatis terkirim ke ${email}!`;
+          statusEl.textContent = `✓ File JPG, GIF & foto asli otomatis terkirim ke ${email}!`;
           showToast(`Email otomatis terkirim ke ${email}!`, "success");
         } else if (cfg.provider === "emailjs" && cfg.emailjsService && cfg.emailjsTemplate && cfg.emailjsPublicKey) {
           const resp = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
@@ -7780,13 +7801,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
       const GAS_EMAIL_TEMPLATE = `function doPost(e) {
   var data = JSON.parse(e.postData.contents);
   var attachments = [];
-  if (data.pngBase64) {
-    var pRaw = data.pngBase64.replace(/^data:image\\/\\w+;base64,/, "");
-    var isJpg = data.pngBase64.indexOf("data:image/jpeg") === 0;
+  var stripData = data.jpgBase64 || data.pngBase64 || "";
+  if (stripData) {
+    var sRaw = stripData.replace(/^data:image\\/\\w+;base64,/, "");
     attachments.push(Utilities.newBlob(
-      Utilities.base64Decode(pRaw),
-      isJpg ? "image/jpeg" : "image/png",
-      isJpg ? "snapera-photostrip-HD.jpg" : "snapera-photostrip-HD.png"
+      Utilities.base64Decode(sRaw),
+      "image/jpeg",
+      "snapera-photostrip-HD.jpg"
     ));
   }
   if (data.gifBase64) {
@@ -7797,14 +7818,26 @@ Terima kasih sudah berfoto di ${brandName}!`;
       "snapera-live.gif"
     ));
   }
+  if (Array.isArray(data.photosBase64)) {
+    for (var i = 0; i < data.photosBase64.length; i++) {
+      var pItem = data.photosBase64[i];
+      if (!pItem) continue;
+      var pRaw = pItem.replace(/^data:image\\/\\w+;base64,/, "");
+      attachments.push(Utilities.newBlob(
+        Utilities.base64Decode(pRaw),
+        "image/jpeg",
+        "snapera-foto-asli-" + (i + 1) + ".jpg"
+      ));
+    }
+  }
   MailApp.sendEmail({
     to: data.to,
     subject: data.subject || "Hasil Foto HD — snapera",
-    htmlBody: "<p>Halo! Hasil Photostrip HD & Live GIF kamu dari <b>" + (data.brandName || "snapera") + "</b> sudah terlampir di email ini.</p>" +
-              (data.downloadLink ? "<p>Unduh juga semua <b>foto satuan HD</b> di sini:<br><a href='" + data.downloadLink + "'>" + data.downloadLink + "</a></p>" : ""),
+    htmlBody: "<p>Halo! Semua hasil foto kamu dari <b>" + (data.brandName || "snapera") + "</b> sudah terlampir di email ini (Photostrip JPG, Live GIF, dan semua foto aslinya).</p>" +
+              (data.downloadLink ? "<p>Kamu juga bisa mengunduh ulang semua file di link ini:<br><a href='" + data.downloadLink + "'>" + data.downloadLink + "</a></p>" : ""),
     attachments: attachments
   });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, count: attachments.length })).setMimeType(ContentService.MimeType.JSON);
 }`;
 
       const copyGasBtn = document.getElementById("btnCopyGasScript");
@@ -8598,6 +8631,26 @@ Terima kasih sudah berfoto di ${brandName}!`;
               }
             };
 
+            const ensureJpgDataUrl = async (url) => {
+              if (!url) return "";
+              if (url.startsWith("data:image/jpeg")) return url;
+              try {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+                const c = document.createElement("canvas");
+                c.width = img.naturalWidth || 900;
+                c.height = img.naturalHeight || 2400;
+                const ctx = c.getContext("2d");
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, c.width, c.height);
+                ctx.drawImage(img, 0, 0);
+                return c.toDataURL("image/jpeg", 0.92);
+              } catch (_) {
+                return url;
+              }
+            };
+
             const loadPublicSessionWithRetry = async (attempt = 0) => {
               try {
                 const doc = await window.SnaperaCloud.getSessionFromCloud(sid);
@@ -8612,13 +8665,33 @@ Terima kasih sudah berfoto di ${brandName}!`;
                   return;
                 }
                 const photosList = Array.isArray(doc.photos) ? doc.photos.filter(Boolean) : [];
+                const totalFileCount = (doc.pngUrl ? 1 : 0) + (doc.gifUrl ? 1 : 0) + photosList.length;
                 metaEl.textContent = `${doc.label || "Snapera Strip"} • ${doc.time || ""}`;
+
+                const downloadAllSessionFiles = async () => {
+                  const statusBanner = document.getElementById("pubAutoDlStatus");
+                  if (statusBanner) statusBanner.textContent = `Mengunduh ${totalFileCount} file (JPG, GIF & foto asli)...`;
+                  const stripJpg = await ensureJpgDataUrl(doc.pngUrl);
+                  if (stripJpg) {
+                    await triggerCloudFileDownload(stripJpg, `snapera-${sid}-strip.jpg`);
+                    await new Promise(r => setTimeout(r, 450));
+                  }
+                  if (doc.gifUrl) {
+                    await triggerCloudFileDownload(doc.gifUrl, `snapera-${sid}-live.gif`);
+                    await new Promise(r => setTimeout(r, 450));
+                  }
+                  for (let i = 0; i < photosList.length; i++) {
+                    const photoJpg = await ensureJpgDataUrl(photosList[i]);
+                    await triggerCloudFileDownload(photoJpg, `snapera-${sid}-foto-asli-${i + 1}.jpg`);
+                    await new Promise(r => setTimeout(r, 450));
+                  }
+                  if (statusBanner) statusBanner.textContent = `✓ Selesai! Semua ${totalFileCount} file sudah diunduh. Jika HP memblokir unduhan otomatis, ketuk tombol Unduh Semua di bawah.`;
+                };
 
                 const singlePhotosHtml = photosList.length ? `
                   <div class="w-full pt-2 border-t border-zinc-100 text-left">
                     <div class="flex items-center justify-between mb-2">
-                      <span class="text-xs font-extrabold text-zinc-800">Foto Satuan HD (${photosList.length})</span>
-                      ${photosList.length > 1 ? `<button type="button" id="btnPubDlAllSingles" class="px-3 py-1 rounded-full bg-zinc-900 text-white text-[11px] font-bold active:scale-95">Unduh Semua</button>` : ""}
+                      <span class="text-xs font-extrabold text-zinc-800">Foto Asli Satuan (${photosList.length})</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
                       ${photosList.map((pUrl, i) => `
@@ -8632,10 +8705,16 @@ Terima kasih sudah berfoto di ${brandName}!`;
                 ` : "";
 
                 bodyEl.innerHTML = `
+                  <div id="pubAutoDlStatus" class="w-full px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+                    Menyiapkan unduhan otomatis (${totalFileCount} file: JPG, GIF &amp; foto asli)...
+                  </div>
+                  <button type="button" id="btnPubDlAllEverything" class="w-full py-3 rounded-full bg-[#12121a] hover:bg-zinc-800 text-white text-xs font-extrabold shadow-md active:scale-95 transition">
+                    ↓ Unduh Semua File (JPG + GIF + Foto Asli)
+                  </button>
                   <div class="w-full grid grid-cols-2 gap-2.5 bg-zinc-50 p-3 rounded-2xl">
                     <div class="flex flex-col items-center gap-1.5">
-                      <span class="text-[10px] font-extrabold uppercase text-zinc-500">Photostrip HD</span>
-                      <img src="${doc.pngUrl || ""}" alt="Foto HD" class="max-h-60 w-auto rounded-none shadow ring-1 ring-black/10" />
+                      <span class="text-[10px] font-extrabold uppercase text-zinc-500">Photostrip JPG</span>
+                      <img src="${doc.pngUrl || ""}" alt="Foto JPG" class="max-h-60 w-auto rounded-none shadow ring-1 ring-black/10" />
                     </div>
                     <div class="flex flex-col items-center gap-1.5">
                       <span class="text-[10px] font-extrabold uppercase text-pink-600">Live GIF</span>
@@ -8643,34 +8722,28 @@ Terima kasih sudah berfoto di ${brandName}!`;
                     </div>
                   </div>
                   <div class="w-full grid grid-cols-2 gap-2">
-                    <button type="button" id="btnPubDlPng" class="btn-primary py-2.5 rounded-full text-xs font-extrabold text-center active:scale-95">Unduh IMG HD</button>
-                    <button type="button" id="btnPubDlGif" class="py-2.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold text-center active:scale-95">Unduh Live GIF</button>
+                    <button type="button" id="btnPubDlPng" class="btn-primary py-2.5 rounded-full text-xs font-extrabold text-center active:scale-95">Unduh JPG</button>
+                    <button type="button" id="btnPubDlGif" class="py-2.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold text-center active:scale-95">Unduh GIF</button>
                   </div>
                   ${singlePhotosHtml}
                 `;
 
-                const stripExt = (doc.pngUrl || "").startsWith("data:image/jpeg") ? "jpg" : "png";
+                const dlAllEverythingBtn = document.getElementById("btnPubDlAllEverything");
+                if (dlAllEverythingBtn) dlAllEverythingBtn.addEventListener("click", downloadAllSessionFiles);
                 const dlPngBtn = document.getElementById("btnPubDlPng");
-                if (dlPngBtn) dlPngBtn.addEventListener("click", () => triggerCloudFileDownload(doc.pngUrl, `snapera-${sid}-strip-HD.${stripExt}`));
+                if (dlPngBtn) dlPngBtn.addEventListener("click", async () => triggerCloudFileDownload(await ensureJpgDataUrl(doc.pngUrl), `snapera-${sid}-strip.jpg`));
                 const dlGifBtn = document.getElementById("btnPubDlGif");
                 if (dlGifBtn) dlGifBtn.addEventListener("click", () => triggerCloudFileDownload(doc.gifUrl || doc.pngUrl, `snapera-${sid}-live.gif`));
 
                 bodyEl.querySelectorAll(".btn-pub-dl-single").forEach(btn => {
-                  btn.addEventListener("click", () => {
+                  btn.addEventListener("click", async () => {
                     const idx = Number(btn.dataset.singleIdx);
-                    if (photosList[idx]) triggerCloudFileDownload(photosList[idx], `snapera-${sid}-foto-${idx + 1}-HD.jpg`);
+                    if (photosList[idx]) triggerCloudFileDownload(await ensureJpgDataUrl(photosList[idx]), `snapera-${sid}-foto-asli-${idx + 1}.jpg`);
                   });
                 });
 
-                const dlAllBtn = document.getElementById("btnPubDlAllSingles");
-                if (dlAllBtn) {
-                  dlAllBtn.addEventListener("click", async () => {
-                    for (let i = 0; i < photosList.length; i++) {
-                      await triggerCloudFileDownload(photosList[i], `snapera-${sid}-foto-${i + 1}-HD.jpg`);
-                      await new Promise(r => setTimeout(r, 350));
-                    }
-                  });
-                }
+                // Automatically trigger downloading ALL files right after scanning QR!
+                setTimeout(() => { downloadAllSessionFiles().catch(() => {}); }, 350);
               } catch (_) {
                 if (attempt < 4) {
                   setTimeout(() => loadPublicSessionWithRetry(attempt + 1), 1500);
