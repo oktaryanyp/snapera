@@ -6099,167 +6099,187 @@
        12. REVIEW SCREEN — REAL PNG, REAL GIF89a & REAL EMAIL DELIVERY
        ================================================================ */
     async function buildRealSessionArtifacts() {
-      // 1) High-Res Photostrip PNG (900x2400 — 300 DPI Photostrip)
-      const hd = document.createElement("canvas");
-      hd.width = 900; hd.height = 2400;
-      renderCompositeCanvas(hd, { showSelection: false });
-      state.review.pngDataUrl = hd.toDataURL("image/png");
-      state.review.pngBlob = await new Promise(res => hd.toBlob(res, "image/png"));
-
-      // 2) Real Animated Live Strip GIF89a (360x960 exact original photostrip frame):
-      //    Each slot independently animates its OWN live burst frames (never swapping photos across slots)!
-      const layout = getCurrentLayout();
-      const maxBurst = state.capturedPhotos.reduce((m, p) => Math.max(m, (p && p.liveFrames) ? p.liveFrames.length : 1), 1);
-      const liveTotal = Math.max(5, Math.min(6, maxBurst));
-      const frameCanvases = Array.from({ length: liveTotal }, (_, fIdx) => {
-        const fc = document.createElement("canvas");
-        fc.width = layout.canvasW || 360;
-        fc.height = layout.canvasH || 960;
-        renderCompositeCanvas(fc, { showSelection: false, liveFrameIdx: fIdx, liveFrameTotal: liveTotal });
-        return fc;
-      });
-      const gifBlob = encodeGif89a(frameCanvases, 22);
-      state.review.gifBlob = gifBlob;
-      if (state.review.gifObjectUrl) URL.revokeObjectURL(state.review.gifObjectUrl);
-      state.review.gifObjectUrl = URL.createObjectURL(gifBlob);
-      state.review.gifDataUrl = await blobToDataUrl(gifBlob);
-
-      const gifImg = document.getElementById("finalGifPreviewImg");
-      if (gifImg) gifImg.src = state.review.gifObjectUrl;
-
-      // Render individual photos (foto satuan) with active filter applied
-      const activeFilterObj = FILTERS.find(f => f.id === state.editor.filterId) || FILTERS[0];
-      const activeCssFilter = (activeFilterObj && activeFilterObj.css && activeFilterObj.css !== "none") ? activeFilterObj.css : "none";
-      const orderedPhotos = [];
-      const seenSrc = new Set();
-      const layoutForPhotos = getCurrentLayout();
-      const slotCount = layoutForPhotos ? layoutForPhotos.slots.length : state.capturedPhotos.length;
-      for (let i = 0; i < slotCount; i++) {
-        const assignedIdx = (Array.isArray(state.editor.slotAssignments) && typeof state.editor.slotAssignments[i] === "number")
-          ? state.editor.slotAssignments[i]
-          : i;
-        const pObj = state.capturedPhotos[assignedIdx] || state.capturedPhotos[i];
-        if (pObj && pObj.img && !seenSrc.has(pObj.src)) {
-          seenSrc.add(pObj.src);
-          orderedPhotos.push(pObj.img);
-        }
-      }
-      if (!orderedPhotos.length) {
-        state.capturedPhotos.filter(p => p && p.img).forEach(p => orderedPhotos.push(p.img));
-      }
-
-      const singlePhotosDataUrls = [];
-      const maxSingleW = orderedPhotos.length > 4 ? 540 : 680;
-      const singleQuality = orderedPhotos.length > 4 ? 0.72 : 0.80;
-      for (const im of orderedPhotos) {
-        try {
-          const nw = im.naturalWidth || im.width || 640;
-          const nh = im.naturalHeight || im.height || 480;
-          const sc = Math.min(1, maxSingleW / nw);
-          const pc = document.createElement("canvas");
-          pc.width = Math.max(1, Math.round(nw * sc));
-          pc.height = Math.max(1, Math.round(nh * sc));
-          const pctx = pc.getContext("2d");
-          pctx.filter = activeCssFilter;
-          pctx.drawImage(im, 0, 0, pc.width, pc.height);
-          singlePhotosDataUrls.push(pc.toDataURL("image/jpeg", singleQuality));
-        } catch (_) {}
-      }
-
-      // Save real IMG + GIF + Foto Satuan locally & upload to Firebase Cloud (snapera-b25e3)
-      const sessionId = "GAL-" + Date.now();
-      const sessionItem = {
-        id: sessionId,
-        pngUrl: state.review.pngDataUrl,
-        gifUrl: state.review.gifDataUrl,
-        photos: singlePhotosDataUrls,
-        label: getCurrentLayout().name,
-        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
-        createdAt: Date.now(),
-        cloudSaved: false
-      };
-      state.admin.gallery.unshift(sessionItem);
-      if (state.admin.gallery.length > 100) state.admin.gallery.pop();
-      saveState();
-
-      // Generate compact Live GIF (180x480, 4 frames) so it fits inside Firestore even without paid Storage!
-      let cloudMiniGifDataUrl = "";
       try {
-        const miniFrames = [0, 1, 2, 3].map(idx => {
-          const mc = document.createElement("canvas");
-          mc.width = 180;
-          mc.height = 480;
-          renderCompositeCanvas(mc, { showSelection: false, liveFrameIdx: idx, liveFrameTotal: 4 });
-          return mc;
-        });
-        const miniBlob = encodeGif89a(miniFrames, 26);
-        if (miniBlob && miniBlob.size < 360000) {
-          cloudMiniGifDataUrl = await blobToDataUrl(miniBlob);
-        }
-      } catch (_) {}
-
-      const uploadPayload = {
-        id: sessionId,
-        label: sessionItem.label,
-        time: sessionItem.time,
-        createdAt: sessionItem.createdAt,
-        device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "HP" : "PC",
-        pngBlob: state.review.pngBlob,
-        gifBlob: state.review.gifBlob,
-        pngDataUrl: state.review.pngDataUrl,
-        gifDataUrl: cloudMiniGifDataUrl || state.review.gifDataUrl,
-        singlePhotos: singlePhotosDataUrls
-      };
-      state.review.lastUploadPayload = uploadPayload;
-      state.review.lastSessionItem = sessionItem;
-
-      const runCloudUpload = () => {
+        // Generate Session ID & draw REAL scannable QR IMMEDIATELY so customer never waits!
+        const sessionId = "GAL-" + Date.now();
+        const isHttpHost = /^https?:\/\//i.test(window.location.href) && !/about:srcdoc/i.test(window.location.href);
+        const shareUrl = isHttpHost
+          ? `${window.location.origin}${window.location.pathname}?session=${encodeURIComponent(sessionId)}`
+          : `https://oktaryanyp.github.io/snapera/?session=${encodeURIComponent(sessionId)}`;
+        state.review.shareUrl = shareUrl;
+        drawRealQR("downloadQrCanvas", shareUrl);
         const qrOverlay = document.getElementById("qrLoadingOverlay");
-        const hintEl = document.getElementById("gifReadyHint");
-        const retryBtn = document.getElementById("btnRetryCloudUpload");
-        if (retryBtn) retryBtn.classList.add("hidden");
-        if (qrOverlay) qrOverlay.classList.remove("hidden");
+        if (qrOverlay) qrOverlay.classList.add("hidden");
 
-        if (!window.SnaperaCloud) {
-          if (hintEl) hintEl.textContent = "Menghubungkan ke server unduhan...";
-          window.addEventListener("snapera-firebase-ready", runCloudUpload, { once: true });
-          return;
+        // 1) High-Res Photostrip PNG (900x2400 — 300 DPI Photostrip)
+        const hd = document.createElement("canvas");
+        hd.width = 900; hd.height = 2400;
+        renderCompositeCanvas(hd, { showSelection: false });
+        state.review.pngDataUrl = hd.toDataURL("image/png");
+        state.review.pngBlob = await new Promise(res => hd.toBlob(res, "image/png"));
+        // High-quality 900x2400 JPEG (0.93) for super-sharp Cloud download without exceeding 1MB doc limit
+        let cloudHdStripDataUrl = hd.toDataURL("image/jpeg", 0.93);
+        if (cloudHdStripDataUrl.length > 740000) {
+          cloudHdStripDataUrl = hd.toDataURL("image/jpeg", 0.86);
         }
 
-        if (hintEl) hintEl.textContent = "Menyiapkan QR unduhan Photostrip HD (IMG), Live GIF & foto satuan...";
-
-        window.SnaperaCloud.uploadSessionFiles(uploadPayload).then(res => {
-          if (res && res.ok) {
-            sessionItem.cloudSaved = true;
-            if (res.pngUrl) sessionItem.pngUrl = res.pngUrl;
-            if (res.gifUrl) sessionItem.gifUrl = res.gifUrl;
-            sessionItem.storageMode = res.mode;
-
-            const isHttpHost = /^https?:\/\//i.test(window.location.href) && !/about:srcdoc/i.test(window.location.href);
-            const shareUrl = isHttpHost
-              ? `${window.location.origin}${window.location.pathname}?session=${encodeURIComponent(sessionId)}`
-              : `https://oktaryanyp.github.io/snapera/?session=${encodeURIComponent(sessionId)}`;
-            state.review.shareUrl = shareUrl;
-            drawRealQR("downloadQrCanvas", shareUrl);
-
-            if (qrOverlay) qrOverlay.classList.add("hidden");
-            if (retryBtn) retryBtn.classList.add("hidden");
-            if (hintEl) {
-              const photoCountTxt = singlePhotosDataUrls.length ? ` & ${singlePhotosDataUrls.length} foto satuan` : "";
-              hintEl.textContent = `Scan QR dengan kamera HP untuk mengunduh Photostrip HD (IMG), Live GIF${photoCountTxt}.`;
-            }
-            if (state.mode === "admin") renderAdminGallery();
-          } else {
-            const reason = (res && res.error) ? String(res.error).slice(0, 40) : "gagal";
-            if (qrOverlay) qrOverlay.classList.remove("hidden");
-            if (hintEl) hintEl.textContent = `Gagal menyiapkan QR unduhan (${reason}). Periksa koneksi internet lalu coba lagi.`;
-            if (retryBtn) retryBtn.classList.remove("hidden");
-          }
+        // 2) Real Animated Live Strip GIF89a (360x960 full resolution photostrip frame)
+        const layout = getCurrentLayout();
+        const maxBurst = state.capturedPhotos.reduce((m, p) => Math.max(m, (p && p.liveFrames) ? p.liveFrames.length : 1), 1);
+        const liveTotal = Math.max(4, Math.min(5, maxBurst));
+        const frameCanvases = Array.from({ length: liveTotal }, (_, fIdx) => {
+          const fc = document.createElement("canvas");
+          fc.width = layout.canvasW || 360;
+          fc.height = layout.canvasH || 960;
+          renderCompositeCanvas(fc, { showSelection: false, liveFrameIdx: fIdx, liveFrameTotal: liveTotal });
+          return fc;
         });
-      };
+        const gifBlob = encodeGif89a(frameCanvases, 22);
+        state.review.gifBlob = gifBlob;
+        if (state.review.gifObjectUrl) URL.revokeObjectURL(state.review.gifObjectUrl);
+        state.review.gifObjectUrl = URL.createObjectURL(gifBlob);
+        state.review.gifDataUrl = await blobToDataUrl(gifBlob);
 
-      state.review.runCloudUpload = runCloudUpload;
-      runCloudUpload();
+        const gifImg = document.getElementById("finalGifPreviewImg");
+        if (gifImg) gifImg.src = state.review.gifObjectUrl;
+
+        // Keep full 360x960 HD GIF for dedicated Cloud GIF doc; only step down gently to 300x800 if > 760KB
+        let cloudHdGifDataUrl = state.review.gifDataUrl;
+        if (!cloudHdGifDataUrl || cloudHdGifDataUrl.length > 760000) {
+          try {
+            const hdMidFrames = [0, 1, 2, 3].map(idx => {
+              const mc = document.createElement("canvas");
+              mc.width = 300;
+              mc.height = 800;
+              renderCompositeCanvas(mc, { showSelection: false, liveFrameIdx: idx, liveFrameTotal: 4 });
+              return mc;
+            });
+            const midBlob = encodeGif89a(hdMidFrames, 24);
+            if (midBlob) {
+              const midUrl = await blobToDataUrl(midBlob);
+              if (midUrl.length <= 780000) cloudHdGifDataUrl = midUrl;
+            }
+          } catch (_) {}
+        }
+        if (!cloudHdGifDataUrl || cloudHdGifDataUrl.length > 780000) {
+          try {
+            const miniFrames = [0, 1, 2, 3].map(idx => {
+              const mc = document.createElement("canvas");
+              mc.width = 240;
+              mc.height = 640;
+              renderCompositeCanvas(mc, { showSelection: false, liveFrameIdx: idx, liveFrameTotal: 4 });
+              return mc;
+            });
+            const miniBlob = encodeGif89a(miniFrames, 26);
+            if (miniBlob) cloudHdGifDataUrl = await blobToDataUrl(miniBlob);
+          } catch (_) {}
+        }
+
+        // 3) Render HD individual photos (foto satuan — up to 1280px HD, JPEG 0.92) with active filter applied
+        const activeFilterObj = FILTERS.find(f => f.id === state.editor.filterId) || FILTERS[0];
+        const activeCssFilter = (activeFilterObj && activeFilterObj.css && activeFilterObj.css !== "none") ? activeFilterObj.css : "none";
+        const orderedPhotos = [];
+        const seenSrc = new Set();
+        const layoutForPhotos = getCurrentLayout();
+        const slotCount = layoutForPhotos ? layoutForPhotos.slots.length : state.capturedPhotos.length;
+        for (let i = 0; i < slotCount; i++) {
+          const assignedIdx = (Array.isArray(state.editor.slotAssignments) && typeof state.editor.slotAssignments[i] === "number")
+            ? state.editor.slotAssignments[i]
+            : i;
+          const pObj = state.capturedPhotos[assignedIdx] || state.capturedPhotos[i];
+          if (pObj && pObj.img && !seenSrc.has(pObj.src)) {
+            seenSrc.add(pObj.src);
+            orderedPhotos.push(pObj.img);
+          }
+        }
+        if (!orderedPhotos.length) {
+          state.capturedPhotos.filter(p => p && p.img).forEach(p => orderedPhotos.push(p.img));
+        }
+
+        const singlePhotosDataUrls = [];
+        for (const im of orderedPhotos) {
+          try {
+            const nw = im.naturalWidth || im.width || 1280;
+            const nh = im.naturalHeight || im.height || 960;
+            const sc = Math.min(1, 1280 / nw);
+            const pc = document.createElement("canvas");
+            pc.width = Math.max(1, Math.round(nw * sc));
+            pc.height = Math.max(1, Math.round(nh * sc));
+            const pctx = pc.getContext("2d");
+            pctx.filter = activeCssFilter;
+            pctx.drawImage(im, 0, 0, pc.width, pc.height);
+            let photoDataUrl = pc.toDataURL("image/jpeg", 0.92);
+            if (photoDataUrl.length > 740000) {
+              photoDataUrl = pc.toDataURL("image/jpeg", 0.84);
+            }
+            singlePhotosDataUrls.push(photoDataUrl);
+          } catch (_) {}
+        }
+
+        // Save locally & upload silently to Firebase Cloud (snapera-b25e3)
+        const sessionItem = {
+          id: sessionId,
+          pngUrl: cloudHdStripDataUrl || state.review.pngDataUrl,
+          gifUrl: state.review.gifDataUrl,
+          photos: singlePhotosDataUrls,
+          label: getCurrentLayout().name,
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+          createdAt: Date.now(),
+          cloudSaved: false
+        };
+        state.admin.gallery.unshift(sessionItem);
+        if (state.admin.gallery.length > 100) state.admin.gallery.pop();
+        try { savePersistentState(); } catch (_) {}
+
+        const uploadPayload = {
+          id: sessionId,
+          label: sessionItem.label,
+          time: sessionItem.time,
+          createdAt: sessionItem.createdAt,
+          device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "HP" : "PC",
+          pngBlob: state.review.pngBlob,
+          gifBlob: state.review.gifBlob,
+          pngDataUrl: cloudHdStripDataUrl || state.review.pngDataUrl,
+          gifDataUrl: cloudHdGifDataUrl || state.review.gifDataUrl,
+          singlePhotos: singlePhotosDataUrls
+        };
+        state.review.lastUploadPayload = uploadPayload;
+        state.review.lastSessionItem = sessionItem;
+
+        // Silent background cloud upload (no status badges/messages shown on Screen 5)
+        let retryCount = 0;
+        const runCloudUpload = () => {
+          if (!window.SnaperaCloud) {
+            window.addEventListener("snapera-firebase-ready", runCloudUpload, { once: true });
+            return;
+          }
+
+          window.SnaperaCloud.uploadSessionFiles(uploadPayload)
+            .then(res => {
+              if (res && res.ok) {
+                sessionItem.cloudSaved = true;
+                if (res.pngUrl) sessionItem.pngUrl = res.pngUrl;
+                if (res.gifUrl) sessionItem.gifUrl = res.gifUrl;
+                sessionItem.storageMode = res.mode;
+                if (state.mode === "admin") renderAdminGallery();
+              } else if (retryCount < 2) {
+                retryCount += 1;
+                setTimeout(runCloudUpload, 2500);
+              }
+            })
+            .catch(() => {
+              if (retryCount < 2) {
+                retryCount += 1;
+                setTimeout(runCloudUpload, 2500);
+              }
+            });
+        };
+
+        state.review.runCloudUpload = runCloudUpload;
+        runCloudUpload();
+      } catch (err) {
+        console.error("buildRealSessionArtifacts error:", err);
+      }
     }
 
     function initReviewScreen() {
@@ -6269,8 +6289,6 @@
       setReviewTab("photo");
       const qrOv = document.getElementById("qrLoadingOverlay");
       if (qrOv) qrOv.classList.remove("hidden");
-      const qrC = document.getElementById("downloadQrCanvas");
-      if (qrC) { const qctx = qrC.getContext("2d"); qctx.fillStyle = "#ffffff"; qctx.fillRect(0, 0, qrC.width, qrC.height); }
       startAutoPrintSimulation();
 
       setTimeout(() => {
@@ -8423,75 +8441,89 @@
               }
             };
 
-            window.SnaperaCloud.getSessionFromCloud(sid).then(doc => {
-              if (!doc) {
-                metaEl.textContent = "Sesi tidak ditemukan";
-                bodyEl.innerHTML = `<div class="py-8 text-xs text-zinc-500">File sesi <b>${sid}</b> tidak ditemukan atau sudah dihapus dari Firebase Cloud.</div>`;
-                return;
-              }
-              const photosList = Array.isArray(doc.photos) ? doc.photos.filter(Boolean) : [];
-              metaEl.textContent = `${doc.label || "Snapera Strip"} • ${doc.time || ""}`;
-
-              const singlePhotosHtml = photosList.length ? `
-                <div class="w-full pt-2 border-t border-zinc-100 text-left">
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-extrabold text-zinc-800">Foto Satuan (${photosList.length})</span>
-                    ${photosList.length > 1 ? `<button type="button" id="btnPubDlAllSingles" class="px-3 py-1 rounded-full bg-zinc-900 text-white text-[11px] font-bold active:scale-95">Unduh Semua</button>` : ""}
-                  </div>
-                  <div class="grid grid-cols-2 gap-2.5">
-                    ${photosList.map((pUrl, i) => `
-                      <div class="bg-zinc-50 p-2 rounded-2xl border border-zinc-100 flex flex-col items-center gap-2">
-                        <img src="${pUrl}" alt="Foto ${i + 1}" class="w-full aspect-[4/3] object-cover rounded-xl shadow-sm" />
-                        <button type="button" data-single-idx="${i}" class="btn-pub-dl-single w-full py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-bold transition active:scale-95">Unduh Foto #${i + 1}</button>
-                      </div>
-                    `).join("")}
-                  </div>
-                </div>
-              ` : "";
-
-              bodyEl.innerHTML = `
-                <div class="w-full grid grid-cols-2 gap-2.5 bg-zinc-50 p-3 rounded-2xl">
-                  <div class="flex flex-col items-center gap-1.5">
-                    <span class="text-[10px] font-extrabold uppercase text-zinc-500">Photostrip HD</span>
-                    <img src="${doc.pngUrl || ""}" alt="Foto HD" class="max-h-60 w-auto rounded-none shadow ring-1 ring-black/10" />
-                  </div>
-                  <div class="flex flex-col items-center gap-1.5">
-                    <span class="text-[10px] font-extrabold uppercase text-pink-600">Live GIF</span>
-                    <img src="${doc.gifUrl || doc.pngUrl || ""}" alt="Live GIF" class="max-h-60 w-auto rounded-none shadow ring-1 ring-black/10" />
-                  </div>
-                </div>
-                <div class="w-full grid grid-cols-2 gap-2">
-                  <button type="button" id="btnPubDlPng" class="btn-primary py-2.5 rounded-full text-xs font-extrabold text-center active:scale-95">Unduh IMG (.png)</button>
-                  <button type="button" id="btnPubDlGif" class="py-2.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold text-center active:scale-95">Unduh Live GIF</button>
-                </div>
-                ${singlePhotosHtml}
-              `;
-
-              const dlPngBtn = document.getElementById("btnPubDlPng");
-              if (dlPngBtn) dlPngBtn.addEventListener("click", () => triggerCloudFileDownload(doc.pngUrl, `snapera-${sid}-strip.png`));
-              const dlGifBtn = document.getElementById("btnPubDlGif");
-              if (dlGifBtn) dlGifBtn.addEventListener("click", () => triggerCloudFileDownload(doc.gifUrl || doc.pngUrl, `snapera-${sid}-live.gif`));
-
-              bodyEl.querySelectorAll(".btn-pub-dl-single").forEach(btn => {
-                btn.addEventListener("click", () => {
-                  const idx = Number(btn.dataset.singleIdx);
-                  if (photosList[idx]) triggerCloudFileDownload(photosList[idx], `snapera-${sid}-foto-${idx + 1}.jpg`);
-                });
-              });
-
-              const dlAllBtn = document.getElementById("btnPubDlAllSingles");
-              if (dlAllBtn) {
-                dlAllBtn.addEventListener("click", async () => {
-                  for (let i = 0; i < photosList.length; i++) {
-                    await triggerCloudFileDownload(photosList[i], `snapera-${sid}-foto-${i + 1}.jpg`);
-                    await new Promise(r => setTimeout(r, 350));
+            const loadPublicSessionWithRetry = async (attempt = 0) => {
+              try {
+                const doc = await window.SnaperaCloud.getSessionFromCloud(sid);
+                if (!doc) {
+                  if (attempt < 6) {
+                    metaEl.textContent = "Menyiapkan file HD...";
+                    setTimeout(() => loadPublicSessionWithRetry(attempt + 1), 1500);
+                    return;
                   }
+                  metaEl.textContent = "Sesi tidak ditemukan";
+                  bodyEl.innerHTML = `<div class="py-8 text-xs text-zinc-500">File sesi <b>${sid}</b> tidak ditemukan atau sudah dihapus dari Firebase Cloud.</div>`;
+                  return;
+                }
+                const photosList = Array.isArray(doc.photos) ? doc.photos.filter(Boolean) : [];
+                metaEl.textContent = `${doc.label || "Snapera Strip"} • ${doc.time || ""}`;
+
+                const singlePhotosHtml = photosList.length ? `
+                  <div class="w-full pt-2 border-t border-zinc-100 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-extrabold text-zinc-800">Foto Satuan HD (${photosList.length})</span>
+                      ${photosList.length > 1 ? `<button type="button" id="btnPubDlAllSingles" class="px-3 py-1 rounded-full bg-zinc-900 text-white text-[11px] font-bold active:scale-95">Unduh Semua</button>` : ""}
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      ${photosList.map((pUrl, i) => `
+                        <div class="bg-zinc-50 p-2 rounded-2xl border border-zinc-100 flex flex-col items-center gap-2">
+                          <img src="${pUrl}" alt="Foto ${i + 1}" class="w-full aspect-[4/3] object-cover rounded-xl shadow-sm" />
+                          <button type="button" data-single-idx="${i}" class="btn-pub-dl-single w-full py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-bold transition active:scale-95">Unduh Foto #${i + 1}</button>
+                        </div>
+                      `).join("")}
+                    </div>
+                  </div>
+                ` : "";
+
+                bodyEl.innerHTML = `
+                  <div class="w-full grid grid-cols-2 gap-2.5 bg-zinc-50 p-3 rounded-2xl">
+                    <div class="flex flex-col items-center gap-1.5">
+                      <span class="text-[10px] font-extrabold uppercase text-zinc-500">Photostrip HD</span>
+                      <img src="${doc.pngUrl || ""}" alt="Foto HD" class="max-h-60 w-auto rounded-none shadow ring-1 ring-black/10" />
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5">
+                      <span class="text-[10px] font-extrabold uppercase text-pink-600">Live GIF</span>
+                      <img src="${doc.gifUrl || doc.pngUrl || ""}" alt="Live GIF" class="max-h-60 w-auto rounded-none shadow ring-1 ring-black/10" />
+                    </div>
+                  </div>
+                  <div class="w-full grid grid-cols-2 gap-2">
+                    <button type="button" id="btnPubDlPng" class="btn-primary py-2.5 rounded-full text-xs font-extrabold text-center active:scale-95">Unduh IMG HD</button>
+                    <button type="button" id="btnPubDlGif" class="py-2.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold text-center active:scale-95">Unduh Live GIF</button>
+                  </div>
+                  ${singlePhotosHtml}
+                `;
+
+                const stripExt = (doc.pngUrl || "").startsWith("data:image/jpeg") ? "jpg" : "png";
+                const dlPngBtn = document.getElementById("btnPubDlPng");
+                if (dlPngBtn) dlPngBtn.addEventListener("click", () => triggerCloudFileDownload(doc.pngUrl, `snapera-${sid}-strip-HD.${stripExt}`));
+                const dlGifBtn = document.getElementById("btnPubDlGif");
+                if (dlGifBtn) dlGifBtn.addEventListener("click", () => triggerCloudFileDownload(doc.gifUrl || doc.pngUrl, `snapera-${sid}-live.gif`));
+
+                bodyEl.querySelectorAll(".btn-pub-dl-single").forEach(btn => {
+                  btn.addEventListener("click", () => {
+                    const idx = Number(btn.dataset.singleIdx);
+                    if (photosList[idx]) triggerCloudFileDownload(photosList[idx], `snapera-${sid}-foto-${idx + 1}-HD.jpg`);
+                  });
                 });
+
+                const dlAllBtn = document.getElementById("btnPubDlAllSingles");
+                if (dlAllBtn) {
+                  dlAllBtn.addEventListener("click", async () => {
+                    for (let i = 0; i < photosList.length; i++) {
+                      await triggerCloudFileDownload(photosList[i], `snapera-${sid}-foto-${i + 1}-HD.jpg`);
+                      await new Promise(r => setTimeout(r, 350));
+                    }
+                  });
+                }
+              } catch (_) {
+                if (attempt < 4) {
+                  setTimeout(() => loadPublicSessionWithRetry(attempt + 1), 1500);
+                  return;
+                }
+                metaEl.textContent = "Gagal memuat dari Cloud";
+                bodyEl.innerHTML = `<div class="py-8 text-xs text-rose-600">Tidak dapat terhubung ke Firebase Cloud saat ini.</div>`;
               }
-            }).catch(() => {
-              metaEl.textContent = "Gagal memuat dari Cloud";
-              bodyEl.innerHTML = `<div class="py-8 text-xs text-rose-600">Tidak dapat terhubung ke Firebase Cloud saat ini.</div>`;
-            });
+            };
+            loadPublicSessionWithRetry(0);
           }
         } catch (_) {}
       };

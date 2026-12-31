@@ -27,29 +27,16 @@ import { initializeApp } from "firebase/app";
 
     const REST_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 
-    const withTimeout = (promise, ms = 12000) =>
+    const withTimeout = (promise, ms = 15000) =>
       Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 
-    async function restSaveSession(payload) {
-      const url = `${REST_BASE}/snapera_sessions/${encodeURIComponent(payload.id)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
-      const body = {
-        fields: {
-          id: { stringValue: String(payload.id || "") },
-          label: { stringValue: String(payload.label || "") },
-          time: { stringValue: String(payload.time || "") },
-          device: { stringValue: String(payload.device || "Web") },
-          createdAt: { integerValue: String(payload.createdAt || Date.now()) },
-          pngUrl: { stringValue: String(payload.pngUrl || "") },
-          gifUrl: { stringValue: String(payload.gifUrl || "") },
-          photoCount: { integerValue: String(payload.photoCount || 0) },
-          storageMode: { stringValue: String(payload.storageMode || "firestore") }
-        }
-      };
+    async function restPatchDoc(docId, fieldsObj) {
+      const url = `${REST_BASE}/snapera_sessions/${encodeURIComponent(docId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
       const resp = await withTimeout(fetch(url, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      }), 15000);
+        body: JSON.stringify({ fields: fieldsObj })
+      }), 18000);
       if (!resp.ok) {
         let msg = `HTTP ${resp.status}`;
         try {
@@ -62,31 +49,22 @@ import { initializeApp } from "firebase/app";
       return true;
     }
 
-    async function restSaveSinglePhotos(sessionId, photosArr) {
-      if (!Array.isArray(photosArr) || !photosArr.length) return true;
-      const docId = `${sessionId}__photos`;
-      const url = `${REST_BASE}/snapera_sessions/${encodeURIComponent(docId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
-      const body = {
-        fields: {
-          parentId: { stringValue: String(sessionId) },
-          isPhotosBundle: { booleanValue: true },
-          photos: {
-            arrayValue: {
-              values: photosArr.map(u => ({ stringValue: String(u || "") }))
-            }
-          }
-        }
-      };
-      const resp = await withTimeout(fetch(url, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      }), 15000);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      return true;
+    async function restSaveSession(payload) {
+      return restPatchDoc(payload.id, {
+        id: { stringValue: String(payload.id || "") },
+        label: { stringValue: String(payload.label || "") },
+        time: { stringValue: String(payload.time || "") },
+        device: { stringValue: String(payload.device || "Web") },
+        createdAt: { integerValue: String(payload.createdAt || Date.now()) },
+        pngUrl: { stringValue: String(payload.pngUrl || "") },
+        gifUrl: { stringValue: String(payload.gifUrl || "") },
+        hasSeparateGif: { booleanValue: Boolean(payload.hasSeparateGif) },
+        photoCount: { integerValue: String(payload.photoCount || 0) },
+        storageMode: { stringValue: String(payload.storageMode || "firestore") }
+      });
     }
 
-    async function restGetDoc(docId) {
+    async function restGetRawDoc(docId) {
       const url = `${REST_BASE}/snapera_sessions/${encodeURIComponent(docId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
       const resp = await withTimeout(fetch(url), 10000);
       if (!resp.ok) return null;
@@ -101,6 +79,8 @@ import { initializeApp } from "firebase/app";
         createdAt: Number(f.createdAt?.integerValue || f.createdAt?.doubleValue || 0),
         pngUrl: f.pngUrl?.stringValue || "",
         gifUrl: f.gifUrl?.stringValue || "",
+        dataUrl: f.dataUrl?.stringValue || "",
+        hasSeparateGif: Boolean(f.hasSeparateGif?.booleanValue),
         photoCount: Number(f.photoCount?.integerValue || 0),
         storageMode: f.storageMode?.stringValue || "firestore",
         photos: Array.isArray(arrVals) ? arrVals.map(v => v.stringValue || "").filter(Boolean) : []
@@ -120,7 +100,7 @@ import { initializeApp } from "firebase/app";
       return docs
         .filter(d => {
           const docId = d.name.split("/").pop();
-          return !docId.endsWith("__photos") && !d.fields?.isPhotosBundle?.booleanValue;
+          return !docId.includes("__") && !d.fields?.isAssetDoc?.booleanValue && !d.fields?.isPhotosBundle?.booleanValue;
         })
         .map(d => {
           const f = d.fields || {};
@@ -140,7 +120,7 @@ import { initializeApp } from "firebase/app";
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
-    async function compressDataUrlForFirestore(dataUrl, maxW = 360, quality = 0.78) {
+    async function compressDataUrlForFirestore(dataUrl, maxW = 900, quality = 0.90) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -161,59 +141,72 @@ import { initializeApp } from "firebase/app";
       projectId: firebaseConfig.projectId,
 
       async uploadSessionFiles({ id, label, time, createdAt, device = "Web", pngBlob, gifBlob, pngDataUrl, gifDataUrl, singlePhotos = [] }) {
-        let compactPng = pngDataUrl ? await compressDataUrlForFirestore(pngDataUrl, 420, 0.80) : "";
-        if (compactPng.length > 280000) {
-          compactPng = await compressDataUrlForFirestore(pngDataUrl, 320, 0.72);
+        // Keep FULL 900x2400 HD strip inside main doc (up to ~780KB safely under 1MB Firestore limit)
+        let hdStrip = pngDataUrl || "";
+        if (hdStrip.length > 780000) {
+          hdStrip = await compressDataUrlForFirestore(pngDataUrl, 900, 0.88);
         }
-        const safeGifBudget = Math.max(0, 680000 - compactPng.length);
-        const compactGif = (gifDataUrl && gifDataUrl.length <= safeGifBudget) ? gifDataUrl : compactPng;
+        if (hdStrip.length > 780000) {
+          hdStrip = await compressDataUrlForFirestore(pngDataUrl, 720, 0.86);
+        }
 
-        // Ensure companion single-photos bundle always fits safely under Firestore 1 MB limit
-        let compactSingles = Array.isArray(singlePhotos) ? singlePhotos.filter(Boolean) : [];
-        let singlesSize = compactSingles.reduce((acc, s) => acc + s.length, 0);
-        if (singlesSize > 760000 && compactSingles.length > 0) {
-          const recompressed = [];
-          for (const s of compactSingles) {
-            recompressed.push(await compressDataUrlForFirestore(s, 480, 0.70));
-          }
-          compactSingles = recompressed.filter(Boolean);
-        }
+        // Keep FULL 360x960 HD Live GIF in its own dedicated doc `{id}__gif`
+        const hasSeparateGif = Boolean(gifDataUrl && gifDataUrl.length > 0 && gifDataUrl.length <= 820000);
+        const singles = Array.isArray(singlePhotos) ? singlePhotos.filter(Boolean) : [];
 
         const docData = {
           id, label, time, createdAt, device,
-          pngUrl: compactPng,
-          gifUrl: compactGif,
-          photoCount: compactSingles.length,
+          pngUrl: hdStrip,
+          gifUrl: hasSeparateGif ? "" : hdStrip,
+          hasSeparateGif,
+          photoCount: singles.length,
           storageMode: "firestore"
         };
 
-        // 1) Save main session doc via instant HTTPS REST PATCH (with SDK fallback)
+        // 1) Save main HD Strip session doc
         try {
           await restSaveSession(docData);
         } catch (restErr) {
           try {
-            await withTimeout(setDoc(doc(db, "snapera_sessions", id), docData), 12000);
+            await withTimeout(setDoc(doc(db, "snapera_sessions", id), docData), 14000);
           } catch (sdkErr) {
             return { ok: false, error: restErr?.message || sdkErr?.code || sdkErr?.message || "cloud_error" };
           }
         }
 
-        // 2) Save companion Foto Satuan bundle doc `{id}__photos`
-        if (compactSingles.length > 0) {
-          try {
-            await restSaveSinglePhotos(id, compactSingles);
-          } catch (_) {
-            try {
-              await withTimeout(setDoc(doc(db, "snapera_sessions", `${id}__photos`), {
-                parentId: id,
-                isPhotosBundle: true,
-                photos: compactSingles
-              }), 12000);
-            } catch (_) {}
-          }
+        // 2) Save HD Live GIF & each HD Foto Satuan in parallel dedicated docs (`{id}__gif`, `{id}__p0..N`)
+        const assetWrites = [];
+        if (hasSeparateGif) {
+          assetWrites.push(
+            restPatchDoc(`${id}__gif`, {
+              parentId: { stringValue: String(id) },
+              isAssetDoc: { booleanValue: true },
+              dataUrl: { stringValue: String(gifDataUrl) }
+            }).catch(() =>
+              setDoc(doc(db, "snapera_sessions", `${id}__gif`), { parentId: id, isAssetDoc: true, dataUrl: gifDataUrl }).catch(() => {})
+            )
+          );
         }
 
-        // 3) Background non-blocking upgrade to Firebase Storage HD URLs if Storage is enabled
+        for (let i = 0; i < singles.length; i++) {
+          let pUrl = singles[i];
+          if (pUrl.length > 780000) {
+            pUrl = await compressDataUrlForFirestore(pUrl, 1080, 0.85);
+          }
+          const pDocId = `${id}__p${i}`;
+          assetWrites.push(
+            restPatchDoc(pDocId, {
+              parentId: { stringValue: String(id) },
+              isAssetDoc: { booleanValue: true },
+              dataUrl: { stringValue: String(pUrl) }
+            }).catch(() =>
+              setDoc(doc(db, "snapera_sessions", pDocId), { parentId: id, isAssetDoc: true, dataUrl: pUrl }).catch(() => {})
+            )
+          );
+        }
+        await Promise.allSettled(assetWrites);
+
+        // 3) Background non-blocking upgrade to Firebase Storage lossless PNG/GIF if Storage is active
         (async () => {
           try {
             let pngUrl = "";
@@ -229,52 +222,68 @@ import { initializeApp } from "firebase/app";
               gifUrl = await withTimeout(getDownloadURL(gRef), 6000);
             }
             if (pngUrl || gifUrl) {
-              await restSaveSession({ ...docData, ...(pngUrl ? { pngUrl } : {}), ...(gifUrl ? { gifUrl } : {}), storageMode: "storage" });
+              await restSaveSession({
+                ...docData,
+                ...(pngUrl ? { pngUrl } : {}),
+                ...(gifUrl ? { gifUrl, hasSeparateGif: false } : {}),
+                storageMode: "storage"
+              });
             }
           } catch (_) {}
         })();
 
-        return { ok: true, mode: "firestore", pngUrl: compactPng, gifUrl: compactGif, photos: compactSingles };
+        return { ok: true, mode: "firestore", pngUrl: hdStrip, gifUrl: gifDataUrl || hdStrip, photos: singles };
       },
 
       async getSessionFromCloud(sessionId) {
-        let mainDoc = null;
-        let photosDoc = null;
-        try {
-          [mainDoc, photosDoc] = await Promise.all([
-            restGetDoc(sessionId).catch(() => null),
-            restGetDoc(`${sessionId}__photos`).catch(() => null)
-          ]);
-        } catch (_) {}
-
+        let mainDoc = await restGetRawDoc(sessionId).catch(() => null);
         if (!mainDoc) {
           try {
             const snap = await withTimeout(getDoc(doc(db, "snapera_sessions", sessionId)), 8000);
             if (snap.exists()) mainDoc = snap.data();
           } catch (_) {}
         }
-        if (!photosDoc) {
-          try {
-            const psnap = await withTimeout(getDoc(doc(db, "snapera_sessions", `${sessionId}__photos`)), 8000);
-            if (psnap.exists()) photosDoc = psnap.data();
-          } catch (_) {}
+        if (!mainDoc) return null;
+
+        // Fetch dedicated HD GIF doc + individual HD photo docs in parallel
+        const photoCount = Math.min(8, Math.max(0, Number(mainDoc.photoCount || 0)));
+        const tasks = [];
+        const needSeparateGif = Boolean(mainDoc.hasSeparateGif || !mainDoc.gifUrl);
+        tasks.push(needSeparateGif ? restGetRawDoc(`${sessionId}__gif`).catch(() => null) : Promise.resolve(null));
+
+        for (let i = 0; i < photoCount; i++) {
+          tasks.push(restGetRawDoc(`${sessionId}__p${i}`).catch(() => null));
+        }
+        // Backward compatibility for older `{id}__photos` bundle docs
+        tasks.push(restGetRawDoc(`${sessionId}__photos`).catch(() => null));
+
+        const results = await Promise.all(tasks);
+        const gifDoc = results[0];
+        const singleDocs = results.slice(1, 1 + photoCount);
+        const legacyPhotosDoc = results[1 + photoCount];
+
+        const resolvedGif = (gifDoc && gifDoc.dataUrl) ? gifDoc.dataUrl : (mainDoc.gifUrl || mainDoc.pngUrl || "");
+        let resolvedPhotos = singleDocs.map(d => (d && d.dataUrl) ? d.dataUrl : "").filter(Boolean);
+        if (!resolvedPhotos.length && legacyPhotosDoc && Array.isArray(legacyPhotosDoc.photos)) {
+          resolvedPhotos = legacyPhotosDoc.photos.filter(Boolean);
         }
 
-        if (!mainDoc) return null;
         return {
           ...mainDoc,
-          photos: Array.isArray(photosDoc?.photos) ? photosDoc.photos : (Array.isArray(mainDoc.photos) ? mainDoc.photos : [])
+          gifUrl: resolvedGif,
+          photos: resolvedPhotos
         };
       },
 
       async deleteSessionFromCloud(sessionId) {
-        const ids = [sessionId, `${sessionId}__photos`];
-        for (const did of ids) {
+        const ids = [sessionId, `${sessionId}__gif`, `${sessionId}__photos`];
+        for (let i = 0; i < 8; i++) ids.push(`${sessionId}__p${i}`);
+        await Promise.allSettled(ids.map(async did => {
           try { await deleteDoc(doc(db, "snapera_sessions", did)); } catch (_) {}
           try {
             await fetch(`${REST_BASE}/snapera_sessions/${encodeURIComponent(did)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`, { method: "DELETE" });
           } catch (_) {}
-        }
+        }));
         try { await deleteObject(storageRef(storage, `sessions/${sessionId}/photo.png`)); } catch (_) {}
         try { await deleteObject(storageRef(storage, `sessions/${sessionId}/live.gif`)); } catch (_) {}
       },
@@ -303,7 +312,7 @@ import { initializeApp } from "firebase/app";
           const snap = await withTimeout(getDocs(collection(db, "snapera_sessions")), 10000);
           const list = [];
           snap.forEach(d => {
-            if (!d.id.endsWith("__photos") && !d.data()?.isPhotosBundle) {
+            if (!d.id.includes("__") && !d.data()?.isAssetDoc && !d.data()?.isPhotosBundle) {
               list.push({ ...d.data(), cloudSaved: true });
             }
           });
@@ -331,7 +340,7 @@ import { initializeApp } from "firebase/app";
             gotRealtime = true;
             const list = [];
             snap.forEach(d => {
-              if (!d.id.endsWith("__photos") && !d.data()?.isPhotosBundle) {
+              if (!d.id.includes("__") && !d.data()?.isAssetDoc && !d.data()?.isPhotosBundle) {
                 list.push({ ...d.data(), cloudSaved: true });
               }
             });
