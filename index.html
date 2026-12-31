@@ -12,10 +12,10 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.1.1/800.css" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css" />
   <script type="importmap">
     {
       "imports": {
@@ -664,32 +664,18 @@
             </div>
 
             <!-- Real Download Card (IMG + GIF + Sheet 4R + Galeri) -->
-            <div class="glass-card p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
-              <div class="p-2 bg-white rounded-2xl shadow-md shrink-0">
-                <canvas id="downloadQrCanvas" width="124" height="124" class="w-[116px] h-[116px]"></canvas>
+            <div class="glass-card p-5 flex flex-col sm:flex-row items-center gap-5">
+              <div class="relative p-3 bg-white rounded-2xl shadow-md shrink-0 flex items-center justify-center">
+                <canvas id="downloadQrCanvas" width="220" height="220" class="w-[164px] h-[164px]" style="image-rendering: pixelated;"></canvas>
+                <div id="qrLoadingOverlay" class="absolute inset-0 bg-white/95 rounded-2xl flex flex-col items-center justify-center gap-2 p-3 text-center">
+                  <div class="w-7 h-7 rounded-full border-[3px] border-zinc-200 border-t-zinc-900 animate-spin"></div>
+                  <span class="text-[11px] font-bold text-zinc-600">Menyiapkan QR...</span>
+                </div>
               </div>
               <div class="flex-1 text-center sm:text-left">
-                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 mb-1">
-                  <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">Softfile Nyata Siap</div>
-                  <div id="cloudUploadBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">☁️ Menyiapkan Cloud...</div>
-                  <button id="btnRetryCloudUpload" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold active:scale-95">↻ Upload Ulang Cloud</button>
-                </div>
-                <h3 class="font-display font-extrabold text-lg">Unduh Foto HD &amp; Live GIF</h3>
-                <p id="gifReadyHint" class="text-xs text-zinc-500 mt-0.5 mb-3">Menyiapkan file Photostrip PNG HD (900×2400) &amp; animasi GIF nyata...</p>
-                <div class="flex flex-wrap justify-center sm:justify-start gap-2">
-                  <button id="btnDownloadPng" class="btn-primary px-4 py-2.5 rounded-full text-xs font-extrabold flex items-center gap-1.5">
-                    <i data-lucide="image" class="w-3.5 h-3.5"></i> Unduh IMG (.png)
-                  </button>
-                  <button id="btnDownloadGif" class="px-4 py-2.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md transition active:scale-95">
-                    <i data-lucide="film" class="w-3.5 h-3.5"></i> Unduh GIF (.gif)
-                  </button>
-                  <button id="btnOpenMicrositeModal" class="btn-glass px-3.5 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5">
-                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Galeri HP
-                  </button>
-                  <button id="btnCopyCloudLink" class="hidden btn-glass px-3.5 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 text-sky-700">
-                    <i data-lucide="link" class="w-3.5 h-3.5"></i> Salin Link Cloud
-                  </button>
-                </div>
+                <h3 class="font-display font-extrabold text-lg">Scan QR untuk Unduh</h3>
+                <p id="gifReadyHint" class="text-xs text-zinc-500 mt-1 leading-relaxed">Menyiapkan QR unduhan Photostrip HD (IMG), Live GIF &amp; foto satuan...</p>
+                <button id="btnRetryCloudUpload" type="button" class="hidden mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold active:scale-95 shadow-sm">↻ Buat Ulang QR</button>
               </div>
             </div>
 
@@ -1682,7 +1668,7 @@
 
   <!-- Public Shared Session Download Overlay (?session=ID from QR Code) -->
   <div id="modalPublicSession" class="hidden fixed inset-0 z-[80] bg-zinc-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-5 flex flex-col items-center gap-4 text-center">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-5 flex flex-col items-center gap-4 text-center my-auto">
       <div class="w-full flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-8 h-8 rounded-xl bg-[#12121a] text-white font-display font-extrabold text-xs flex items-center justify-center">sn</span>
@@ -1702,9 +1688,7 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[75] flex flex-col gap-2 pointer-events-none"></div>
 
-  <script src="./js/app.js"></script>
-
-  <!-- Firebase Real Cloud Database (Firestore + Storage + Analytics + REST Fallback) -->
-  <script type="module" src="./js/firebase-cloud.js"></script>
+  <script src="js/app.js"></script>
+  <script type="module" src="js/firebase-cloud.js"></script>
 </body>
 </html>

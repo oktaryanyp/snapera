@@ -2380,46 +2380,48 @@
       }
     }
 
-    function drawProceduralQR(canvasId, seedStr) {
+    function drawRealQR(canvasId, text) {
       const canvas = document.getElementById(canvasId);
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       const size = canvas.width;
-      const cells = 21;
-      const cell = Math.floor(size / (cells + 2));
-      const pad = Math.floor((size - cells * cell) / 2);
-
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, size, size);
 
-      let h = 2166136261;
-      for (let i = 0; i < seedStr.length; i++) {
-        h ^= seedStr.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
+      if (typeof window.qrcode === "function" && text) {
+        try {
+          const qr = window.qrcode(0, "M");
+          qr.addData(String(text));
+          qr.make();
+          const count = qr.getModuleCount();
+          const quiet = 4; // ISO standard 4-module quiet zone for instant mobile scanning
+          const totalModules = count + quiet * 2;
+          const scale = Math.max(1, Math.floor(size / totalModules));
+          const drawSize = totalModules * scale;
+          const offset = Math.floor((size - drawSize) / 2);
 
-      const drawFinder = (gx, gy) => {
-        ctx.fillStyle = "#12121a";
-        ctx.fillRect(pad + gx * cell, pad + gy * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(pad + (gx + 1) * cell, pad + (gy + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = "#12121a";
-        ctx.fillRect(pad + (gx + 2) * cell, pad + (gy + 2) * cell, 3 * cell, 3 * cell);
-      };
-      drawFinder(0, 0);
-      drawFinder(cells - 7, 0);
-      drawFinder(0, cells - 7);
-
-      ctx.fillStyle = "#12121a";
-      for (let y = 0; y < cells; y++) {
-        for (let x = 0; x < cells; x++) {
-          const inFinder = (x < 8 && y < 8) || (x >= cells - 8 && y < 8) || (x < 8 && y >= cells - 8);
-          if (inFinder) continue;
-          h ^= (x * 37 + y * 91);
-          h = Math.imul(h, 16777619);
-          if ((h >>> 0) % 2 === 0) ctx.fillRect(pad + x * cell, pad + y * cell, cell, cell);
+          ctx.fillStyle = "#111118";
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect(offset + (c + quiet) * scale, offset + (r + quiet) * scale, scale, scale);
+              }
+            }
+          }
+          return;
+        } catch (err) {
+          console.warn("QR render error:", err);
         }
       }
+
+      ctx.fillStyle = "#111118";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("QR Offline", size / 2, size / 2);
+    }
+
+    function drawProceduralQR(canvasId, seedStr) {
+      drawRealQR(canvasId, seedStr);
     }
 
     function completePayment(label, methodName = "QRIS") {
@@ -6122,31 +6124,65 @@
       state.review.gifObjectUrl = URL.createObjectURL(gifBlob);
       state.review.gifDataUrl = await blobToDataUrl(gifBlob);
 
-      const gifKb = Math.round(gifBlob.size / 1024);
-      const pngKb = Math.round((state.review.pngBlob ? state.review.pngBlob.size : 0) / 1024);
-      document.getElementById("gifReadyHint").textContent =
-        `Siap diunduh: PNG HD (${pngKb} KB) & Live GIF animasi (${gifKb} KB).`;
-
-      // Update GIF preview if currently on GIF tab
       const gifImg = document.getElementById("finalGifPreviewImg");
-      gifImg.src = state.review.gifObjectUrl;
+      if (gifImg) gifImg.src = state.review.gifObjectUrl;
 
-      // Save real IMG + GIF locally & upload to Firebase Storage + Firestore (snapera-b25e3)
+      // Render individual photos (foto satuan) with active filter applied
+      const activeFilterObj = FILTERS.find(f => f.id === state.editor.filterId) || FILTERS[0];
+      const activeCssFilter = (activeFilterObj && activeFilterObj.css && activeFilterObj.css !== "none") ? activeFilterObj.css : "none";
+      const orderedPhotos = [];
+      const seenSrc = new Set();
+      const layoutForPhotos = getCurrentLayout();
+      const slotCount = layoutForPhotos ? layoutForPhotos.slots.length : state.capturedPhotos.length;
+      for (let i = 0; i < slotCount; i++) {
+        const assignedIdx = (Array.isArray(state.editor.slotAssignments) && typeof state.editor.slotAssignments[i] === "number")
+          ? state.editor.slotAssignments[i]
+          : i;
+        const pObj = state.capturedPhotos[assignedIdx] || state.capturedPhotos[i];
+        if (pObj && pObj.img && !seenSrc.has(pObj.src)) {
+          seenSrc.add(pObj.src);
+          orderedPhotos.push(pObj.img);
+        }
+      }
+      if (!orderedPhotos.length) {
+        state.capturedPhotos.filter(p => p && p.img).forEach(p => orderedPhotos.push(p.img));
+      }
+
+      const singlePhotosDataUrls = [];
+      const maxSingleW = orderedPhotos.length > 4 ? 540 : 680;
+      const singleQuality = orderedPhotos.length > 4 ? 0.72 : 0.80;
+      for (const im of orderedPhotos) {
+        try {
+          const nw = im.naturalWidth || im.width || 640;
+          const nh = im.naturalHeight || im.height || 480;
+          const sc = Math.min(1, maxSingleW / nw);
+          const pc = document.createElement("canvas");
+          pc.width = Math.max(1, Math.round(nw * sc));
+          pc.height = Math.max(1, Math.round(nh * sc));
+          const pctx = pc.getContext("2d");
+          pctx.filter = activeCssFilter;
+          pctx.drawImage(im, 0, 0, pc.width, pc.height);
+          singlePhotosDataUrls.push(pc.toDataURL("image/jpeg", singleQuality));
+        } catch (_) {}
+      }
+
+      // Save real IMG + GIF + Foto Satuan locally & upload to Firebase Cloud (snapera-b25e3)
       const sessionId = "GAL-" + Date.now();
       const sessionItem = {
         id: sessionId,
         pngUrl: state.review.pngDataUrl,
         gifUrl: state.review.gifDataUrl,
+        photos: singlePhotosDataUrls,
         label: getCurrentLayout().name,
         time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
         createdAt: Date.now(),
         cloudSaved: false
       };
-      state.review.sessionId = sessionId;
-      state.review.shareUrl = "";
       state.admin.gallery.unshift(sessionItem);
+      if (state.admin.gallery.length > 100) state.admin.gallery.pop();
+      saveState();
 
-      // Compact cloud mini-GIF (180x480, 4 frames) so animated Live GIF syncs to PC via Firestore even without paid Storage!
+      // Generate compact Live GIF (180x480, 4 frames) so it fits inside Firestore even without paid Storage!
       let cloudMiniGifDataUrl = "";
       try {
         const miniFrames = [0, 1, 2, 3].map(idx => {
@@ -6171,31 +6207,26 @@
         pngBlob: state.review.pngBlob,
         gifBlob: state.review.gifBlob,
         pngDataUrl: state.review.pngDataUrl,
-        gifDataUrl: cloudMiniGifDataUrl || state.review.gifDataUrl
+        gifDataUrl: cloudMiniGifDataUrl || state.review.gifDataUrl,
+        singlePhotos: singlePhotosDataUrls
       };
       state.review.lastUploadPayload = uploadPayload;
       state.review.lastSessionItem = sessionItem;
 
       const runCloudUpload = () => {
-        const cloudBadge = document.getElementById("cloudUploadBadge");
-        const copyLinkBtn = document.getElementById("btnCopyCloudLink");
+        const qrOverlay = document.getElementById("qrLoadingOverlay");
+        const hintEl = document.getElementById("gifReadyHint");
         const retryBtn = document.getElementById("btnRetryCloudUpload");
-        if (copyLinkBtn) copyLinkBtn.classList.add("hidden");
         if (retryBtn) retryBtn.classList.add("hidden");
+        if (qrOverlay) qrOverlay.classList.remove("hidden");
 
         if (!window.SnaperaCloud) {
-          if (cloudBadge) {
-            cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
-            cloudBadge.textContent = "☁️ Menunggu SDK Firebase...";
-          }
+          if (hintEl) hintEl.textContent = "Menghubungkan ke server unduhan...";
           window.addEventListener("snapera-firebase-ready", runCloudUpload, { once: true });
           return;
         }
 
-        if (cloudBadge) {
-          cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
-          cloudBadge.textContent = "☁️ Mengunggah ke Cloud...";
-        }
+        if (hintEl) hintEl.textContent = "Menyiapkan QR unduhan Photostrip HD (IMG), Live GIF & foto satuan...";
 
         window.SnaperaCloud.uploadSessionFiles(uploadPayload).then(res => {
           if (res && res.ok) {
@@ -6207,32 +6238,23 @@
             const isHttpHost = /^https?:\/\//i.test(window.location.href) && !/about:srcdoc/i.test(window.location.href);
             const shareUrl = isHttpHost
               ? `${window.location.origin}${window.location.pathname}?session=${encodeURIComponent(sessionId)}`
-              : `https://oktaryanyp.github.io/?session=${encodeURIComponent(sessionId)}`;
+              : `https://oktaryanyp.github.io/snapera/?session=${encodeURIComponent(sessionId)}`;
             state.review.shareUrl = shareUrl;
-            drawProceduralQR("downloadQrCanvas", shareUrl);
+            drawRealQR("downloadQrCanvas", shareUrl);
 
-            if (cloudBadge) {
-              cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold";
-              cloudBadge.textContent = res.mode === "storage" ? "☁️ Cloud Online (Storage)" : "☁️ Cloud Online (Tersinkron)";
-            }
-            if (copyLinkBtn) copyLinkBtn.classList.remove("hidden");
+            if (qrOverlay) qrOverlay.classList.add("hidden");
             if (retryBtn) retryBtn.classList.add("hidden");
+            if (hintEl) {
+              const photoCountTxt = singlePhotosDataUrls.length ? ` & ${singlePhotosDataUrls.length} foto satuan` : "";
+              hintEl.textContent = `Scan QR dengan kamera HP untuk mengunduh Photostrip HD (IMG), Live GIF${photoCountTxt}.`;
+            }
             if (state.mode === "admin") renderAdminGallery();
           } else {
-            const reason = (res && res.error) ? String(res.error).slice(0, 32) : "gagal";
-            if (cloudBadge) {
-              cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold";
-              cloudBadge.textContent = `⚠️ Cloud Gagal (${reason})`;
-            }
+            const reason = (res && res.error) ? String(res.error).slice(0, 40) : "gagal";
+            if (qrOverlay) qrOverlay.classList.remove("hidden");
+            if (hintEl) hintEl.textContent = `Gagal menyiapkan QR unduhan (${reason}). Periksa koneksi internet lalu coba lagi.`;
             if (retryBtn) retryBtn.classList.remove("hidden");
           }
-        }).catch((err) => {
-          const reason = (err && (err.code || err.message)) ? String(err.code || err.message).slice(0, 32) : "offline";
-          if (cloudBadge) {
-            cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold";
-            cloudBadge.textContent = `⚠️ Cloud Gagal (${reason})`;
-          }
-          if (retryBtn) retryBtn.classList.remove("hidden");
         });
       };
 
@@ -6245,7 +6267,10 @@
       document.getElementById("emailDeliveryStatus").classList.add("hidden");
       updateEmailModeBadge();
       setReviewTab("photo");
-      drawProceduralQR("downloadQrCanvas", `https://snapera.studio/s/${Date.now()}`);
+      const qrOv = document.getElementById("qrLoadingOverlay");
+      if (qrOv) qrOv.classList.remove("hidden");
+      const qrC = document.getElementById("downloadQrCanvas");
+      if (qrC) { const qctx = qrC.getContext("2d"); qctx.fillStyle = "#ffffff"; qctx.fillRect(0, 0, qrC.width, qrC.height); }
       startAutoPrintSimulation();
 
       setTimeout(() => {
@@ -7650,8 +7675,8 @@
 
       // Review Screen Downloads & Email
       document.querySelectorAll(".review-tab").forEach(b => b.addEventListener("click", () => { playTone(500, 0.04); setReviewTab(b.dataset.reviewTab); }));
-      document.getElementById("btnDownloadPng").addEventListener("click", exportHighResPNG);
-      document.getElementById("btnDownloadGif").addEventListener("click", exportRealGIF);
+      const _btnDlPng = document.getElementById("btnDownloadPng"); if (_btnDlPng) _btnDlPng.addEventListener("click", exportHighResPNG);
+      const _btnDlGif = document.getElementById("btnDownloadGif"); if (_btnDlGif) _btnDlGif.addEventListener("click", exportRealGIF);
       function renderMicrositeGalleryThumbs() {
         const thumbRow = document.getElementById("micrositeThumbRow");
         const mainImg = document.getElementById("micrositeMainImg");
@@ -7676,7 +7701,7 @@
         });
       }
 
-      document.getElementById("btnOpenMicrositeModal").addEventListener("click", async () => {
+      const _btnOpenMic = document.getElementById("btnOpenMicrositeModal"); if (_btnOpenMic) _btnOpenMic.addEventListener("click", async () => {
         document.getElementById("micrositeMainImg").src = state.review.pngDataUrl || (state.admin.gallery[0] ? state.admin.gallery[0].pngUrl : "");
         renderMicrositeGalleryThumbs();
         openModal("modalMicrosite");
@@ -8367,29 +8392,102 @@
             const metaEl = document.getElementById("pubSessionMeta");
             const bodyEl = document.getElementById("pubSessionBody");
             modal.classList.remove("hidden");
+            const triggerCloudFileDownload = async (fileUrl, filename) => {
+              if (!fileUrl) return;
+              try {
+                let blob;
+                if (fileUrl.startsWith("data:")) {
+                  const res = await fetch(fileUrl);
+                  blob = await res.blob();
+                } else {
+                  const res = await fetch(fileUrl, { mode: "cors" });
+                  blob = await res.blob();
+                }
+                const objUrl = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = objUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+              } catch (_) {
+                const a = document.createElement("a");
+                a.href = fileUrl;
+                a.download = filename;
+                a.target = "_blank";
+                a.rel = "noopener";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+              }
+            };
+
             window.SnaperaCloud.getSessionFromCloud(sid).then(doc => {
               if (!doc) {
                 metaEl.textContent = "Sesi tidak ditemukan";
                 bodyEl.innerHTML = `<div class="py-8 text-xs text-zinc-500">File sesi <b>${sid}</b> tidak ditemukan atau sudah dihapus dari Firebase Cloud.</div>`;
                 return;
               }
+              const photosList = Array.isArray(doc.photos) ? doc.photos.filter(Boolean) : [];
               metaEl.textContent = `${doc.label || "Snapera Strip"} • ${doc.time || ""}`;
+
+              const singlePhotosHtml = photosList.length ? `
+                <div class="w-full pt-2 border-t border-zinc-100 text-left">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-extrabold text-zinc-800">Foto Satuan (${photosList.length})</span>
+                    ${photosList.length > 1 ? `<button type="button" id="btnPubDlAllSingles" class="px-3 py-1 rounded-full bg-zinc-900 text-white text-[11px] font-bold active:scale-95">Unduh Semua</button>` : ""}
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    ${photosList.map((pUrl, i) => `
+                      <div class="bg-zinc-50 p-2 rounded-2xl border border-zinc-100 flex flex-col items-center gap-2">
+                        <img src="${pUrl}" alt="Foto ${i + 1}" class="w-full aspect-[4/3] object-cover rounded-xl shadow-sm" />
+                        <button type="button" data-single-idx="${i}" class="btn-pub-dl-single w-full py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-bold transition active:scale-95">Unduh Foto #${i + 1}</button>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              ` : "";
+
               bodyEl.innerHTML = `
                 <div class="w-full grid grid-cols-2 gap-2.5 bg-zinc-50 p-3 rounded-2xl">
                   <div class="flex flex-col items-center gap-1.5">
-                    <span class="text-[10px] font-extrabold uppercase text-zinc-500">Foto HD</span>
-                    <img src="${doc.pngUrl || ""}" alt="Foto HD" class="max-h-64 w-auto rounded-none shadow ring-1 ring-black/10" />
+                    <span class="text-[10px] font-extrabold uppercase text-zinc-500">Photostrip HD</span>
+                    <img src="${doc.pngUrl || ""}" alt="Foto HD" class="max-h-60 w-auto rounded-none shadow ring-1 ring-black/10" />
                   </div>
                   <div class="flex flex-col items-center gap-1.5">
                     <span class="text-[10px] font-extrabold uppercase text-pink-600">Live GIF</span>
-                    <img src="${doc.gifUrl || doc.pngUrl || ""}" alt="Live GIF" class="max-h-64 w-auto rounded-none shadow ring-1 ring-black/10" />
+                    <img src="${doc.gifUrl || doc.pngUrl || ""}" alt="Live GIF" class="max-h-60 w-auto rounded-none shadow ring-1 ring-black/10" />
                   </div>
                 </div>
                 <div class="w-full grid grid-cols-2 gap-2">
-                  <a href="${doc.pngUrl || "#"}" download="snapera-${sid}.png" target="_blank" rel="noopener" class="btn-primary py-2.5 rounded-full text-xs font-extrabold text-center">Unduh Foto HD</a>
-                  <a href="${doc.gifUrl || doc.pngUrl || "#"}" download="snapera-${sid}.gif" target="_blank" rel="noopener" class="py-2.5 rounded-full bg-pink-600 text-white text-xs font-extrabold text-center">Unduh Live GIF</a>
+                  <button type="button" id="btnPubDlPng" class="btn-primary py-2.5 rounded-full text-xs font-extrabold text-center active:scale-95">Unduh IMG (.png)</button>
+                  <button type="button" id="btnPubDlGif" class="py-2.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold text-center active:scale-95">Unduh Live GIF</button>
                 </div>
+                ${singlePhotosHtml}
               `;
+
+              const dlPngBtn = document.getElementById("btnPubDlPng");
+              if (dlPngBtn) dlPngBtn.addEventListener("click", () => triggerCloudFileDownload(doc.pngUrl, `snapera-${sid}-strip.png`));
+              const dlGifBtn = document.getElementById("btnPubDlGif");
+              if (dlGifBtn) dlGifBtn.addEventListener("click", () => triggerCloudFileDownload(doc.gifUrl || doc.pngUrl, `snapera-${sid}-live.gif`));
+
+              bodyEl.querySelectorAll(".btn-pub-dl-single").forEach(btn => {
+                btn.addEventListener("click", () => {
+                  const idx = Number(btn.dataset.singleIdx);
+                  if (photosList[idx]) triggerCloudFileDownload(photosList[idx], `snapera-${sid}-foto-${idx + 1}.jpg`);
+                });
+              });
+
+              const dlAllBtn = document.getElementById("btnPubDlAllSingles");
+              if (dlAllBtn) {
+                dlAllBtn.addEventListener("click", async () => {
+                  for (let i = 0; i < photosList.length; i++) {
+                    await triggerCloudFileDownload(photosList[i], `snapera-${sid}-foto-${i + 1}.jpg`);
+                    await new Promise(r => setTimeout(r, 350));
+                  }
+                });
+              }
             }).catch(() => {
               metaEl.textContent = "Gagal memuat dari Cloud";
               bodyEl.innerHTML = `<div class="py-8 text-xs text-rose-600">Tidak dapat terhubung ke Firebase Cloud saat ini.</div>`;
