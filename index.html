@@ -795,7 +795,7 @@
         </div>
         <div class="flex items-center gap-2">
           <span class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Booth 1 Online
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> <span id="adminTopBoothText">Booth 1</span> Online
           </span>
           <span id="adminTopPaperPill" class="px-3.5 py-1.5 rounded-full bg-white/85 border border-zinc-200 text-xs font-bold text-zinc-700">
             Kertas: 48 lbr
@@ -919,26 +919,20 @@
       <!-- ADMIN VIEW 2: TEMPLATE MANAGER & BUILDER  -->
       <!-- ========================================= -->
       <div id="admin-view-template" class="admin-view hidden flex-col gap-4">
-        <!-- Sub-Tab Header: Daftar Template vs Buat Template Baru -->
-        <div class="glass-card p-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button id="btnTplModeList" class="px-4 py-2 rounded-full text-xs font-extrabold bg-[#12121a] text-white transition flex items-center gap-1.5">
-              <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Daftar Template (<span id="tplTotalBadge">6</span>)
-            </button>
-            <button id="btnTplModeCreate" class="px-4 py-2 rounded-full text-xs font-extrabold bg-white/80 text-zinc-700 hover:bg-white transition flex items-center gap-1.5">
-              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Buat Template Baru
-            </button>
+        <!-- Sticky Sub-Tab Header + Category Menu Bar -->
+        <div class="sticky top-0 z-30 rounded-3xl bg-white/90 backdrop-blur-xl border border-white shadow-md p-3.5 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button id="btnTplModeList" class="px-4 py-2 rounded-full text-xs font-extrabold bg-[#12121a] text-white transition flex items-center gap-1.5">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Daftar Template (<span id="tplTotalBadge">6</span>)
+              </button>
+              <button id="btnTplModeCreate" class="px-4 py-2 rounded-full text-xs font-extrabold bg-white/80 text-zinc-700 hover:bg-white border border-zinc-200/80 transition flex items-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Buat Template Baru
+              </button>
+            </div>
           </div>
-          <div id="tplFilterWrap" class="flex items-center gap-2">
-            <select id="tplCategoryFilter" class="px-3.5 py-2 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none">
-              <option value="ALL">Semua Kategori</option>
-              <option value="Editorial Minimal">Editorial Minimal</option>
-              <option value="Trendy Tema">Trendy Tema</option>
-              <option value="Film & Cinema">Film &amp; Cinema</option>
-              <option value="Tiket & Sosial">Tiket &amp; Sosial</option>
-              <option value="Strip Klasik">Strip Klasik</option>
-              <option value="Custom Event">Custom Event</option>
-            </select>
+          <div id="tplFilterWrap" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-zinc-200/70">
+            <div id="tplCategoryBar" class="flex items-center gap-1.5 flex-wrap"></div>
           </div>
         </div>
 
@@ -1211,19 +1205,36 @@
           <div id="adminVoucherList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
-        <!-- Filterable Transactions Table -->
+        <!-- Filterable Transactions Table (Per Tanggal / Mingguan / Bulanan + Per Booth) -->
         <div class="glass-card p-5 overflow-x-auto">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h3 class="font-display font-extrabold text-lg">Riwayat Transaksi</h3>
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="txSearchInput" type="text" placeholder="Cari ID / metode..." class="px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none" />
+          <div class="flex flex-col gap-3 mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-extrabold text-lg">Riwayat Transaksi</h3>
+                <div id="txFilterSummary" class="text-[11px] font-bold text-zinc-500 mt-0.5">Menampilkan semua transaksi</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-tx-period="daily" class="tx-period-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#12121a] text-white transition">Per Tanggal</button>
+                <button type="button" data-tx-period="weekly" class="tx-period-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 transition">Mingguan</button>
+                <button type="button" data-tx-period="monthly" class="tx-period-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 transition">Bulanan</button>
+                <button type="button" data-tx-period="all" class="tx-period-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 transition">Semua</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200/70">
+              <input id="txDatePicker" type="date" class="px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none" />
+              <input id="txMonthPicker" type="month" class="hidden px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none" />
+              <span id="txWeekRangeBadge" class="hidden px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold"></span>
+              <select id="txBoothFilter" class="px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none">
+                <option value="ALL">Semua Booth</option>
+              </select>
               <select id="txMethodFilter" class="px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none">
                 <option value="ALL">Semua Metode</option>
                 <option value="QRIS">QRIS</option>
                 <option value="Voucher">Voucher</option>
                 <option value="Scan Ticket">Scan Ticket</option>
               </select>
-              <button id="btnExportTxCsv" class="btn-glass px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5">
+              <input id="txSearchInput" type="text" placeholder="Cari ID / booth / metode..." class="flex-1 min-w-[150px] px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none" />
+              <button id="btnExportTxCsv" class="btn-glass px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shrink-0">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
               </button>
             </div>
@@ -1232,7 +1243,8 @@
             <thead>
               <tr class="border-b border-zinc-200 text-zinc-400 uppercase text-[10px]">
                 <th class="py-2.5 px-3">ID Sesi</th>
-                <th class="py-2.5 px-3">Waktu</th>
+                <th class="py-2.5 px-3">Tanggal &amp; Waktu</th>
+                <th class="py-2.5 px-3">Booth</th>
                 <th class="py-2.5 px-3">Metode</th>
                 <th class="py-2.5 px-3">Print</th>
                 <th class="py-2.5 px-3">Nominal</th>
@@ -1656,7 +1668,11 @@
         <div class="font-display font-extrabold text-lg text-[#12121a]">Akses Admin</div>
         <div class="text-xs text-zinc-500 mt-0.5">Masukkan password untuk membuka Dashboard Admin</div>
       </div>
-      <div class="w-full flex flex-col gap-1.5">
+      <div class="w-full flex flex-col gap-2">
+        <div class="text-left">
+          <label for="inputAdminBoothName" class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 ml-1">Nama Booth</label>
+          <input id="inputAdminBoothName" type="text" maxlength="30" placeholder="Contoh: Booth 1" class="mt-0.5 w-full px-4 py-2.5 rounded-2xl bg-zinc-100 border border-zinc-200 focus:border-[#12121a] focus:bg-white outline-none text-center font-display font-extrabold text-sm text-zinc-900" />
+        </div>
         <input id="inputAdminPassword" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Masukkan password..." class="w-full px-4 py-3 rounded-2xl bg-zinc-100 border border-zinc-200 focus:border-[#12121a] focus:bg-white outline-none text-center font-mono font-extrabold text-base tracking-[0.35em]" />
         <div id="adminLoginError" class="hidden text-[11px] font-bold text-rose-600">Password salah! Silakan coba lagi.</div>
       </div>

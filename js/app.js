@@ -2598,9 +2598,13 @@
       state.admin.totalTx += 1;
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const dateIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       state.admin.transactions.unshift({
         id: "SNP-" + (8942 + state.admin.transactions.length),
+        date: dateIso,
         time: timeStr,
+        createdAt: now.getTime(),
+        booth: state.admin.boothName || "Booth 1",
         method: methodName,
         qty: state.payment.printQty,
         amount: amt,
@@ -8047,18 +8051,41 @@ Terima kasih sudah berfoto di ${brandName}!`;
       }`;
     }
 
+    let activeAdminTplCategory = "ALL";
     function renderAdminTemplateList() {
-      const filterEl = document.getElementById("tplCategoryFilter");
-      const prevVal = filterEl.value || "ALL";
-      const uniqueCats = [...new Set(LAYOUTS.map(l => l.category).filter(Boolean))];
-      filterEl.innerHTML = `<option value="ALL">Semua Kategori (${LAYOUTS.length})</option>` +
-        uniqueCats.map(c => {
-          const count = LAYOUTS.filter(l => l.category === c).length;
-          return `<option value="${c.replace(/"/g, "&quot;")}">${c} (${count})</option>`;
-        }).join("");
-      filterEl.value = uniqueCats.includes(prevVal) ? prevVal : "ALL";
+      const barEl = document.getElementById("tplCategoryBar");
+      const CAT_ORDER = ["Trendy Tema", "Editorial Minimal", "Film & Cinema", "Tiket & Sosial", "Strip Klasik", "Custom Event"];
+      const uniqueCats = [...new Set(LAYOUTS.map(l => l.category).filter(Boolean))].sort((a, b) => {
+        const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+      if (activeAdminTplCategory !== "ALL" && !uniqueCats.includes(activeAdminTplCategory)) {
+        activeAdminTplCategory = "ALL";
+      }
+      if (barEl) {
+        barEl.innerHTML = "";
+        const allCats = [{ id: "ALL", label: `Semua (${LAYOUTS.length})` }].concat(
+          uniqueCats.map(c => ({ id: c, label: `${c} (${LAYOUTS.filter(l => l.category === c).length})` }))
+        );
+        allCats.forEach(item => {
+          const isAct = activeAdminTplCategory === item.id;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${
+            isAct
+              ? "bg-indigo-600 text-white shadow-sm"
+              : "bg-zinc-100 hover:bg-zinc-200 text-zinc-700"
+          }`;
+          b.textContent = item.label;
+          b.addEventListener("click", () => {
+            activeAdminTplCategory = item.id;
+            renderAdminTemplateList();
+          });
+          barEl.appendChild(b);
+        });
+      }
 
-      const catFilter = filterEl.value;
+      const catFilter = activeAdminTplCategory;
       document.getElementById("tplTotalBadge").textContent = LAYOUTS.length;
       const listEl = document.getElementById("tplSubList");
       listEl.innerHTML = "";
@@ -8639,28 +8666,126 @@ Terima kasih sudah berfoto di ${brandName}!`;
       });
     }
 
-    function renderAdminTransactions() {
-      const q = (document.getElementById("txSearchInput").value || "").toLowerCase();
-      const method = document.getElementById("txMethodFilter").value;
-      const tbody = document.getElementById("adminTxTableBody");
-      tbody.innerHTML = "";
+    let activeTxPeriod = "daily";
+    function getTodayIso() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    }
+    function getTxIsoDate(tx) {
+      if (tx && tx.date && /^\d{4}-\d{2}-\d{2}$/.test(tx.date)) return tx.date;
+      if (tx && tx.createdAt) {
+        const d = new Date(tx.createdAt);
+        if (!isNaN(d.getTime())) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+      }
+      return getTodayIso();
+    }
+    function getWeekBoundsFromIso(isoStr) {
+      const parts = (isoStr || getTodayIso()).split("-").map(Number);
+      const d = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+      const day = d.getDay();
+      const diffToMon = day === 0 ? -6 : 1 - day;
+      const mon = new Date(d); mon.setDate(d.getDate() + diffToMon);
+      const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+      const fmt = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      const label = `${mon.toLocaleDateString("id-ID", { day: "numeric", month: "short" })} – ${sun.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}`;
+      return { startIso: fmt(mon), endIso: fmt(sun), label };
+    }
+    function getFilteredTransactions() {
+      const dateInput = document.getElementById("txDatePicker");
+      const monthInput = document.getElementById("txMonthPicker");
+      const boothSel = document.getElementById("txBoothFilter");
+      const methodSel = document.getElementById("txMethodFilter");
+      const searchEl = document.getElementById("txSearchInput");
 
-      const rows = state.admin.transactions.filter(tx => {
-        const matchM = method === "ALL" || tx.method.toLowerCase().includes(method.toLowerCase());
-        const matchQ = !q || tx.id.toLowerCase().includes(q) || tx.method.toLowerCase().includes(q);
-        return matchM && matchQ;
+      const todayIso = getTodayIso();
+      if (dateInput && !dateInput.value) dateInput.value = todayIso;
+      if (monthInput && !monthInput.value) monthInput.value = todayIso.slice(0, 7);
+
+      const pickedDate = dateInput ? dateInput.value : todayIso;
+      const pickedMonth = monthInput ? monthInput.value : todayIso.slice(0, 7);
+      const weekBounds = getWeekBoundsFromIso(pickedDate);
+      const boothVal = boothSel ? boothSel.value : "ALL";
+      const method = methodSel ? methodSel.value : "ALL";
+      const q = (searchEl ? searchEl.value : "").toLowerCase();
+
+      return state.admin.transactions.filter(tx => {
+        const txDate = getTxIsoDate(tx);
+        const txBooth = tx.booth || state.admin.boothName || "Booth 1";
+        let matchPeriod = true;
+        if (activeTxPeriod === "daily") matchPeriod = txDate === pickedDate;
+        else if (activeTxPeriod === "weekly") matchPeriod = txDate >= weekBounds.startIso && txDate <= weekBounds.endIso;
+        else if (activeTxPeriod === "monthly") matchPeriod = txDate.startsWith(pickedMonth);
+
+        const matchBooth = boothVal === "ALL" || txBooth === boothVal;
+        const matchM = method === "ALL" || (tx.method || "").toLowerCase().includes(method.toLowerCase());
+        const matchQ = !q || (tx.id || "").toLowerCase().includes(q) || (tx.method || "").toLowerCase().includes(q) || txBooth.toLowerCase().includes(q);
+        return matchPeriod && matchBooth && matchM && matchQ;
+      });
+    }
+
+    function renderAdminTransactions() {
+      const dateInput = document.getElementById("txDatePicker");
+      const monthInput = document.getElementById("txMonthPicker");
+      const weekBadge = document.getElementById("txWeekRangeBadge");
+      const boothSel = document.getElementById("txBoothFilter");
+      const summaryEl = document.getElementById("txFilterSummary");
+      const tbody = document.getElementById("adminTxTableBody");
+
+      const todayIso = getTodayIso();
+      if (dateInput && !dateInput.value) dateInput.value = todayIso;
+      if (monthInput && !monthInput.value) monthInput.value = todayIso.slice(0, 7);
+
+      if (dateInput) dateInput.classList.toggle("hidden", activeTxPeriod !== "daily" && activeTxPeriod !== "weekly");
+      if (monthInput) monthInput.classList.toggle("hidden", activeTxPeriod !== "monthly");
+      if (weekBadge) {
+        const showW = activeTxPeriod === "weekly";
+        weekBadge.classList.toggle("hidden", !showW);
+        if (showW) weekBadge.textContent = "Minggu: " + getWeekBoundsFromIso(dateInput.value).label;
+      }
+      document.querySelectorAll(".tx-period-btn").forEach(btn => {
+        const act = btn.dataset.txPeriod === activeTxPeriod;
+        btn.className = act
+          ? "tx-period-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#12121a] text-white transition"
+          : "tx-period-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 transition";
       });
 
+      if (boothSel) {
+        const prevBooth = boothSel.value || "ALL";
+        const booths = [...new Set([
+          state.admin.boothName || "Booth 1",
+          ...state.admin.transactions.map(t => t.booth || state.admin.boothName || "Booth 1")
+        ].filter(Boolean))];
+        boothSel.innerHTML = `<option value="ALL">Semua Booth (${booths.length})</option>` +
+          booths.map(b => `<option value="${b.replace(/"/g, "&quot;")}">${b}</option>`).join("");
+        boothSel.value = booths.includes(prevBooth) ? prevBooth : "ALL";
+      }
+
+      const rows = getFilteredTransactions();
+      const totalNominal = rows.reduce((acc, r) => acc + (Number(r.amount) || 0), 0);
+      if (summaryEl) {
+        const periodLabels = { daily: "Per Tanggal", weekly: "Mingguan", monthly: "Bulanan", all: "Semua Periode" };
+        const boothTag = (boothSel && boothSel.value !== "ALL") ? boothSel.value : "Semua Booth";
+        summaryEl.textContent = `${periodLabels[activeTxPeriod]} • ${boothTag} • ${rows.length} transaksi • Total ${formatRp(totalNominal)}`;
+      }
+
+      tbody.innerHTML = "";
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-zinc-400">Tidak ada transaksi yang cocok.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-zinc-400">Tidak ada transaksi pada periode / booth ini.</td></tr>`;
         return;
       }
 
       rows.forEach(tx => {
+        const iso = getTxIsoDate(tx);
+        const parts = iso.split("-").map(Number);
+        const prettyDate = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+        const boothName = tx.booth || state.admin.boothName || "Booth 1";
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td class="py-3 px-3 font-mono font-bold text-indigo-700">${tx.id}</td>
-          <td class="py-3 px-3 text-zinc-500">${tx.time}</td>
+          <td class="py-3 px-3 text-zinc-600">${prettyDate} <span class="text-zinc-400">• ${tx.time}</span></td>
+          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700">${boothName}</span></td>
           <td class="py-3 px-3">${tx.method}</td>
           <td class="py-3 px-3">${tx.qty} lbr</td>
           <td class="py-3 px-3 font-bold">${formatRp(tx.amount)}</td>
@@ -8671,13 +8796,23 @@ Terima kasih sudah berfoto di ${brandName}!`;
     }
 
     function exportTransactionsCSV() {
-      const header = ["ID Sesi", "Waktu", "Metode", "Lembar", "Nominal (Rp)", "Status"];
+      const rows = getFilteredTransactions();
+      const header = ["ID Sesi", "Tanggal", "Waktu", "Booth", "Metode", "Lembar", "Nominal (Rp)", "Status"];
       const lines = [header.join(",")].concat(
-        state.admin.transactions.map(t => [t.id, t.time, `"${t.method}"`, t.qty, t.amount, t.status].join(","))
+        rows.map(t => [
+          t.id,
+          getTxIsoDate(t),
+          t.time,
+          `"${t.booth || state.admin.boothName || "Booth 1"}"`,
+          `"${t.method}"`,
+          t.qty,
+          t.amount,
+          t.status
+        ].join(","))
       );
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      triggerRealDownload(blob, `snapera-transaksi-${Date.now()}.csv`);
-      showToast("Laporan transaksi (.csv) berhasil diunduh!", "success");
+      triggerRealDownload(blob, `snapera-transaksi-${activeTxPeriod}-${Date.now()}.csv`);
+      showToast(`Laporan ${rows.length} transaksi (.csv) berhasil diunduh!`, "success");
     }
 
     function renderPricingPreview() {
@@ -8733,15 +8868,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
             </div>
             ${item.cloudSaved ? '<span class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">☁️ Cloud</span>' : ''}
           </div>
-          <div class="grid grid-cols-3 gap-1">
+          <div class="grid grid-cols-2 gap-1.5">
             <button data-gal-prev-btn="${idx}" class="py-1.5 rounded-lg bg-[#12121a] text-white text-[10px] font-bold">Preview</button>
-            <button data-gal-gif="${idx}" class="py-1.5 rounded-lg bg-pink-600 text-white text-[10px] font-bold">GIF</button>
             <button data-gal-del="${idx}" class="py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
           </div>
         `;
         card.querySelector(`[data-gal-prev="${idx}"]`).addEventListener("click", () => openGalleryPreview(item));
         card.querySelector(`[data-gal-prev-btn="${idx}"]`).addEventListener("click", () => openGalleryPreview(item));
-        card.querySelector(`[data-gal-gif="${idx}"]`).addEventListener("click", () => openGalleryPreview(item));
         card.querySelector(`[data-gal-del="${idx}"]`).addEventListener("click", () => {
           const removed = state.admin.gallery.splice(idx, 1)[0];
           renderAdminGallery();
@@ -8901,10 +9034,19 @@ Terima kasih sudah berfoto di ${brandName}!`;
       });
 
       const ADMIN_PASSWORD = "123123";
+      const syncBoothNameUI = () => {
+        const bName = state.admin.boothName || "Booth 1";
+        const topBoothEl = document.getElementById("adminTopBoothText");
+        if (topBoothEl) topBoothEl.textContent = bName;
+      };
+      syncBoothNameUI();
+
       const openAdminLoginModal = () => {
         const modal = document.getElementById("modalAdminLogin");
+        const boothInp = document.getElementById("inputAdminBoothName");
         const inp = document.getElementById("inputAdminPassword");
         const err = document.getElementById("adminLoginError");
+        if (boothInp) boothInp.value = state.admin.boothName || "Booth 1";
         if (inp) inp.value = "";
         if (err) err.classList.add("hidden");
         if (modal) modal.classList.remove("hidden");
@@ -8915,10 +9057,17 @@ Terima kasih sudah berfoto di ${brandName}!`;
         if (modal) modal.classList.add("hidden");
       };
       const submitAdminLogin = () => {
+        const boothInp = document.getElementById("inputAdminBoothName");
         const inp = document.getElementById("inputAdminPassword");
         const err = document.getElementById("adminLoginError");
         const val = (inp ? inp.value : "").trim();
         if (val === ADMIN_PASSWORD) {
+          const enteredBooth = (boothInp ? boothInp.value : "").trim();
+          if (enteredBooth) {
+            state.admin.boothName = enteredBooth;
+            savePersistentState();
+          }
+          syncBoothNameUI();
           playSuccessChime();
           closeAdminLoginModal();
           switchAppMode("admin");
@@ -9442,7 +9591,18 @@ Terima kasih sudah berfoto di ${brandName}!`;
         setTemplateAdminMode("list");
         renderAdminTemplateList();
       });
-      document.getElementById("tplCategoryFilter").addEventListener("change", renderAdminTemplateList);
+      document.querySelectorAll(".tx-period-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTxPeriod = btn.dataset.txPeriod || "daily";
+          renderAdminTransactions();
+        });
+      });
+      const txDateEl = document.getElementById("txDatePicker");
+      if (txDateEl) txDateEl.addEventListener("change", renderAdminTransactions);
+      const txMonthEl = document.getElementById("txMonthPicker");
+      if (txMonthEl) txMonthEl.addEventListener("change", renderAdminTransactions);
+      const txBoothEl = document.getElementById("txBoothFilter");
+      if (txBoothEl) txBoothEl.addEventListener("change", renderAdminTransactions);
 
       document.querySelectorAll(".tpl-preset-btn").forEach(btn => {
         btn.addEventListener("click", () => {
