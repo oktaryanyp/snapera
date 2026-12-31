@@ -9970,6 +9970,9 @@ Terima kasih sudah berfoto di ${brandName}!`;
         closePubBtn.addEventListener("click", () => {
           const params = new URLSearchParams(window.location.search);
           if (params.get("session")) {
+            try { window.close(); } catch (_) {}
+            try { window.open("", "_self"); window.close(); } catch (_) {}
+            try { window.location.replace("about:blank"); } catch (_) {}
             const bodyEl = document.getElementById("pubSessionBody");
             const metaEl = document.getElementById("pubSessionMeta");
             if (metaEl) metaEl.textContent = "Selesai";
@@ -9977,11 +9980,10 @@ Terima kasih sudah berfoto di ${brandName}!`;
               bodyEl.innerHTML = `
                 <div class="py-6 flex flex-col items-center gap-3 text-center">
                   <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-black">✓</div>
-                  <div class="font-display font-extrabold text-base text-zinc-900">Terima Kasih!</div>
-                  <p class="text-xs text-zinc-500 max-w-xs leading-relaxed">Silakan tutup tab atau jendela ini untuk kembali ke kamera.</p>
+                  <div class="font-display font-extrabold text-base text-zinc-900">Selesai!</div>
+                  <p class="text-xs text-zinc-500 max-w-xs leading-relaxed">Kamu sudah keluar dari halaman unduhan. Silakan tutup tab ini.</p>
                 </div>`;
             }
-            try { window.close(); } catch (_) {}
             return;
           }
           document.getElementById("modalPublicSession").classList.add("hidden");
@@ -10056,35 +10058,38 @@ Terima kasih sudah berfoto di ${brandName}!`;
             const kioskWrap = document.getElementById("kioskAppWrapper");
             if (kioskWrap) kioskWrap.classList.add("hidden");
             modal.classList.remove("hidden");
-            const triggerCloudFileDownload = async (fileUrl, filename) => {
-              if (!fileUrl) return;
-              try {
-                let blob;
-                if (fileUrl.startsWith("data:")) {
-                  const res = await fetch(fileUrl);
-                  blob = await res.blob();
-                } else {
-                  const res = await fetch(fileUrl, { mode: "cors" });
-                  blob = await res.blob();
-                }
-                const objUrl = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = objUrl;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
-              } catch (_) {
-                const a = document.createElement("a");
-                a.href = fileUrl;
-                a.download = filename;
-                a.target = "_blank";
-                a.rel = "noopener";
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
+            const dataUrlToBlob = (dataUrl, fallbackMime = "application/octet-stream") => {
+              const parts = String(dataUrl || "").split(",");
+              if (parts.length < 2) return null;
+              const mimeMatch = parts[0].match(/data:([^;]+);/i);
+              const mime = mimeMatch ? mimeMatch[1] : fallbackMime;
+              const bin = atob(parts[1]);
+              const bytes = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+              return new Blob([bytes], { type: mime });
+            };
+
+            const urlToBlob = async (fileUrl, fallbackMime) => {
+              if (!fileUrl) return null;
+              if (fileUrl.startsWith("data:")) {
+                try { return dataUrlToBlob(fileUrl, fallbackMime); } catch (_) {}
               }
+              try {
+                const res = await fetch(fileUrl, { mode: "cors" });
+                if (res.ok) return await res.blob();
+              } catch (_) {}
+              return null;
+            };
+
+            const triggerBlobDownload = (blobUrl, filename) => {
+              if (!blobUrl) return;
+              const a = document.createElement("a");
+              a.href = blobUrl;
+              a.download = filename;
+              a.style.display = "none";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
             };
 
             const ensureJpgDataUrl = async (url) => {
@@ -10123,52 +10128,63 @@ Terima kasih sudah berfoto di ${brandName}!`;
                 const totalFileCount = (doc.pngUrl ? 1 : 0) + (doc.gifUrl ? 1 : 0);
                 metaEl.textContent = `${doc.label || "Snapera Strip"} • ${doc.time || ""}`;
 
-                const showQrDoneScreen = () => {
-                  metaEl.textContent = "Unduhan Selesai";
-                  bodyEl.innerHTML = `
-                    <div class="py-5 flex flex-col items-center gap-3 text-center">
-                      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-black">✓</div>
-                      <div class="font-display font-extrabold text-base text-zinc-900">File Berhasil Diunduh!</div>
-                      <p class="text-xs text-zinc-500 max-w-xs leading-relaxed">Photostrip JPG &amp; Live GIF sudah tersimpan. Silakan tutup halaman ini untuk keluar.</p>
-                      <button type="button" id="btnQrCloseNow" class="w-full py-3 rounded-full bg-[#12121a] hover:bg-zinc-800 text-white text-xs font-extrabold active:scale-95 transition">Tutup Halaman</button>
-                    </div>
-                  `;
-                  const closeNow = document.getElementById("btnQrCloseNow");
-                  if (closeNow) {
-                    closeNow.addEventListener("click", () => {
-                      try { window.close(); } catch (_) {}
-                      bodyEl.innerHTML = `
-                        <div class="py-6 flex flex-col items-center gap-2 text-center">
-                          <div class="text-lg font-display font-extrabold text-zinc-900">Selesai!</div>
-                          <p class="text-xs text-zinc-500">Kamu bisa menutup tab browser ini sekarang.</p>
-                        </div>`;
-                    });
-                  }
-                  try { window.close(); } catch (_) {}
-                };
+                // Pre-prepare Blobs & Object URLs immediately on load (fixes iOS Safari data: bug & gesture expiry)
+                const preparedStripDataUrl = doc.pngUrl ? await ensureJpgDataUrl(doc.pngUrl) : "";
+                const jpgBlob = preparedStripDataUrl ? await urlToBlob(preparedStripDataUrl, "image/jpeg") : null;
+                const gifBlob = doc.gifUrl ? await urlToBlob(doc.gifUrl, "image/gif") : null;
+                const jpgBlobUrl = jpgBlob ? URL.createObjectURL(jpgBlob) : "";
+                const gifBlobUrl = gifBlob ? URL.createObjectURL(gifBlob) : "";
+                const jpgFileName = `snapera-${sid}-strip.jpg`;
+                const gifFileName = `snapera-${sid}-live.gif`;
 
                 const downloadAllSessionFiles = async () => {
                   const statusBanner = document.getElementById("pubAutoDlStatus");
-                  if (statusBanner) statusBanner.textContent = `Mengunduh ${totalFileCount} file (JPG & Live GIF)...`;
-                  const stripJpg = await ensureJpgDataUrl(doc.pngUrl);
-                  if (stripJpg) {
-                    await triggerCloudFileDownload(stripJpg, `snapera-${sid}-strip.jpg`);
-                    await new Promise(r => setTimeout(r, 450));
+                  const btn = document.getElementById("btnPubDlAllEverything");
+                  if (btn) btn.disabled = true;
+                  if (statusBanner) statusBanner.textContent = "Mengunduh Photostrip JPG & Live GIF...";
+
+                  try {
+                    // On iOS Safari, use native Share Sheet ("Simpan 2 Gambar") when available so BOTH JPG + GIF save cleanly in 1 tap!
+                    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+                    if (isIOS && navigator.share && navigator.canShare) {
+                      const filesToShare = [];
+                      if (jpgBlob) filesToShare.push(new File([jpgBlob], jpgFileName, { type: "image/jpeg" }));
+                      if (gifBlob) filesToShare.push(new File([gifBlob], gifFileName, { type: "image/gif" }));
+                      if (filesToShare.length && navigator.canShare({ files: filesToShare })) {
+                        try {
+                          await navigator.share({ files: filesToShare, title: "Hasil Foto — snapera" });
+                          if (statusBanner) statusBanner.textContent = "✓ Photostrip JPG & Live GIF berhasil disimpan! Tekan ✕ di kanan atas untuk keluar.";
+                          if (btn) btn.disabled = false;
+                          return;
+                        } catch (shareErr) {
+                          if (shareErr && shareErr.name === "AbortError") {
+                            if (statusBanner) statusBanner.textContent = "Unduhan dibatalkan. Ketuk tombol di bawah untuk mengunduh lagi.";
+                            if (btn) btn.disabled = false;
+                            return;
+                          }
+                          // Fall through to direct Blob download if share failed for non-cancel reasons
+                        }
+                      }
+                    }
+
+                    // Direct Blob downloads (Desktop, Android, or iOS fallback) — zero data: navigation bug
+                    if (jpgBlobUrl) {
+                      triggerBlobDownload(jpgBlobUrl, jpgFileName);
+                    }
+                    if (gifBlobUrl) {
+                      await new Promise(r => setTimeout(r, 900));
+                      triggerBlobDownload(gifBlobUrl, gifFileName);
+                    }
+                    if (statusBanner) statusBanner.textContent = "✓ File JPG & Live GIF selesai diunduh! Tekan ✕ di kanan atas untuk keluar.";
+                  } finally {
+                    if (btn) btn.disabled = false;
                   }
-                  if (doc.gifUrl) {
-                    await triggerCloudFileDownload(doc.gifUrl, `snapera-${sid}-live.gif`);
-                    await new Promise(r => setTimeout(r, 450));
-                  }
-                  setTimeout(showQrDoneScreen, 700);
                 };
 
                 bodyEl.innerHTML = `
                   <div id="pubAutoDlStatus" class="w-full px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
                     Siap diunduh (${totalFileCount} file: JPG &amp; Live GIF). Ketuk tombol di bawah untuk mengunduh.
                   </div>
-                  <button type="button" id="btnPubDlAllEverything" class="w-full py-3 rounded-full bg-[#12121a] hover:bg-zinc-800 text-white text-xs font-extrabold shadow-md active:scale-95 transition">
-                    ↓ Unduh Semua File (JPG + GIF)
-                  </button>
                   <div class="w-full grid grid-cols-2 gap-2.5 bg-zinc-50 p-3 rounded-2xl">
                     <div class="flex flex-col items-center gap-1.5">
                       <span class="text-[10px] font-extrabold uppercase text-zinc-500">Photostrip JPG</span>
@@ -10179,24 +10195,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
                       <img src="${doc.gifUrl || doc.pngUrl || ""}" alt="Live GIF" class="max-h-60 w-auto rounded-none shadow ring-1 ring-black/10" />
                     </div>
                   </div>
-                  <div class="w-full grid grid-cols-2 gap-2">
-                    <button type="button" id="btnPubDlPng" class="btn-primary py-2.5 rounded-full text-xs font-extrabold text-center active:scale-95">Unduh JPG</button>
-                    <button type="button" id="btnPubDlGif" class="py-2.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold text-center active:scale-95">Unduh GIF</button>
-                  </div>
+                  <button type="button" id="btnPubDlAllEverything" class="w-full py-3.5 rounded-full bg-[#12121a] hover:bg-zinc-800 text-white text-xs font-extrabold shadow-md active:scale-95 transition">
+                    ↓ Unduh Foto (JPG + Live GIF)
+                  </button>
                 `;
 
                 const dlAllEverythingBtn = document.getElementById("btnPubDlAllEverything");
                 if (dlAllEverythingBtn) dlAllEverythingBtn.addEventListener("click", downloadAllSessionFiles);
-                const dlPngBtn = document.getElementById("btnPubDlPng");
-                if (dlPngBtn) dlPngBtn.addEventListener("click", async () => {
-                  await triggerCloudFileDownload(await ensureJpgDataUrl(doc.pngUrl), `snapera-${sid}-strip.jpg`);
-                  setTimeout(showQrDoneScreen, 700);
-                });
-                const dlGifBtn = document.getElementById("btnPubDlGif");
-                if (dlGifBtn) dlGifBtn.addEventListener("click", async () => {
-                  await triggerCloudFileDownload(doc.gifUrl || doc.pngUrl, `snapera-${sid}-live.gif`);
-                  setTimeout(showQrDoneScreen, 700);
-                });
 
                 // Manual download only: do not auto-download until user taps a button
               } catch (_) {

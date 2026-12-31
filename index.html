@@ -4,6 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>snapera — Self-Service Photobooth & Cloud Admin Suite</title>
+  <script>
+    if (/[?&]session=/.test(window.location.search)) {
+      document.documentElement.classList.add("qr-session-mode");
+      document.title = "Unduh Foto";
+    }
+  </script>
+  <style id="qrShieldStyle">
+    html.qr-session-mode, html.qr-session-mode body { background: #09090b !important; overflow: hidden !important; }
+    html.qr-session-mode .aura-backdrop,
+    html.qr-session-mode .grain-overlay,
+    html.qr-session-mode #kioskAppWrapper,
+    html.qr-session-mode #adminAppWrapper { display: none !important; visibility: hidden !important; }
+    html.qr-session-mode #modalPublicSession { display: flex !important; }
+  </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/700.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/800.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.1.1/500.css" />
