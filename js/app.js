@@ -7954,10 +7954,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
       document.querySelectorAll(".admin-nav-btn").forEach(btn => {
         const active = btn.dataset.adminPage === page;
-        btn.className = `admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl transition ${
-          active ? "bg-white/15 text-white font-bold shadow-sm" : "text-indigo-100/75 hover:bg-white/10 hover:text-white"
+        btn.className = `admin-nav-btn flex items-center justify-center lg:justify-start gap-2.5 px-2 py-2 lg:px-3.5 lg:py-2.5 rounded-xl lg:rounded-2xl transition ${
+          active ? "bg-white/20 text-white font-bold shadow-sm" : "text-indigo-100/75 hover:bg-white/10 hover:text-white"
         }`;
       });
+      const mainScroll = document.getElementById("adminMainScroll");
+      if (mainScroll) mainScroll.scrollTop = 0;
+      if (window.innerWidth < 1024) window.scrollTo({ top: 0, behavior: "instant" });
 
       if (page === "dashboard") refreshAdminDashboard();
       if (page === "template") {
@@ -8046,11 +8049,11 @@ Terima kasih sudah berfoto di ${brandName}!`;
       document.getElementById("tplSubBuilder").classList.toggle("grid", !isList);
       document.getElementById("tplFilterWrap").classList.toggle("hidden", !isList);
 
-      document.getElementById("btnTplModeList").className = `px-4 py-2 rounded-full text-xs font-extrabold transition flex items-center gap-1.5 ${
-        isList ? "bg-[#12121a] text-white shadow" : "bg-white/80 text-zinc-700 hover:bg-white"
+      document.getElementById("btnTplModeList").className = `px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 transition flex items-center gap-1.5 ${
+        isList ? "bg-[#12121a] text-white shadow" : "bg-white/80 text-zinc-700 hover:bg-white border border-zinc-200/80"
       }`;
-      document.getElementById("btnTplModeCreate").className = `px-4 py-2 rounded-full text-xs font-extrabold transition flex items-center gap-1.5 ${
-        !isList ? "bg-[#12121a] text-white shadow" : "bg-white/80 text-zinc-700 hover:bg-white"
+      document.getElementById("btnTplModeCreate").className = `px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 transition flex items-center gap-1.5 ${
+        !isList ? "bg-[#12121a] text-white shadow" : "bg-white/80 text-zinc-700 hover:bg-white border border-zinc-200/80"
       }`;
     }
 
@@ -9497,10 +9500,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
       document.getElementById("btnAdminLogout").addEventListener("click", () => switchAppMode("kiosk"));
       document.getElementById("btnAdminExitMobile").addEventListener("click", () => switchAppMode("kiosk"));
 
-      document.getElementById("btnCopyActivation").addEventListener("click", () => {
-        if (navigator.clipboard) navigator.clipboard.writeText("SNP-2026-001").catch(() => {});
-        showToast("Activation Code disalin: SNP-2026-001", "success");
-      });
+
 
       document.getElementById("btnRefillPaper").addEventListener("click", () => {
         state.admin.paperStock = 50;
@@ -10408,32 +10408,62 @@ Terima kasih sudah berfoto di ${brandName}!`;
       (() => {
         const AUTH_ACCOUNTS = [
           { username: "admin",  password: "000", role: "admin", boothId: null,     label: "Admin" },
-          { username: "booth1", password: "111", role: "booth", boothId: "booth1", label: "Booth 1" }
+          { username: "booth1", password: "111", role: "booth", boothId: "booth1", label: "Booth 1" },
+          { username: "booth2", password: "222", role: "booth", boothId: "booth2", label: "Booth 2" },
+          { username: "booth3", password: "333", role: "booth", boothId: "booth3", label: "Booth 3" }
         ];
+        const BOOTH_IDS = ["booth1", "booth2", "booth3"];
+        const BOOTH_LABELS = { booth1: "Booth 1", booth2: "Booth 2", booth3: "Booth 3" };
         const AUTH_SESSION_KEY = "snapera_real_auth_session_v1";
-        const BOOTH1_STATE_KEY = "snapera_real_device_booth1_v1";
+        const BOOTH_STORAGE_PREFIX = "snapera_real_device_v1_";
         const FIREBASE_PROJECT = "snapera-b25e3";
         const FIREBASE_API_KEY = "AIzaSyCFk6S_WsZbfXoSjNfN1nP1DYs-vYotquI";
-        const REST_BOOTH1_URL  = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents/snapera_state/device_booth1?key=${encodeURIComponent(FIREBASE_API_KEY)}`;
+        const restUrlFor = (bid) =>
+          `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents/snapera_state/device_${bid}?key=${encodeURIComponent(FIREBASE_API_KEY)}`;
 
-        let sdkSnapshotActive = false;
-        let lastLocalBoothWriteAt = 0;
-        let booth1State = {
-          id: "booth1",
-          name: "Booth 1",
-          username: "booth1",
-          locked: true,
-          online: false,
-          updatedAt: 0,
-          updatedBy: "system"
+        const sdkSnapshotActive = { booth1: false, booth2: false, booth3: false };
+        const lastLocalWriteAt = { booth1: 0, booth2: 0, booth3: 0 };
+        const boothStates = {};
+
+        BOOTH_IDS.forEach((bid) => {
+          boothStates[bid] = {
+            id: bid,
+            name: BOOTH_LABELS[bid],
+            username: bid,
+            locked: true,
+            online: false,
+            updatedAt: 0,
+            updatedBy: "system"
+          };
+          try {
+            const saved = JSON.parse(localStorage.getItem(BOOTH_STORAGE_PREFIX + bid) || "null");
+            if (saved && typeof saved.locked === "boolean") {
+              boothStates[bid] = { ...boothStates[bid], ...saved };
+            }
+          } catch (_) {}
+        });
+
+        const getActiveBoothState = () => {
+          const bid = window.__snaperaAuthSession?.boothId;
+          return (bid && boothStates[bid]) ? boothStates[bid] : null;
         };
 
-        try {
-          const savedDev = JSON.parse(localStorage.getItem(BOOTH1_STATE_KEY) || "null");
-          if (savedDev && typeof savedDev.locked === "boolean") {
-            booth1State = { ...booth1State, ...savedDev };
-          }
-        } catch (_) {}
+        const isBoothLockedNow = () => {
+          const sess = window.__snaperaAuthSession;
+          if (!sess || sess.role !== "booth") return false;
+          const b = getActiveBoothState();
+          return b ? b.locked === true : true;
+        };
+
+        // Native Popup Blocker while Booth is Locked
+        const __nativeAlert = window.alert.bind(window);
+        const __nativeConfirm = window.confirm.bind(window);
+        const __nativePrompt = window.prompt.bind(window);
+        const __nativeOpen = window.open.bind(window);
+        window.alert = (m) => { if (isBoothLockedNow()) return; return __nativeAlert(m); };
+        window.confirm = (m) => { if (isBoothLockedNow()) return false; return __nativeConfirm(m); };
+        window.prompt = (m, d) => { if (isBoothLockedNow()) return null; return __nativePrompt(m, d); };
+        window.open = (...args) => { if (isBoothLockedNow()) return null; return __nativeOpen(...args); };
 
         const setAuthCloudPill = (mode) => {
           const pill = document.getElementById("authCloudStatusPill");
@@ -10447,71 +10477,18 @@ Terima kasih sudah berfoto di ${brandName}!`;
           }
         };
 
-        const parseRestBoothDoc = (json) => {
+        const parseRestBoothDoc = (bid, json) => {
           const f = json?.fields || {};
           return {
-            id: f.id?.stringValue || "booth1",
-            name: f.name?.stringValue || "Booth 1",
-            username: f.username?.stringValue || "booth1",
+            id: f.id?.stringValue || bid,
+            name: f.name?.stringValue || BOOTH_LABELS[bid] || bid,
+            username: f.username?.stringValue || bid,
             locked: typeof f.locked?.booleanValue === "boolean" ? f.locked.booleanValue : true,
             online: typeof f.online?.booleanValue === "boolean" ? f.online.booleanValue : false,
             updatedAt: Number(f.updatedAt?.integerValue || f.updatedAt?.doubleValue || 0),
             updatedBy: f.updatedBy?.stringValue || "cloud"
           };
         };
-
-        const renderAdminBooth1Card = () => {
-          const onlinePill = document.getElementById("adminBooth1OnlinePill");
-          const lockPill = document.getElementById("adminBooth1LockPill");
-          const metaEl = document.getElementById("adminBooth1SyncMeta");
-          const iconWrap = document.getElementById("adminBooth1LockIconWrap");
-          const toggleBtn = document.getElementById("btnAdminToggleBooth1Lock");
-          if (!toggleBtn) return;
-
-          const lastStr = booth1State.updatedAt
-            ? new Date(booth1State.updatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-            : "-";
-
-          if (onlinePill) {
-            onlinePill.className = booth1State.online
-              ? "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700"
-              : "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-zinc-100 text-zinc-600";
-            onlinePill.textContent = booth1State.online ? "● Online" : "○ Offline";
-          }
-          if (lockPill) {
-            lockPill.className = booth1State.locked
-              ? "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700"
-              : "px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-700";
-            lockPill.textContent = booth1State.locked ? "🔒 Terkunci" : "🔓 Terbuka";
-          }
-          if (iconWrap) {
-            iconWrap.className = booth1State.locked
-              ? "w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0"
-              : "w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0";
-            iconWrap.innerHTML = `<i data-lucide="${booth1State.locked ? "lock" : "unlock"}" class="w-5 h-5"></i>`;
-          }
-          if (metaEl) {
-            metaEl.innerHTML = `Akun: <code class="font-mono font-bold text-zinc-700">booth1</code> • Sinkron Cloud terakhir: <strong>${lastStr}</strong>`;
-          }
-          toggleBtn.disabled = false;
-          toggleBtn.className = booth1State.locked
-            ? "px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md transition active:scale-95 shrink-0"
-            : "px-5 py-3 rounded-2xl bg-[#4c35f5] hover:bg-[#3f29e0] text-white text-xs font-extrabold shadow-md transition active:scale-95 shrink-0";
-          toggleBtn.textContent = booth1State.locked ? "🔓 Buka Kunci Layar Booth 1" : "🔒 Kunci Kembali Booth 1";
-          if (window.lucide) lucide.createIcons();
-        };
-
-        // Native Popup Blocker while Booth is Locked
-        const __nativeAlert = window.alert.bind(window);
-        const __nativeConfirm = window.confirm.bind(window);
-        const __nativePrompt = window.prompt.bind(window);
-        const __nativeOpen = window.open.bind(window);
-        const isBoothLockedNow = () => window.__snaperaAuthSession?.role === "booth" && booth1State.locked === true;
-
-        window.alert = (m) => { if (isBoothLockedNow()) return; return __nativeAlert(m); };
-        window.confirm = (m) => { if (isBoothLockedNow()) return false; return __nativeConfirm(m); };
-        window.prompt = (m, d) => { if (isBoothLockedNow()) return null; return __nativePrompt(m, d); };
-        window.open = (...args) => { if (isBoothLockedNow()) return null; return __nativeOpen(...args); };
 
         const requestBoothFullscreen = () => {
           try {
@@ -10556,7 +10533,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
         const applyAuthBodyClasses = () => {
           const sess = window.__snaperaAuthSession;
           const b = document.body;
-          window.__snaperaBoothLocked = !!(sess?.role === "booth" && booth1State.locked);
+          const lockedNow = isBoothLockedNow();
+          window.__snaperaBoothLocked = lockedNow;
           b.classList.remove("auth-unauthenticated", "auth-authenticated", "role-admin", "role-booth", "booth-locked", "booth-unlocked");
           if (!sess) {
             b.classList.add("auth-unauthenticated");
@@ -10568,102 +10546,202 @@ Terima kasih sudah berfoto di ${brandName}!`;
             b.classList.add("role-admin");
             syncFullscreenGuard();
           } else {
-            b.classList.add("role-booth", booth1State.locked ? "booth-locked" : "booth-unlocked");
-            if (!booth1State.locked) {
+            b.classList.add("role-booth", lockedNow ? "booth-locked" : "booth-unlocked");
+            if (!lockedNow) {
               try { if (navigator.keyboard?.unlock) navigator.keyboard.unlock(); } catch (_) {}
             }
             syncFullscreenGuard();
           }
         };
 
-        const persistBooth1Cloud = async (patch) => {
+        const persistBoothCloud = async (bid, patch) => {
+          if (!boothStates[bid]) return;
           const now = Date.now();
-          lastLocalBoothWriteAt = now;
-          booth1State = {
-            ...booth1State,
+          lastLocalWriteAt[bid] = now;
+          boothStates[bid] = {
+            ...boothStates[bid],
             ...patch,
             updatedAt: now,
             updatedBy: window.__snaperaAuthSession?.username || "system"
           };
-          try { localStorage.setItem(BOOTH1_STATE_KEY, JSON.stringify(booth1State)); } catch (_) {}
+          const st = boothStates[bid];
+          try { localStorage.setItem(BOOTH_STORAGE_PREFIX + bid, JSON.stringify(st)); } catch (_) {}
 
           const restBody = {
             fields: {
-              id: { stringValue: String(booth1State.id) },
-              name: { stringValue: String(booth1State.name) },
-              username: { stringValue: String(booth1State.username) },
-              locked: { booleanValue: Boolean(booth1State.locked) },
-              online: { booleanValue: Boolean(booth1State.online) },
-              updatedAt: { integerValue: String(booth1State.updatedAt) },
-              updatedBy: { stringValue: String(booth1State.updatedBy) }
+              id: { stringValue: String(st.id) },
+              name: { stringValue: String(st.name) },
+              username: { stringValue: String(st.username) },
+              locked: { booleanValue: Boolean(st.locked) },
+              online: { booleanValue: Boolean(st.online) },
+              updatedAt: { integerValue: String(st.updatedAt) },
+              updatedBy: { stringValue: String(st.updatedBy) }
             }
           };
 
           const tasks = [
-            fetch(REST_BOOTH1_URL, {
+            fetch(restUrlFor(bid), {
               method: "PATCH",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(restBody)
             }).then((r) => {
-              if (r.ok && !sdkSnapshotActive) setAuthCloudPill("rest");
+              if (r.ok && !Object.values(sdkSnapshotActive).some(Boolean)) setAuthCloudPill("rest");
               return r.ok;
             }).catch(() => false)
           ];
 
           if (window.SnaperaCloud && typeof window.SnaperaCloud.saveDeviceState === "function") {
-            tasks.push(window.SnaperaCloud.saveDeviceState("device_booth1", booth1State).catch(() => false));
+            tasks.push(window.SnaperaCloud.saveDeviceState(`device_${bid}`, st).catch(() => false));
           }
           await Promise.allSettled(tasks);
         };
 
-        const handleIncomingBooth1State = (incoming) => {
-          if (!incoming || typeof incoming.locked !== "boolean") return;
-          if (incoming.updatedAt && incoming.updatedAt < lastLocalBoothWriteAt) return;
+        const renderAdminBoothCards = () => {
+          const grid = document.getElementById("adminBoothControlGrid");
+          if (!grid) return;
+          grid.innerHTML = "";
+          BOOTH_IDS.forEach((bid) => {
+            const st = boothStates[bid];
+            const lastStr = st.updatedAt
+              ? new Date(st.updatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+              : "-";
+            const card = document.createElement("div");
+            card.className = "p-4 rounded-2xl bg-white/95 border border-zinc-200/80 flex flex-col justify-between gap-3 shadow-sm";
+            card.innerHTML = `
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl ${st.locked ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"} flex items-center justify-center shrink-0">
+                    <i data-lucide="${st.locked ? "lock" : "unlock"}" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="font-display font-extrabold text-sm text-[#12121a] leading-tight">${st.name}</div>
+                    <div class="text-[10px] text-zinc-500 font-semibold mt-0.5">Akun: <code class="font-mono font-bold text-zinc-700">${bid}</code> • ${lastStr}</div>
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-1">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.online ? "bg-emerald-100 text-emerald-700" : "bg-zinc-100 text-zinc-500"}">
+                    ${st.online ? "● Online" : "○ Offline"}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.locked ? "bg-rose-100 text-rose-700" : "bg-indigo-100 text-indigo-700"}">
+                    ${st.locked ? "Terkunci" : "Terbuka"}
+                  </span>
+                </div>
+              </div>
+              <button type="button" data-toggle-booth-lock="${bid}" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white shadow-sm transition active:scale-95 ${
+                st.locked ? "bg-emerald-600 hover:bg-emerald-700" : "bg-[#4c35f5] hover:bg-[#3f29e0]"
+              }">
+                ${st.locked ? `🔓 Buka Kunci ${st.name}` : `🔒 Kunci Kembali ${st.name}`}
+              </button>
+            `;
+            const btn = card.querySelector(`[data-toggle-booth-lock="${bid}"]`);
+            btn.addEventListener("click", async () => {
+              btn.disabled = true;
+              btn.textContent = "Menyinkronkan Cloud...";
+              const nextLocked = !boothStates[bid].locked;
+              await persistBoothCloud(bid, { locked: nextLocked });
+              renderAdminBoothCards();
+              showToast(nextLocked ? `${st.name} berhasil DIKUNCI via Cloud.` : `Kunci ${st.name} berhasil DIBUKA via Cloud!`, "success");
+            });
+            grid.appendChild(card);
+          });
 
-          const prevLocked = booth1State.locked;
-          const prevOnline = booth1State.online;
-          booth1State = { ...booth1State, ...incoming };
-          try { localStorage.setItem(BOOTH1_STATE_KEY, JSON.stringify(booth1State)); } catch (_) {}
+          const activeBooths = BOOTH_IDS.map((bid) => ({ bid, ...boothStates[bid] })).filter((b) => b.online);
+          const summaryEl = document.getElementById("adminBoothOnlineSummary");
+          if (summaryEl) {
+            summaryEl.textContent = `${activeBooths.length} / ${BOOTH_IDS.length} Booth Online`;
+            summaryEl.className = `px-3 py-1 rounded-full text-[11px] font-extrabold ${
+              activeBooths.length > 0 ? "bg-emerald-50 text-emerald-700" : "bg-indigo-50 text-[#4c35f5]"
+            }`;
+          }
+
+          const topBarEl = document.getElementById("adminTopActiveBooths");
+          if (topBarEl) {
+            if (activeBooths.length === 0) {
+              topBarEl.innerHTML = `<span class="px-3 py-1 rounded-full bg-zinc-100 text-zinc-500 text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-zinc-400"></span> Belum ada booth aktif</span>`;
+            } else {
+              topBarEl.innerHTML = activeBooths.map((b) =>
+                `<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ${b.name} Online</span>`
+              ).join("");
+            }
+          }
+
+          const dashCountBadge = document.getElementById("dashActiveBoothCountBadge");
+          if (dashCountBadge) {
+            dashCountBadge.textContent = `${activeBooths.length} Booth Online`;
+            dashCountBadge.className = `px-3 py-1 rounded-full text-xs font-extrabold shrink-0 ${
+              activeBooths.length > 0 ? "bg-emerald-100 text-emerald-800" : "bg-zinc-100 text-zinc-600"
+            }`;
+          }
+
+          const dashListEl = document.getElementById("dashActiveBoothsList");
+          if (dashListEl) {
+            if (activeBooths.length === 0) {
+              dashListEl.innerHTML = `<div class="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-500 font-medium">Belum ada perangkat booth yang online saat ini. Login di perangkat booth untuk tampil di sini secara realtime.</div>`;
+            } else {
+              dashListEl.innerHTML = activeBooths.map((b) => {
+                const t = b.updatedAt ? new Date(b.updatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "-";
+                return `<div class="flex-1 min-w-[140px] px-3 py-2 rounded-2xl bg-emerald-50/90 border border-emerald-200/80 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-emerald-950 truncate">${b.name}</div>
+                      <div class="text-[10px] font-semibold text-emerald-700/80 truncate">${b.bid} • ${t}</div>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${b.locked ? "bg-rose-100 text-rose-700" : "bg-indigo-100 text-indigo-700"}">${b.locked ? "Terkunci" : "Terbuka"}</span>
+                </div>`;
+              }).join("");
+            }
+          }
+
+          if (window.lucide) lucide.createIcons();
+        };
+
+        const handleIncomingBoothState = (bid, incoming) => {
+          if (!boothStates[bid] || !incoming || typeof incoming.locked !== "boolean") return;
+          if (incoming.updatedAt && incoming.updatedAt < lastLocalWriteAt[bid]) return;
+
+          const prevLocked = boothStates[bid].locked;
+          const prevOnline = boothStates[bid].online;
+          boothStates[bid] = { ...boothStates[bid], ...incoming };
+          try { localStorage.setItem(BOOTH_STORAGE_PREFIX + bid, JSON.stringify(boothStates[bid])); } catch (_) {}
 
           applyAuthBodyClasses();
-          renderAdminBooth1Card();
+          renderAdminBoothCards();
 
           const sess = window.__snaperaAuthSession;
-          if (sess?.role === "booth" && prevLocked !== booth1State.locked) {
-            showToast(
-              booth1State.locked
-                ? "🔒 Admin mengunci kembali layar Booth 1."
-                : "🔓 Kunci dibuka oleh Admin! Tombol Keluar kini aktif.",
-              booth1State.locked ? "info" : "success"
-            );
-          } else if (sess?.role === "admin" && prevOnline !== booth1State.online) {
-            showToast(booth1State.online ? "● Booth 1 baru saja Online." : "○ Booth 1 keluar (Offline).", "info");
+          if (sess?.role === "booth" && sess.boothId === bid && prevLocked !== boothStates[bid].locked) {
+            if (!boothStates[bid].locked) {
+              showToast(`🔓 Kunci ${boothStates[bid].name} dibuka oleh Admin! Tombol Keluar kini aktif.`, "success");
+            }
+          } else if (sess?.role === "admin" && prevOnline !== boothStates[bid].online) {
+            showToast(boothStates[bid].online ? `● ${boothStates[bid].name} baru saja Online.` : `○ ${boothStates[bid].name} keluar (Offline).`, "info");
           }
         };
 
-        const pullBooth1Rest = async () => {
+        const pullBoothRest = async (bid) => {
           try {
-            const resp = await fetch(REST_BOOTH1_URL, { cache: "no-store" });
+            const resp = await fetch(restUrlFor(bid), { cache: "no-store" });
             if (resp.status === 404) {
-              await persistBooth1Cloud({ locked: true, online: window.__snaperaAuthSession?.role === "booth" });
-              if (!sdkSnapshotActive) setAuthCloudPill("rest");
+              const isSelf = window.__snaperaAuthSession?.boothId === bid;
+              await persistBoothCloud(bid, { locked: true, online: isSelf });
+              if (!Object.values(sdkSnapshotActive).some(Boolean)) setAuthCloudPill("rest");
               return;
             }
             if (!resp.ok) return;
             const json = await resp.json();
-            if (!sdkSnapshotActive) setAuthCloudPill("rest");
-            handleIncomingBooth1State(parseRestBoothDoc(json));
+            if (!Object.values(sdkSnapshotActive).some(Boolean)) setAuthCloudPill("rest");
+            handleIncomingBoothState(bid, parseRestBoothDoc(bid, json));
           } catch (_) {}
         };
+
+        const pullAllBoothsRest = () => Promise.allSettled(BOOTH_IDS.map((bid) => pullBoothRest(bid)));
 
         const performSignOut = async () => {
           const sess = window.__snaperaAuthSession;
           if (sess?.role === "booth") {
-            if (booth1State.locked) {
-              showToast("🔒 Layar Booth 1 masih terkunci! Buka kunci melalui akun Admin terlebih dahulu.", "error");
-              return;
-            }
-            await persistBooth1Cloud({ online: false });
+            if (isBoothLockedNow()) return;
+            await persistBoothCloud(sess.boothId, { online: false });
           }
           window.__snaperaAuthSession = null;
           window.__snaperaBoothLocked = false;
@@ -10709,24 +10787,23 @@ Terima kasih sudah berfoto di ${brandName}!`;
             document.getElementById("authInputPassword").value = "";
 
             if (acc.role === "booth") {
-              // Trigger fullscreen synchronously within user submit gesture
-              booth1State.locked = true;
+              boothStates[acc.boothId].locked = true;
               window.__snaperaBoothLocked = true;
               requestBoothFullscreen();
-              if (state?.admin) state.admin.activeBoothName = "Booth 1";
+              if (state?.admin) state.admin.activeBoothName = acc.label;
               const topBooth = document.getElementById("adminTopBoothText");
-              if (topBooth) topBooth.textContent = "Booth 1";
+              if (topBooth) topBooth.textContent = acc.label;
               switchAppMode("kiosk");
               setScreen("welcome");
               applyAuthBodyClasses();
-              await persistBooth1Cloud({ locked: true, online: true });
+              await persistBoothCloud(acc.boothId, { locked: true, online: true });
               syncFullscreenGuard();
             } else {
-              await pullBooth1Rest();
+              await pullAllBoothsRest();
               switchAppMode("kiosk");
               setScreen("welcome");
               applyAuthBodyClasses();
-              renderAdminBooth1Card();
+              renderAdminBoothCards();
               showToast("Masuk sebagai Admin — Mulai dari layar depan dengan akses penuh.", "success");
             }
           });
@@ -10736,18 +10813,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
         if (kioskLogoutBtn) kioskLogoutBtn.addEventListener("click", performSignOut);
         const adminSignOutBtn = document.getElementById("btnAdminSignOut");
         if (adminSignOutBtn) adminSignOutBtn.addEventListener("click", performSignOut);
-
-        const toggleLockBtn = document.getElementById("btnAdminToggleBooth1Lock");
-        if (toggleLockBtn) {
-          toggleLockBtn.addEventListener("click", async () => {
-            toggleLockBtn.disabled = true;
-            toggleLockBtn.textContent = "Menyinkronkan Cloud...";
-            const nextLocked = !booth1State.locked;
-            await persistBooth1Cloud({ locked: nextLocked });
-            renderAdminBooth1Card();
-            showToast(nextLocked ? "Booth 1 berhasil DIKUNCI via Cloud." : "Kunci Booth 1 berhasil DIBUKA via Cloud!", "success");
-          });
-        }
+        const adminSignOutMobileBtn = document.getElementById("btnAdminSignOutMobile");
+        if (adminSignOutMobileBtn) adminSignOutMobileBtn.addEventListener("click", performSignOut);
 
         window.addEventListener("contextmenu", (e) => {
           if (isBoothLockedNow()) e.preventDefault();
@@ -10781,25 +10848,30 @@ Terima kasih sudah berfoto di ${brandName}!`;
         }
 
         window.addEventListener("storage", (e) => {
-          if (e.key === BOOTH1_STATE_KEY && e.newValue) {
-            try { handleIncomingBooth1State(JSON.parse(e.newValue)); } catch (_) {}
-          }
+          BOOTH_IDS.forEach((bid) => {
+            if (e.key === BOOTH_STORAGE_PREFIX + bid && e.newValue) {
+              try { handleIncomingBoothState(bid, JSON.parse(e.newValue)); } catch (_) {}
+            }
+          });
         });
 
         const attachCloudRealtime = () => {
           if (window.SnaperaCloud && typeof window.SnaperaCloud.subscribeDeviceState === "function") {
-            window.SnaperaCloud.subscribeDeviceState("device_booth1", (data) => {
-              sdkSnapshotActive = true;
-              setAuthCloudPill("realtime");
-              handleIncomingBooth1State(data);
+            BOOTH_IDS.forEach((bid) => {
+              window.SnaperaCloud.subscribeDeviceState(`device_${bid}`, (data) => {
+                sdkSnapshotActive[bid] = true;
+                setAuthCloudPill("realtime");
+                handleIncomingBoothState(bid, data);
+              });
             });
           }
         };
         if (window.SnaperaCloud?.ready) attachCloudRealtime();
         else window.addEventListener("snapera-firebase-ready", attachCloudRealtime, { once: true });
+
         window.__snaperaRefreshBoothControl = () => {
-          pullBooth1Rest();
-          renderAdminBooth1Card();
+          pullAllBoothsRest().then(renderAdminBoothCards);
+          renderAdminBoothCards();
         };
 
         const isQrMode = new URLSearchParams(window.location.search).has("session");
@@ -10809,17 +10881,19 @@ Terima kasih sudah berfoto di ${brandName}!`;
             if (savedSess && (savedSess.role === "admin" || savedSess.role === "booth")) {
               window.__snaperaAuthSession = savedSess;
               if (savedSess.role === "booth" && state?.admin) {
-                state.admin.activeBoothName = "Booth 1";
+                state.admin.activeBoothName = savedSess.label || BOOTH_LABELS[savedSess.boothId] || "Booth 1";
               }
             }
           } catch (_) {}
           applyAuthBodyClasses();
-          renderAdminBooth1Card();
+          renderAdminBoothCards();
         }
 
-        pullBooth1Rest();
+        pullAllBoothsRest();
         setInterval(() => {
-          if (!sdkSnapshotActive) pullBooth1Rest();
+          BOOTH_IDS.forEach((bid) => {
+            if (!sdkSnapshotActive[bid]) pullBoothRest(bid);
+          });
         }, 2500);
       })();
 

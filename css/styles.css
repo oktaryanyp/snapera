@@ -14,14 +14,26 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      -webkit-overflow-scrolling: touch;
+    }
+
     body {
       font-family: var(--font-body);
       color: var(--ink);
       min-height: 100vh;
-      overflow-x: hidden;
+      min-height: 100dvh;
+      overflow-x: clip;
       user-select: none;
       background-color: #f5f6fe;
       position: relative;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #adminMainScroll {
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
     }
 
     .font-display {
