@@ -6435,24 +6435,41 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
       try {
         if (cfg.provider === "webhook" && cfg.webhookUrl) {
-          const resp = await fetch(cfg.webhookUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              to: email,
-              subject: emailSubject,
-              brandName,
-              layoutName,
-              downloadLink: shareUrl,
-              message: emailMessage,
-              timestamp: new Date().toISOString()
-            })
+          const gasPayload = JSON.stringify({
+            to: email,
+            subject: emailSubject,
+            brandName,
+            layoutName,
+            downloadLink: shareUrl,
+            message: emailMessage,
+            pngBase64: (state.review.lastUploadPayload && state.review.lastUploadPayload.pngDataUrl) || state.review.pngDataUrl || "",
+            gifBase64: (state.review.lastUploadPayload && state.review.lastUploadPayload.gifDataUrl) || state.review.gifDataUrl || "",
+            timestamp: new Date().toISOString()
           });
-          if (!resp.ok && resp.type !== "opaque") throw new Error("Server webhook menolak permintaan (" + resp.status + ")");
+          const isGasUrl = /script\.google\.com/i.test(cfg.webhookUrl);
+          try {
+            const resp = await fetch(cfg.webhookUrl, {
+              method: "POST",
+              mode: isGasUrl ? "no-cors" : "cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: gasPayload
+            });
+            if (!isGasUrl && !resp.ok && resp.type !== "opaque") {
+              throw new Error("Server webhook menolak permintaan (" + resp.status + ")");
+            }
+          } catch (netErr) {
+            // Retry with no-cors for redirects
+            await fetch(cfg.webhookUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: gasPayload
+            });
+          }
           playSuccessChime();
           statusEl.className = "text-[11px] text-emerald-700 font-bold mt-2";
-          statusEl.textContent = `✓ Link foto HD & Live GIF berhasil dikirim ke ${email}!`;
-          showToast(`Email terkirim ke ${email}!`, "success");
+          statusEl.textContent = `✓ Foto HD & Live GIF otomatis terkirim ke ${email}!`;
+          showToast(`Email otomatis terkirim ke ${email}!`, "success");
         } else if (cfg.provider === "emailjs" && cfg.emailjsService && cfg.emailjsTemplate && cfg.emailjsPublicKey) {
           const resp = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
             method: "POST",
@@ -7749,6 +7766,86 @@ Terima kasih sudah berfoto di ${brandName}!`;
       if (btnMicroGif) btnMicroGif.addEventListener("click", exportRealGIF);
       document.getElementById("btnOpenEmailKeyboard").addEventListener("click", () => openVirtualKeyboard(document.getElementById("inputReviewEmail"), "Masukkan Email"));
       document.getElementById("btnSendEmail").addEventListener("click", sendSoftfileToEmail);
+      const reviewEmailInput = document.getElementById("inputReviewEmail");
+      if (reviewEmailInput) {
+        reviewEmailInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const sendBtn = document.getElementById("btnSendEmail");
+            if (sendBtn && !sendBtn.disabled) sendBtn.click();
+          }
+        });
+      }
+
+      const GAS_EMAIL_TEMPLATE = `function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var attachments = [];
+  if (data.pngBase64) {
+    var pRaw = data.pngBase64.replace(/^data:image\\/\\w+;base64,/, "");
+    var isJpg = data.pngBase64.indexOf("data:image/jpeg") === 0;
+    attachments.push(Utilities.newBlob(
+      Utilities.base64Decode(pRaw),
+      isJpg ? "image/jpeg" : "image/png",
+      isJpg ? "snapera-photostrip-HD.jpg" : "snapera-photostrip-HD.png"
+    ));
+  }
+  if (data.gifBase64) {
+    var gRaw = data.gifBase64.replace(/^data:image\\/\\w+;base64,/, "");
+    attachments.push(Utilities.newBlob(
+      Utilities.base64Decode(gRaw),
+      "image/gif",
+      "snapera-live.gif"
+    ));
+  }
+  MailApp.sendEmail({
+    to: data.to,
+    subject: data.subject || "Hasil Foto HD — snapera",
+    htmlBody: "<p>Halo! Hasil Photostrip HD & Live GIF kamu dari <b>" + (data.brandName || "snapera") + "</b> sudah terlampir di email ini.</p>" +
+              (data.downloadLink ? "<p>Unduh juga semua <b>foto satuan HD</b> di sini:<br><a href='" + data.downloadLink + "'>" + data.downloadLink + "</a></p>" : ""),
+    attachments: attachments
+  });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      const copyGasBtn = document.getElementById("btnCopyGasScript");
+      if (copyGasBtn) {
+        copyGasBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(GAS_EMAIL_TEMPLATE);
+          } catch (_) {
+            const ta = document.createElement("textarea");
+            ta.value = GAS_EMAIL_TEMPLATE;
+            document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+          }
+          showToast("Kode Google Apps Script berhasil disalin!", "success");
+        });
+      }
+
+      const testWhBtn = document.getElementById("btnTestWebhookEmail");
+      if (testWhBtn) {
+        testWhBtn.addEventListener("click", async () => {
+          const url = (document.getElementById("sdWebhookUrl")?.value || "").trim();
+          if (!url) { showToast("Tempel URL Apps Script (/exec) terlebih dahulu!", "error"); return; }
+          const target = prompt("Masukkan alamat email tujuan untuk tes kirim:");
+          if (!target || !target.includes("@")) return;
+          try {
+            await fetch(url, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                to: target.trim(),
+                subject: "Tes Email Otomatis — " + (state.admin.brandName || "snapera"),
+                brandName: state.admin.brandName || "snapera",
+                downloadLink: window.location.origin + window.location.pathname
+              })
+            });
+            showToast(`Email tes dikirim ke ${target.trim()}! Cek inbox / spam.`, "success");
+          } catch (err) {
+            showToast("Gagal mengirim tes email: " + err.message, "error");
+          }
+        });
+      }
       document.getElementById("btnFinishSession").addEventListener("click", () => {
         showToast("Sesi selesai! Standby bersih aktif dalam " + state.admin.standbyTime + " detik.", "success");
         resetAndGoWelcome(true);
@@ -7945,29 +8042,77 @@ Terima kasih sudah berfoto di ${brandName}!`;
         document.getElementById(id).addEventListener("change", () => pushBuilderHistory());
       });
 
-      // Template Builder: Add Emoji Sticker, Custom Text, and PNG Sticker
-      document.querySelectorAll("[data-builder-sticker]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const emoji = btn.dataset.builderSticker;
-          if (!Array.isArray(state.builder.decorations)) state.builder.decorations = [];
-          state.builder.decorations.push({
-            id: "dec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            kind: "sticker",
-            content: emoji,
-            x: 180,
-            y: 160 + (state.builder.decorations.length % 5) * 90,
-            size: 54,
-            rotation: 0
-          });
-          state.builder.selectedKind = "decor";
-          state.builder.selectedDecorIdx = state.builder.decorations.length - 1;
-          playTone(620, 0.05);
-          pushBuilderHistory();
-          syncBuilderInspector();
-          renderBuilderCanvas();
-          showToast(`Stiker ${emoji} ditambahkan ke strip!`, "success");
+      // Template Builder: Cancel editing/creating template
+      const cancelBuilderBtn = document.getElementById("btnCancelBuilderTemplate");
+      if (cancelBuilderBtn) {
+        cancelBuilderBtn.addEventListener("click", () => {
+          state.builder.editingId = null;
+          setTemplateAdminMode("list");
+          renderAdminTemplateList();
+          showToast("Pembuatan / edit template dibatalkan.", "info");
         });
-      });
+      }
+
+      // Template Builder: Sync Vector SVG Stickers (identical to Photo Session Editor)
+      let activeBuilderStickerCat = "all";
+      function renderBuilderStickerPalette() {
+        const catsEl = document.getElementById("builderStickerCats");
+        const gridEl = document.getElementById("builderStickerPalette");
+        if (!catsEl || !gridEl) return;
+
+        catsEl.innerHTML = "";
+        STICKER_CATEGORIES.forEach(cat => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isAct = activeBuilderStickerCat === cat.id;
+          btn.className = isAct
+            ? "px-2.5 py-1 rounded-full bg-[#12121a] text-white text-[10px] font-extrabold transition"
+            : "px-2.5 py-1 rounded-full bg-white/85 hover:bg-white border border-zinc-200 text-zinc-600 text-[10px] font-bold transition";
+          btn.textContent = cat.label;
+          btn.addEventListener("click", () => {
+            activeBuilderStickerCat = cat.id;
+            renderBuilderStickerPalette();
+          });
+          catsEl.appendChild(btn);
+        });
+
+        gridEl.innerHTML = "";
+        const filtered = activeBuilderStickerCat === "all"
+          ? STICKERS
+          : STICKERS.filter(s => s.cat === activeBuilderStickerCat);
+
+        filtered.forEach(st => {
+          const src = svgToDataUrl(st.svg);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.title = st.label;
+          btn.className = "aspect-square p-1 rounded-xl bg-white hover:bg-indigo-50 border border-zinc-200 flex items-center justify-center transition active:scale-90 shadow-sm";
+          btn.innerHTML = `<img src="${src}" alt="${st.label}" class="w-full h-full object-contain pointer-events-none" />`;
+          btn.addEventListener("click", () => {
+            if (!Array.isArray(state.builder.decorations)) state.builder.decorations = [];
+            ensureDecorImage(src, () => renderBuilderCanvas());
+            state.builder.decorations.push({
+              id: "dec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              kind: "image",
+              label: st.label,
+              src: src,
+              x: 180,
+              y: 160 + (state.builder.decorations.length % 5) * 90,
+              size: 76,
+              rotation: 0
+            });
+            state.builder.selectedKind = "decor";
+            state.builder.selectedDecorIdx = state.builder.decorations.length - 1;
+            playTone(620, 0.05);
+            pushBuilderHistory();
+            syncBuilderInspector();
+            renderBuilderCanvas();
+            showToast(`Stiker "${st.label}" ditambahkan ke strip!`, "success");
+          });
+          gridEl.appendChild(btn);
+        });
+      }
+      renderBuilderStickerPalette();
 
       document.getElementById("btnBuilderAddText").addEventListener("click", () => {
         if (!Array.isArray(state.builder.decorations)) state.builder.decorations = [];

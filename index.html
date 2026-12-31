@@ -290,15 +290,15 @@
           </div>
 
           <!-- Col 2: Frame Grid -->
-          <div class="lg:col-span-5 glass-card p-4 flex flex-col gap-3">
-            <div class="flex items-center justify-between px-1">
+          <div class="lg:col-span-5 glass-card p-4 flex flex-col gap-3 min-h-0">
+            <div class="flex items-center justify-between px-1 shrink-0">
               <div>
                 <div class="font-display font-extrabold text-base">Bentuk &amp; Variasi Slot</div>
                 <div id="activeCategorySubtitle" class="text-[11px] text-zinc-500 font-medium">Editorial Minimal</div>
               </div>
               <span id="layoutSlotCountBadge" class="text-xs font-bold bg-[#12121a] text-white px-3 py-1 rounded-full">3 Pose</span>
             </div>
-            <div id="layoutGridList" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto max-h-[460px] p-0.5"></div>
+            <div id="layoutGridList" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto flex-1 min-h-0 max-h-[68vh] lg:max-h-[calc(100vh-230px)] content-start p-1 pb-5"></div>
           </div>
 
           <!-- Col 3: Live Preview + CTA -->
@@ -1104,24 +1104,8 @@
                   <span class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">Elemen &amp; Stiker Template</span>
                   <span class="text-[10px] text-zinc-400 font-medium">Klik untuk tambah ke strip</span>
                 </div>
-                <div id="builderStickerPalette" class="grid grid-cols-8 gap-1">
-                  <button type="button" data-builder-sticker="✨" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">✨</button>
-                  <button type="button" data-builder-sticker="⭐" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">⭐</button>
-                  <button type="button" data-builder-sticker="💖" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">💖</button>
-                  <button type="button" data-builder-sticker="🎀" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">🎀</button>
-                  <button type="button" data-builder-sticker="🦋" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">🦋</button>
-                  <button type="button" data-builder-sticker="🌸" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">🌸</button>
-                  <button type="button" data-builder-sticker="🍒" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">🍒</button>
-                  <button type="button" data-builder-sticker="🧸" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">🧸</button>
-                  <button type="button" data-builder-sticker="🎞️" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">🎞️</button>
-                  <button type="button" data-builder-sticker="📸" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">📸</button>
-                  <button type="button" data-builder-sticker="🎵" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">🎵</button>
-                  <button type="button" data-builder-sticker="🔥" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">🔥</button>
-                  <button type="button" data-builder-sticker="👑" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">👑</button>
-                  <button type="button" data-builder-sticker="💫" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">💫</button>
-                  <button type="button" data-builder-sticker="🫧" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">🫧</button>
-                  <button type="button" data-builder-sticker="💌" class="h-8 rounded-lg bg-white hover:bg-indigo-50 border border-zinc-200 text-base flex items-center justify-center transition active:scale-90">💌</button>
-                </div>
+                <div id="builderStickerCats" class="flex flex-wrap gap-1 mb-1.5"></div>
+                <div id="builderStickerPalette" class="grid grid-cols-5 gap-1.5 max-h-44 overflow-y-auto p-1 rounded-xl bg-white/50 border border-zinc-200/80"></div>
                 <div class="grid grid-cols-2 gap-1.5">
                   <button type="button" id="btnBuilderAddText" class="py-2 px-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition">
                     <i data-lucide="type" class="w-3.5 h-3.5"></i> + Teks Kustom
@@ -1170,9 +1154,14 @@
               <input id="builderPrintSecondary" type="checkbox" class="w-5 h-5 accent-blue-600" />
             </div>
 
-            <button id="btnSaveBuilderTemplate" class="btn-primary w-full py-3.5 rounded-full font-display font-bold text-sm flex items-center justify-center gap-2">
-              <i data-lucide="save" class="w-4 h-4"></i> <span id="btnSaveBuilderLabel">Simpan Template Baru</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button id="btnCancelBuilderTemplate" type="button" class="px-5 py-3.5 rounded-full bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-display font-bold text-sm flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0">
+                <i data-lucide="x" class="w-4 h-4"></i> Batal
+              </button>
+              <button id="btnSaveBuilderTemplate" type="button" class="btn-primary flex-1 py-3.5 rounded-full font-display font-bold text-sm flex items-center justify-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i> <span id="btnSaveBuilderLabel">Simpan Template Baru</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1479,10 +1468,14 @@
                 </select>
               </div>
 
-              <div id="sdEmailWebhookBox" class="hidden space-y-2">
-                <label class="text-xs font-bold text-zinc-600 block">Webhook / Google Apps Script Web App URL</label>
+              <div id="sdEmailWebhookBox" class="hidden space-y-2.5">
+                <label class="text-xs font-bold text-zinc-600 block">Google Apps Script Web App URL (Gratis Gmail)</label>
                 <input id="sdWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/..../exec" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono" />
-                <p class="text-[11px] text-zinc-500">Payload POST JSON: <code>{ to, subject, brandName, pngBase64, gifBase64 }</code>.</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="btnCopyGasScript" type="button" class="px-3.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold active:scale-95 transition">📋 Salin Kode Apps Script</button>
+                  <button id="btnTestWebhookEmail" type="button" class="px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-extrabold active:scale-95 transition">✉️ Tes Kirim Email</button>
+                </div>
+                <p class="text-[11px] text-zinc-500 leading-relaxed">Buka <strong>script.google.com</strong> → New Project → tempel kode Apps Script → <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>) → salin URL <code>/exec</code> ke kolom di atas lalu Simpan.</p>
               </div>
 
               <div id="sdEmailJsBox" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
