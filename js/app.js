@@ -6146,25 +6146,58 @@
       state.review.shareUrl = "";
       state.admin.gallery.unshift(sessionItem);
 
-      const cloudBadge = document.getElementById("cloudUploadBadge");
-      const copyLinkBtn = document.getElementById("btnCopyCloudLink");
-      if (copyLinkBtn) copyLinkBtn.classList.add("hidden");
+      // Compact cloud mini-GIF (180x480, 4 frames) so animated Live GIF syncs to PC via Firestore even without paid Storage!
+      let cloudMiniGifDataUrl = "";
+      try {
+        const miniFrames = [0, 1, 2, 3].map(idx => {
+          const mc = document.createElement("canvas");
+          mc.width = 180;
+          mc.height = 480;
+          renderCompositeCanvas(mc, { showSelection: false, liveFrameIdx: idx, liveFrameTotal: 4 });
+          return mc;
+        });
+        const miniBlob = encodeGif89a(miniFrames, 26);
+        if (miniBlob && miniBlob.size < 360000) {
+          cloudMiniGifDataUrl = await blobToDataUrl(miniBlob);
+        }
+      } catch (_) {}
 
-      if (window.SnaperaCloud) {
+      const uploadPayload = {
+        id: sessionId,
+        label: sessionItem.label,
+        time: sessionItem.time,
+        createdAt: sessionItem.createdAt,
+        device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "HP" : "PC",
+        pngBlob: state.review.pngBlob,
+        gifBlob: state.review.gifBlob,
+        pngDataUrl: state.review.pngDataUrl,
+        gifDataUrl: cloudMiniGifDataUrl || state.review.gifDataUrl
+      };
+      state.review.lastUploadPayload = uploadPayload;
+      state.review.lastSessionItem = sessionItem;
+
+      const runCloudUpload = () => {
+        const cloudBadge = document.getElementById("cloudUploadBadge");
+        const copyLinkBtn = document.getElementById("btnCopyCloudLink");
+        const retryBtn = document.getElementById("btnRetryCloudUpload");
+        if (copyLinkBtn) copyLinkBtn.classList.add("hidden");
+        if (retryBtn) retryBtn.classList.add("hidden");
+
+        if (!window.SnaperaCloud) {
+          if (cloudBadge) {
+            cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
+            cloudBadge.textContent = "☁️ Menunggu SDK Firebase...";
+          }
+          window.addEventListener("snapera-firebase-ready", runCloudUpload, { once: true });
+          return;
+        }
+
         if (cloudBadge) {
           cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold";
-          cloudBadge.textContent = "☁️ Mengunggah ke Firebase...";
+          cloudBadge.textContent = "☁️ Mengunggah ke Cloud...";
         }
-        window.SnaperaCloud.uploadSessionFiles({
-          id: sessionId,
-          label: sessionItem.label,
-          time: sessionItem.time,
-          createdAt: sessionItem.createdAt,
-          pngBlob: state.review.pngBlob,
-          gifBlob: state.review.gifBlob,
-          pngDataUrl: state.review.pngDataUrl,
-          gifDataUrl: state.review.gifDataUrl
-        }).then(res => {
+
+        window.SnaperaCloud.uploadSessionFiles(uploadPayload).then(res => {
           if (res && res.ok) {
             sessionItem.cloudSaved = true;
             if (res.pngUrl) sessionItem.pngUrl = res.pngUrl;
@@ -6174,27 +6207,37 @@
             const isHttpHost = /^https?:\/\//i.test(window.location.href) && !/about:srcdoc/i.test(window.location.href);
             const shareUrl = isHttpHost
               ? `${window.location.origin}${window.location.pathname}?session=${encodeURIComponent(sessionId)}`
-              : (res.pngUrl && res.pngUrl.startsWith("http") ? res.pngUrl : `https://oktaryanyp.github.io/?session=${encodeURIComponent(sessionId)}`);
+              : `https://oktaryanyp.github.io/?session=${encodeURIComponent(sessionId)}`;
             state.review.shareUrl = shareUrl;
             drawProceduralQR("downloadQrCanvas", shareUrl);
 
             if (cloudBadge) {
               cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold";
-              cloudBadge.textContent = res.mode === "storage" ? "☁️ Tersimpan di Firebase Storage" : "☁️ Tersimpan di Firestore";
+              cloudBadge.textContent = res.mode === "storage" ? "☁️ Cloud Online (Storage)" : "☁️ Cloud Online (Tersinkron)";
             }
             if (copyLinkBtn) copyLinkBtn.classList.remove("hidden");
+            if (retryBtn) retryBtn.classList.add("hidden");
             if (state.mode === "admin") renderAdminGallery();
-          } else if (cloudBadge) {
-            cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-zinc-200 text-zinc-700 text-[10px] font-extrabold";
-            cloudBadge.textContent = "💾 Tersimpan Lokal (Cloud Offline)";
+          } else {
+            const reason = (res && res.error) ? String(res.error).slice(0, 32) : "gagal";
+            if (cloudBadge) {
+              cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold";
+              cloudBadge.textContent = `⚠️ Cloud Gagal (${reason})`;
+            }
+            if (retryBtn) retryBtn.classList.remove("hidden");
           }
-        }).catch(() => {
+        }).catch((err) => {
+          const reason = (err && (err.code || err.message)) ? String(err.code || err.message).slice(0, 32) : "offline";
           if (cloudBadge) {
-            cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-zinc-200 text-zinc-700 text-[10px] font-extrabold";
-            cloudBadge.textContent = "💾 Tersimpan Lokal";
+            cloudBadge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold";
+            cloudBadge.textContent = `⚠️ Cloud Gagal (${reason})`;
           }
+          if (retryBtn) retryBtn.classList.remove("hidden");
         });
-      }
+      };
+
+      state.review.runCloudUpload = runCloudUpload;
+      runCloudUpload();
     }
 
     function initReviewScreen() {
@@ -7161,7 +7204,7 @@
           <div class="flex items-start justify-between gap-1">
             <div class="min-w-0">
               <div class="text-xs font-extrabold truncate">${item.label}</div>
-              <div class="text-[10px] text-zinc-400">${item.time}</div>
+              <div class="text-[10px] text-zinc-400">${item.time}${item.device ? " • " + item.device : ""}</div>
             </div>
             ${item.cloudSaved ? '<span class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">☁️ Cloud</span>' : ''}
           </div>
@@ -8236,6 +8279,13 @@
         populateSettingsForm();
         showToast("Pengaturan dikembalikan ke default snapera.", "info");
       });
+
+      const retryCloudBtn = document.getElementById("btnRetryCloudUpload");
+      if (retryCloudBtn) {
+        retryCloudBtn.addEventListener("click", () => {
+          if (typeof state.review.runCloudUpload === "function") state.review.runCloudUpload();
+        });
+      }
 
       // Copy Firebase Cloud share link button
       const copyCloudBtn = document.getElementById("btnCopyCloudLink");

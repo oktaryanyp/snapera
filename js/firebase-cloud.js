@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
     import {
-      getFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, collection,
+      initializeFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, collection,
       query, orderBy, limit, onSnapshot
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
     import {
@@ -20,7 +20,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 
     const app = initializeApp(firebaseConfig);
     try { getAnalytics(app); } catch (_) {}
-    const db = getFirestore(app);
+    // Auto-detect long polling so iOS Safari & mobile 4G networks connect reliably without hanging!
+    const db = initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true,
+      useFetchStreams: false
+    });
     const storage = getStorage(app);
 
     // Helper: compress large dataURL for Firestore fallback if Storage rules/billing aren't active yet
@@ -47,23 +51,23 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
       ready: true,
       projectId: firebaseConfig.projectId,
 
-      async uploadSessionFiles({ id, label, time, createdAt, pngBlob, gifBlob, pngDataUrl, gifDataUrl }) {
-        // 1) Write compact preview to Cloud Firestore IMMEDIATELY (<1s, guaranteed <800KB)
-        //    so Admin Gallery & Visitor Gallery sync in REAL TIME across all devices right away!
+      async uploadSessionFiles({ id, label, time, createdAt, device = "Web", pngBlob, gifBlob, pngDataUrl, gifDataUrl }) {
+        // 1) Write compact photo + mini-GIF to Cloud Firestore IMMEDIATELY (guaranteed <800KB)
+        //    so photos taken on HP appear in PC Admin Gallery in real time!
         let compactPng = pngDataUrl ? await compressDataUrlForFirestore(pngDataUrl, 360, 0.78) : "";
-        if (compactPng.length > 350000) {
+        if (compactPng.length > 260000) {
           compactPng = await compressDataUrlForFirestore(pngDataUrl, 280, 0.68);
         }
-        const safeGifBudget = Math.max(0, 760000 - compactPng.length);
+        const safeGifBudget = Math.max(0, 720000 - compactPng.length);
         const compactGif = (gifDataUrl && gifDataUrl.length <= safeGifBudget) ? gifDataUrl : compactPng;
 
         try {
           await withTimeout(setDoc(doc(db, "snapera_sessions", id), {
-            id, label, time, createdAt,
+            id, label, time, createdAt, device,
             pngUrl: compactPng,
             gifUrl: compactGif,
             storageMode: "firestore"
-          }), 10000);
+          }), 20000);
         } catch (fsErr) {
           console.error("Firestore save failed:", fsErr);
           return { ok: false, error: fsErr?.code || fsErr?.message || "firestore_error" };
