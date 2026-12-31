@@ -3,1752 +3,250 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>snapera — Self-Service Photobooth & Cloud Admin Suite</title>
-  <script>
-    if (/[?&]session=/.test(window.location.search)) {
-      document.documentElement.classList.add("qr-session-mode");
-      document.title = "Unduh Foto";
-    }
-  </script>
-  <style id="qrShieldStyle">
-    html.qr-session-mode, html.qr-session-mode body { background: #09090b !important; overflow: hidden !important; }
-    html.qr-session-mode .aura-backdrop,
-    html.qr-session-mode .grain-overlay,
-    html.qr-session-mode #kioskAppWrapper,
-    html.qr-session-mode #adminAppWrapper { display: none !important; visibility: hidden !important; }
-    html.qr-session-mode #modalPublicSession { display: flex !important; }
-  </style>
+  <title>snapera — Login Akses Perangkat</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/700.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/800.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.1.1/400.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.1.1/500.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.1.1/600.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.1.1/700.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.1.1/800.css" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="css/styles.css" />
   <script type="importmap">
     {
       "imports": {
         "firebase/app": "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js",
-        "firebase/analytics": "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js",
-        "firebase/firestore": "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js",
-        "firebase/storage": "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js"
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js"
       }
     }
   </script>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body class="flex flex-col min-h-screen">
-  <div class="aura-backdrop"></div>
-  <div class="grain-overlay"></div>
+<body class="flex flex-col min-h-screen items-center justify-center p-4 sm:p-8">
+  <!-- Minimalist Ambient Studio Halo + Soft Dot-Grid Background -->
+  <div class="studio-bg" aria-hidden="true"></div>
+  <div class="studio-dot-grid" aria-hidden="true"></div>
 
   <!-- ========================================================= -->
-  <!-- KIOSK MODE WRAPPER (CUSTOMER FACING)                      -->
+  <!-- VIEW 1: HALAMAN LOGIN REAL (FIREBASE REALTIME SYNC)       -->
   <!-- ========================================================= -->
-  <div id="kioskAppWrapper" class="flex-1 flex flex-col min-h-screen overflow-x-hidden">
+  <main id="viewLogin" class="w-full max-w-[920px] flex flex-col gap-3">
+    <div id="loginCard" class="login-shell p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-0 min-h-[540px]">
 
-    <!-- GLOBAL KIOSK TOP CHROME -->
-    <header id="globalHeader" class="w-full px-3 sm:px-7 py-3 flex items-center justify-between gap-2 z-30">
-      <!-- Left: Back button or Brand -->
-      <div class="flex items-center gap-2.5 min-w-0 shrink-0">
-        <button id="btnGlobalBack" class="hidden w-10 h-10 rounded-full btn-primary flex items-center justify-center shrink-0" title="Kembali">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-        </button>
-        <div id="headerBrand" class="flex items-center gap-2 transition-opacity duration-500">
-          <div class="w-9 h-9 rounded-2xl bg-[#12121a] text-white flex items-center justify-center font-display font-extrabold text-sm shadow-md tracking-tight">sn</div>
-          <div class="leading-tight hidden sm:block">
-            <div id="headerBrandTitle" class="font-display font-extrabold text-base tracking-tight lowercase">snapera</div>
-            <div class="text-[10px] text-zinc-500 font-semibold">Self-Photo Studio</div>
-          </div>
+      <!-- LEFT PANEL: Dreamy Gradient Showcase -->
+      <div class="mesh-panel md:col-span-6 p-7 sm:p-9 flex flex-col justify-between min-h-[240px] md:min-h-[520px] text-white">
+        <!-- Top-Left Bintang Skena -->
+        <div class="flex items-start gap-1" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
+            <path d="M32 2C34.2 21.5 42.5 29.8 62 32C42.5 34.2 34.2 42.5 32 62C29.8 42.5 21.5 34.2 2 32C21.5 29.8 29.8 21.5 32 2Z" fill="#FFFFFF"/>
+          </svg>
+          <svg width="16" height="16" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="mt-0.5 opacity-90">
+            <path d="M32 2C34.8 22 42 29.2 62 32C42 34.8 34.8 42 32 62C29.2 42 22 34.8 2 32C22 29.2 29.2 22 32 2Z" fill="#FFFFFF"/>
+          </svg>
+        </div>
+
+        <!-- Bottom-Left Editorial Copy -->
+        <div class="mt-10 md:mt-0 max-w-[290px]">
+          <p class="text-[13px] font-medium text-white/85 mb-2.5 tracking-wide">Self-Photo Studio</p>
+          <h2 class="font-display font-bold text-[24px] sm:text-[27px] leading-[1.22] text-white">
+            Akses perangkat photobooth snapera dengan mudah &amp; aman
+          </h2>
         </div>
       </div>
 
-      <!-- Center: 5-Step Progress Stepper (compact single-pill on mobile, full 5-pill on md+) -->
-      <div id="mobileStepBadge" class="hidden md:hidden items-center gap-1.5 bg-white/80 backdrop-blur-xl px-3 py-1.5 rounded-full border border-white/80 shadow-sm text-[11px] font-extrabold text-[#12121a] truncate">
-        <span id="mobileStepText">Langkah 1/5 • Bayar</span>
-      </div>
-      <nav id="progressStepper" class="hidden items-center gap-1 bg-white/75 backdrop-blur-xl px-2.5 py-1.5 rounded-full border border-white/80 shadow-sm">
-        <span data-step-pill="paywall" class="step-pill text-xs font-bold px-3 py-1 rounded-full transition whitespace-nowrap">1. Bayar</span>
-        <span data-step-pill="layout" class="step-pill text-xs font-bold px-3 py-1 rounded-full transition whitespace-nowrap">2. Layout</span>
-        <span data-step-pill="capture" class="step-pill text-xs font-bold px-3 py-1 rounded-full transition whitespace-nowrap">3. Foto</span>
-        <span data-step-pill="editor" class="step-pill text-xs font-bold px-3 py-1 rounded-full transition whitespace-nowrap">4. Edit</span>
-        <span data-step-pill="review" class="step-pill text-xs font-bold px-3 py-1 rounded-full transition whitespace-nowrap">5. Cetak</span>
-      </nav>
-
-      <!-- Right: Sound Toggle, Timer Pill, Discreet Lock Icon (Standby) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btnToggleSound" class="w-10 h-10 rounded-full btn-glass flex items-center justify-center" title="Suara Efek">
-          <i id="iconSound" data-lucide="volume-2" class="w-4 h-4 text-zinc-800"></i>
-        </button>
-
-        <div id="timerPill" class="hidden items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border-2 font-mono font-extrabold text-xs sm:text-sm shadow-md transition-all timer-active-glow">
-          <i data-lucide="timer" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
-          <span id="timerText">00:30</span>
-        </div>
-
-        <!-- Discreet Translucent Lock Icon -->
-        <button id="btnAdminLock" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/15 hover:bg-black/25 backdrop-blur-md flex items-center justify-center text-white transition active:scale-95" title="Masuk Dashboard Admin">
-          <i data-lucide="lock" class="w-4 h-4"></i>
-        </button>
-      </div>
-    </header>
-
-    <!-- MAIN KIOSK STAGE -->
-    <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-7 pb-6 flex flex-col">
-
-      <!-- ========================================== -->
-      <!-- SCREEN 1: WELCOME / PURE STANDBY (SNAPERA) -->
-      <!-- ========================================== -->
-      <section id="screen-welcome" class="screen-view active flex-1 flex-col items-center justify-between py-4 sm:py-8 relative">
-        <!-- Post-Session Cooldown Pill (Fades away automatically after standbyTime!) -->
-        <div id="standbyNoticePill" class="standby-fade standby-hidden px-4 py-2 rounded-full bg-white/75 backdrop-blur-xl border border-white text-xs font-bold text-zinc-700 shadow-sm flex items-center gap-2 z-10">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="standbyCountdownLabel">Terima kasih! Masuk tampilan standby bersih dalam 10 detik...</span>
-        </div>
-
-        <!-- Center Silky Looping SVG Logo, Static Wordmark, or Uploaded Custom Logo -->
-        <div class="my-auto text-center px-4 flex flex-col items-center z-10 pointer-events-none w-full">
-          <img id="standbyLogoImg" alt="Logo Welcome Screen" class="hidden max-h-36 sm:max-h-48 w-auto object-contain mb-2 drop-shadow-sm" />
-          <div id="standbyAnimatedSvgWrap" class="snapera-svg-wrap">
-            <svg viewBox="0 0 1344 310" preserveAspectRatio="xMidYMid meet" class="w-full h-auto overflow-visible" aria-label="snapera">
-              <path id="snaperaStandbyPath" d="M -40.0 149.0 C -35.9 148.9 -23.5 148.3 -15.2 148.2 C -7.0 148.2 1.2 148.4 9.4 148.6 C 17.6 148.8 25.8 149.1 34.0 149.3 C 42.2 149.6 50.4 149.8 58.6 149.8 C 66.8 149.8 75.1 149.7 83.4 149.4 C 91.6 149.1 99.9 148.3 108.2 148.1 C 116.4 147.9 124.7 147.6 132.8 148.4 C 140.9 149.1 148.9 151.2 157.0 152.7 C 165.0 154.2 172.9 156.8 181.0 157.4 C 189.1 158.0 197.4 157.4 205.4 156.0 C 213.5 154.6 221.6 152.1 229.3 149.1 C 237.0 146.0 244.7 142.1 251.7 137.7 C 258.7 133.3 265.4 128.3 271.5 122.9 C 277.5 117.6 282.6 111.8 288.0 105.8 C 293.3 99.7 298.5 93.3 303.5 86.5 C 308.6 79.7 318.4 71.0 318.4 64.8 C 318.3 58.6 308.0 48.4 303.4 49.2 C 298.8 50.1 291.9 62.6 290.8 69.9 C 289.7 77.2 293.5 85.6 296.9 93.2 C 300.2 100.7 306.5 108.0 311.0 115.1 C 315.5 122.3 320.5 128.5 323.9 135.8 C 327.3 143.1 330.9 151.2 331.4 159.2 C 331.9 167.2 331.0 177.0 326.9 183.6 C 322.7 190.1 314.3 196.8 306.7 198.4 C 299.2 200.0 287.2 197.3 281.6 193.0 C 276.0 188.7 271.8 179.1 273.2 172.6 C 274.5 166.1 282.8 157.8 289.7 153.9 C 296.5 150.0 306.3 151.0 314.4 149.0 C 322.6 146.9 331.2 144.8 338.8 141.7 C 346.3 138.7 353.3 135.1 359.7 130.7 C 366.2 126.2 371.5 122.2 377.2 115.3 C 382.9 108.4 389.7 95.4 393.9 89.3 C 398.1 83.3 401.9 76.1 402.3 79.0 C 402.6 82.0 398.1 98.3 396.0 107.0 C 393.9 115.7 391.8 123.3 389.9 131.3 C 388.0 139.2 386.4 146.1 384.5 154.6 C 382.6 163.1 379.2 179.1 378.5 182.4 C 377.9 185.6 378.8 181.0 380.7 174.2 C 382.5 167.5 386.4 151.4 389.5 142.1 C 392.7 132.8 395.7 125.5 399.4 118.5 C 403.2 111.4 406.7 105.7 411.9 99.8 C 417.0 93.9 423.1 86.5 430.3 83.0 C 437.5 79.4 449.4 75.5 455.0 78.5 C 460.7 81.5 463.2 93.2 464.1 101.0 C 465.0 108.8 462.4 117.0 460.4 125.1 C 458.4 133.2 453.3 141.2 451.8 149.4 C 450.3 157.5 447.8 168.0 451.3 174.0 C 454.8 179.9 466.0 185.3 473.0 184.9 C 480.1 184.5 487.8 177.3 493.6 171.6 C 499.3 165.8 503.6 157.6 507.7 150.4 C 511.9 143.2 514.9 135.6 518.6 128.3 C 522.4 121.1 525.6 113.7 530.3 107.0 C 534.9 100.3 539.9 93.0 546.6 88.2 C 553.3 83.4 563.0 78.0 570.2 78.4 C 577.5 78.8 589.5 90.5 589.9 90.7 C 590.4 91.0 579.8 80.9 572.9 79.6 C 566.0 78.4 555.3 79.3 548.3 83.2 C 541.3 87.0 535.7 95.8 531.0 102.6 C 526.3 109.5 523.0 116.6 519.9 124.2 C 516.8 131.9 513.0 140.5 512.5 148.5 C 512.0 156.6 512.7 166.5 516.8 172.7 C 521.0 178.9 529.9 185.2 537.2 185.8 C 544.5 186.4 554.2 181.3 560.7 176.4 C 567.3 171.6 572.2 163.6 576.5 156.7 C 580.8 149.8 583.5 142.3 586.5 135.0 C 589.5 127.7 591.9 121.2 594.3 112.9 C 596.8 104.6 600.2 88.6 601.1 85.0 C 602.1 81.5 601.4 84.9 599.8 91.5 C 598.3 98.0 594.3 115.0 592.1 124.4 C 589.9 133.7 587.3 139.4 586.6 147.5 C 585.9 155.6 584.6 167.1 587.8 173.1 C 590.9 179.1 598.7 184.4 605.2 183.5 C 611.7 182.6 621.4 174.0 626.7 167.8 C 632.1 161.5 634.0 153.2 637.2 146.0 C 640.4 138.8 643.0 132.7 645.9 124.6 C 648.9 116.5 652.5 105.1 654.9 97.5 C 657.2 89.8 660.0 78.7 660.1 78.6 C 660.2 78.5 657.6 88.3 655.6 96.9 C 653.5 105.6 649.8 120.7 647.6 130.7 C 645.5 140.7 644.1 149.0 642.5 156.8 C 640.9 164.7 640.0 170.4 637.8 178.0 C 635.7 185.6 632.9 193.1 629.5 202.3 C 626.0 211.5 619.7 224.0 616.9 233.2 C 614.1 242.5 610.8 253.4 612.5 258.0 C 614.2 262.6 623.4 263.8 627.0 260.8 C 630.6 257.7 632.7 248.4 633.9 239.6 C 635.0 230.9 633.5 218.2 633.9 208.2 C 634.3 198.3 634.8 188.5 636.2 179.9 C 637.7 171.2 640.1 164.0 642.5 156.6 C 645.0 149.1 647.8 142.2 650.8 134.9 C 653.8 127.6 656.4 120.0 660.4 112.7 C 664.4 105.5 668.8 97.0 674.7 91.3 C 680.7 85.6 688.6 79.3 696.1 78.5 C 703.6 77.7 713.9 81.8 719.8 86.5 C 725.7 91.1 729.7 99.0 731.5 106.5 C 733.2 114.0 732.0 123.1 730.3 131.4 C 728.7 139.7 725.4 148.9 721.6 156.4 C 717.8 163.8 714.0 171.8 707.4 176.0 C 700.8 180.1 686.9 184.0 681.9 181.3 C 676.9 178.6 674.5 165.2 677.4 159.9 C 680.2 154.6 691.0 151.6 699.0 149.6 C 707.0 147.7 716.9 149.0 725.3 148.2 C 733.8 147.4 741.8 146.3 749.8 144.7 C 757.7 143.1 765.3 141.1 772.9 138.6 C 780.5 136.0 788.0 133.1 795.4 129.5 C 802.9 125.9 811.5 122.5 817.6 117.0 C 823.8 111.5 830.9 103.6 832.3 96.4 C 833.7 89.2 831.2 77.0 826.0 74.0 C 820.8 71.1 807.8 75.1 800.9 78.8 C 794.0 82.5 788.4 89.2 784.6 96.0 C 780.8 102.9 779.1 111.5 778.2 119.9 C 777.2 128.4 777.4 138.3 778.7 146.8 C 780.0 155.3 781.6 164.9 786.2 170.9 C 790.7 176.9 798.5 181.2 806.0 182.7 C 813.5 184.2 823.6 182.7 831.2 180.1 C 838.8 177.5 845.7 172.4 851.7 166.8 C 857.8 161.3 862.9 154.0 867.6 147.0 C 872.3 140.0 876.2 131.9 879.9 124.7 C 883.6 117.5 886.7 110.9 889.7 103.6 C 892.7 96.3 895.7 89.4 897.7 81.0 C 899.6 72.6 904.2 57.9 901.3 53.2 C 898.3 48.5 882.7 48.8 880.0 52.8 C 877.3 56.8 880.6 71.4 884.8 77.0 C 889.0 82.7 897.6 84.7 905.5 86.8 C 913.3 88.8 924.9 87.1 932.2 89.3 C 939.5 91.5 948.0 94.1 949.3 100.1 C 950.5 106.2 943.2 117.6 939.7 125.6 C 936.2 133.7 930.1 140.2 928.1 148.2 C 926.1 156.1 924.9 167.8 927.7 173.5 C 930.6 179.3 938.8 183.8 945.4 182.5 C 952.0 181.3 961.5 172.2 967.4 166.1 C 973.3 160.0 976.8 153.0 980.6 146.0 C 984.4 139.0 986.5 131.6 990.1 124.1 C 993.6 116.6 996.9 108.1 1001.7 101.2 C 1006.6 94.3 1012.3 86.4 1019.1 82.6 C 1025.9 78.8 1035.6 77.6 1042.7 78.5 C 1049.8 79.4 1062.7 88.1 1061.6 88.1 C 1060.5 88.1 1044.1 78.2 1036.1 78.3 C 1028.2 78.5 1020.1 84.0 1013.9 89.1 C 1007.6 94.1 1002.9 101.5 998.6 108.5 C 994.3 115.5 990.5 123.2 988.0 131.1 C 985.4 139.0 982.3 148.2 983.1 156.1 C 983.9 164.0 987.4 173.8 992.9 178.6 C 998.4 183.4 1008.4 186.1 1015.9 185.0 C 1023.4 183.8 1031.9 177.4 1037.8 171.7 C 1043.8 166.0 1047.8 157.9 1051.6 150.8 C 1055.4 143.8 1058.1 136.8 1060.6 129.2 C 1063.2 121.6 1065.4 113.4 1067.0 105.3 C 1068.5 97.2 1070.2 81.4 1070.0 80.7 C 1069.7 80.1 1067.5 92.8 1065.5 101.4 C 1063.4 110.0 1059.7 123.6 1057.7 132.6 C 1055.8 141.5 1053.3 147.1 1053.7 154.9 C 1054.2 162.6 1055.8 174.3 1060.5 179.0 C 1065.2 183.7 1074.2 184.4 1081.9 183.3 C 1089.5 182.2 1098.8 176.3 1106.4 172.3 C 1114.1 168.3 1120.7 163.2 1127.8 159.3 C 1134.9 155.3 1141.5 151.1 1149.0 148.6 C 1156.6 146.2 1164.9 144.5 1173.0 144.5 C 1181.1 144.4 1189.5 146.9 1197.6 148.3 C 1205.7 149.7 1213.5 151.8 1221.5 152.8 C 1229.5 153.7 1237.7 154.0 1245.9 154.0 C 1254.1 154.0 1262.4 153.5 1270.7 152.9 C 1279.0 152.4 1287.3 151.5 1295.6 150.8 C 1304.0 150.1 1312.3 149.2 1320.6 148.6 C 1328.9 148.1 1337.2 147.6 1345.4 147.6 C 1353.7 147.7 1363.5 148.3 1369.9 148.8 C 1376.4 149.4 1381.6 150.7 1384.0 151.0" />
+      <!-- RIGHT PANEL: Clean White Login Form -->
+      <div class="md:col-span-6 px-5 py-6 sm:px-11 sm:py-10 flex flex-col justify-center">
+        <div class="w-full max-w-[330px] mx-auto flex flex-col">
+          <!-- Static Snapera Ribbon Logo (Centered, Full Tails Visible) -->
+          <div class="snapera-ribbon-form mb-4" aria-label="snapera">
+            <svg viewBox="-56 28 1456 254" preserveAspectRatio="xMidYMid meet" class="w-full h-auto block overflow-visible" role="img" aria-label="snapera">
+              <path class="snapera-ribbon-path-indigo" d="M -40.0 149.0 C -35.9 148.9 -23.5 148.3 -15.2 148.2 C -7.0 148.2 1.2 148.4 9.4 148.6 C 17.6 148.8 25.8 149.1 34.0 149.3 C 42.2 149.6 50.4 149.8 58.6 149.8 C 66.8 149.8 75.1 149.7 83.4 149.4 C 91.6 149.1 99.9 148.3 108.2 148.1 C 116.4 147.9 124.7 147.6 132.8 148.4 C 140.9 149.1 148.9 151.2 157.0 152.7 C 165.0 154.2 172.9 156.8 181.0 157.4 C 189.1 158.0 197.4 157.4 205.4 156.0 C 213.5 154.6 221.6 152.1 229.3 149.1 C 237.0 146.0 244.7 142.1 251.7 137.7 C 258.7 133.3 265.4 128.3 271.5 122.9 C 277.5 117.6 282.6 111.8 288.0 105.8 C 293.3 99.7 298.5 93.3 303.5 86.5 C 308.6 79.7 318.4 71.0 318.4 64.8 C 318.3 58.6 308.0 48.4 303.4 49.2 C 298.8 50.1 291.9 62.6 290.8 69.9 C 289.7 77.2 293.5 85.6 296.9 93.2 C 300.2 100.7 306.5 108.0 311.0 115.1 C 315.5 122.3 320.5 128.5 323.9 135.8 C 327.3 143.1 330.9 151.2 331.4 159.2 C 331.9 167.2 331.0 177.0 326.9 183.6 C 322.7 190.1 314.3 196.8 306.7 198.4 C 299.2 200.0 287.2 197.3 281.6 193.0 C 276.0 188.7 271.8 179.1 273.2 172.6 C 274.5 166.1 282.8 157.8 289.7 153.9 C 296.5 150.0 306.3 151.0 314.4 149.0 C 322.6 146.9 331.2 144.8 338.8 141.7 C 346.3 138.7 353.3 135.1 359.7 130.7 C 366.2 126.2 371.5 122.2 377.2 115.3 C 382.9 108.4 389.7 95.4 393.9 89.3 C 398.1 83.3 401.9 76.1 402.3 79.0 C 402.6 82.0 398.1 98.3 396.0 107.0 C 393.9 115.7 391.8 123.3 389.9 131.3 C 388.0 139.2 386.4 146.1 384.5 154.6 C 382.6 163.1 379.2 179.1 378.5 182.4 C 377.9 185.6 378.8 181.0 380.7 174.2 C 382.5 167.5 386.4 151.4 389.5 142.1 C 392.7 132.8 395.7 125.5 399.4 118.5 C 403.2 111.4 406.7 105.7 411.9 99.8 C 417.0 93.9 423.1 86.5 430.3 83.0 C 437.5 79.4 449.4 75.5 455.0 78.5 C 460.7 81.5 463.2 93.2 464.1 101.0 C 465.0 108.8 462.4 117.0 460.4 125.1 C 458.4 133.2 453.3 141.2 451.8 149.4 C 450.3 157.5 447.8 168.0 451.3 174.0 C 454.8 179.9 466.0 185.3 473.0 184.9 C 480.1 184.5 487.8 177.3 493.6 171.6 C 499.3 165.8 503.6 157.6 507.7 150.4 C 511.9 143.2 514.9 135.6 518.6 128.3 C 522.4 121.1 525.6 113.7 530.3 107.0 C 534.9 100.3 539.9 93.0 546.6 88.2 C 553.3 83.4 563.0 78.0 570.2 78.4 C 577.5 78.8 589.5 90.5 589.9 90.7 C 590.4 91.0 579.8 80.9 572.9 79.6 C 566.0 78.4 555.3 79.3 548.3 83.2 C 541.3 87.0 535.7 95.8 531.0 102.6 C 526.3 109.5 523.0 116.6 519.9 124.2 C 516.8 131.9 513.0 140.5 512.5 148.5 C 512.0 156.6 512.7 166.5 516.8 172.7 C 521.0 178.9 529.9 185.2 537.2 185.8 C 544.5 186.4 554.2 181.3 560.7 176.4 C 567.3 171.6 572.2 163.6 576.5 156.7 C 580.8 149.8 583.5 142.3 586.5 135.0 C 589.5 127.7 591.9 121.2 594.3 112.9 C 596.8 104.6 600.2 88.6 601.1 85.0 C 602.1 81.5 601.4 84.9 599.8 91.5 C 598.3 98.0 594.3 115.0 592.1 124.4 C 589.9 133.7 587.3 139.4 586.6 147.5 C 585.9 155.6 584.6 167.1 587.8 173.1 C 590.9 179.1 598.7 184.4 605.2 183.5 C 611.7 182.6 621.4 174.0 626.7 167.8 C 632.1 161.5 634.0 153.2 637.2 146.0 C 640.4 138.8 643.0 132.7 645.9 124.6 C 648.9 116.5 652.5 105.1 654.9 97.5 C 657.2 89.8 660.0 78.7 660.1 78.6 C 660.2 78.5 657.6 88.3 655.6 96.9 C 653.5 105.6 649.8 120.7 647.6 130.7 C 645.5 140.7 644.1 149.0 642.5 156.8 C 640.9 164.7 640.0 170.4 637.8 178.0 C 635.7 185.6 632.9 193.1 629.5 202.3 C 626.0 211.5 619.7 224.0 616.9 233.2 C 614.1 242.5 610.8 253.4 612.5 258.0 C 614.2 262.6 623.4 263.8 627.0 260.8 C 630.6 257.7 632.7 248.4 633.9 239.6 C 635.0 230.9 633.5 218.2 633.9 208.2 C 634.3 198.3 634.8 188.5 636.2 179.9 C 637.7 171.2 640.1 164.0 642.5 156.6 C 645.0 149.1 647.8 142.2 650.8 134.9 C 653.8 127.6 656.4 120.0 660.4 112.7 C 664.4 105.5 668.8 97.0 674.7 91.3 C 680.7 85.6 688.6 79.3 696.1 78.5 C 703.6 77.7 713.9 81.8 719.8 86.5 C 725.7 91.1 729.7 99.0 731.5 106.5 C 733.2 114.0 732.0 123.1 730.3 131.4 C 728.7 139.7 725.4 148.9 721.6 156.4 C 717.8 163.8 714.0 171.8 707.4 176.0 C 700.8 180.1 686.9 184.0 681.9 181.3 C 676.9 178.6 674.5 165.2 677.4 159.9 C 680.2 154.6 691.0 151.6 699.0 149.6 C 707.0 147.7 716.9 149.0 725.3 148.2 C 733.8 147.4 741.8 146.3 749.8 144.7 C 757.7 143.1 765.3 141.1 772.9 138.6 C 780.5 136.0 788.0 133.1 795.4 129.5 C 802.9 125.9 811.5 122.5 817.6 117.0 C 823.8 111.5 830.9 103.6 832.3 96.4 C 833.7 89.2 831.2 77.0 826.0 74.0 C 820.8 71.1 807.8 75.1 800.9 78.8 C 794.0 82.5 788.4 89.2 784.6 96.0 C 780.8 102.9 779.1 111.5 778.2 119.9 C 777.2 128.4 777.4 138.3 778.7 146.8 C 780.0 155.3 781.6 164.9 786.2 170.9 C 790.7 176.9 798.5 181.2 806.0 182.7 C 813.5 184.2 823.6 182.7 831.2 180.1 C 838.8 177.5 845.7 172.4 851.7 166.8 C 857.8 161.3 862.9 154.0 867.6 147.0 C 872.3 140.0 876.2 131.9 879.9 124.7 C 883.6 117.5 886.7 110.9 889.7 103.6 C 892.7 96.3 895.7 89.4 897.7 81.0 C 899.6 72.6 904.2 57.9 901.3 53.2 C 898.3 48.5 882.7 48.8 880.0 52.8 C 877.3 56.8 880.6 71.4 884.8 77.0 C 889.0 82.7 897.6 84.7 905.5 86.8 C 913.3 88.8 924.9 87.1 932.2 89.3 C 939.5 91.5 948.0 94.1 949.3 100.1 C 950.5 106.2 943.2 117.6 939.7 125.6 C 936.2 133.7 930.1 140.2 928.1 148.2 C 926.1 156.1 924.9 167.8 927.7 173.5 C 930.6 179.3 938.8 183.8 945.4 182.5 C 952.0 181.3 961.5 172.2 967.4 166.1 C 973.3 160.0 976.8 153.0 980.6 146.0 C 984.4 139.0 986.5 131.6 990.1 124.1 C 993.6 116.6 996.9 108.1 1001.7 101.2 C 1006.6 94.3 1012.3 86.4 1019.1 82.6 C 1025.9 78.8 1035.6 77.6 1042.7 78.5 C 1049.8 79.4 1062.7 88.1 1061.6 88.1 C 1060.5 88.1 1044.1 78.2 1036.1 78.3 C 1028.2 78.5 1020.1 84.0 1013.9 89.1 C 1007.6 94.1 1002.9 101.5 998.6 108.5 C 994.3 115.5 990.5 123.2 988.0 131.1 C 985.4 139.0 982.3 148.2 983.1 156.1 C 983.9 164.0 987.4 173.8 992.9 178.6 C 998.4 183.4 1008.4 186.1 1015.9 185.0 C 1023.4 183.8 1031.9 177.4 1037.8 171.7 C 1043.8 166.0 1047.8 157.9 1051.6 150.8 C 1055.4 143.8 1058.1 136.8 1060.6 129.2 C 1063.2 121.6 1065.4 113.4 1067.0 105.3 C 1068.5 97.2 1070.2 81.4 1070.0 80.7 C 1069.7 80.1 1067.5 92.8 1065.5 101.4 C 1063.4 110.0 1059.7 123.6 1057.7 132.6 C 1055.8 141.5 1053.3 147.1 1053.7 154.9 C 1054.2 162.6 1055.8 174.3 1060.5 179.0 C 1065.2 183.7 1074.2 184.4 1081.9 183.3 C 1089.5 182.2 1098.8 176.3 1106.4 172.3 C 1114.1 168.3 1120.7 163.2 1127.8 159.3 C 1134.9 155.3 1141.5 151.1 1149.0 148.6 C 1156.6 146.2 1164.9 144.5 1173.0 144.5 C 1181.1 144.4 1189.5 146.9 1197.6 148.3 C 1205.7 149.7 1213.5 151.8 1221.5 152.8 C 1229.5 153.7 1237.7 154.0 1245.9 154.0 C 1254.1 154.0 1262.4 153.5 1270.7 152.9 C 1279.0 152.4 1287.3 151.5 1295.6 150.8 C 1304.0 150.1 1312.3 149.2 1320.6 148.6 C 1328.9 148.1 1337.2 147.6 1345.4 147.6 C 1353.7 147.7 1363.5 148.3 1369.9 148.8 C 1376.4 149.4 1381.6 150.7 1384.0 151.0" />
             </svg>
           </div>
-          <h1 id="standbyBrandWordmark" class="hidden font-display font-extrabold text-5xl sm:text-7xl md:text-8xl tracking-tight select-none transition-all duration-500" style="color: var(--brand-primary, #12121a)">
-            snapera
-          </h1>
-          <p id="welcomeSubtagline" class="standby-fade standby-hidden mt-3 text-sm sm:text-base font-semibold text-zinc-600 max-w-md">
-            Sentuh tombol di bawah untuk memulai sesi foto baru
+
+          <h1 class="font-display font-bold text-[26px] text-[#12121a] leading-tight">Masuk ke perangkat</h1>
+          <p class="text-[12.5px] leading-relaxed text-zinc-500 mt-1.5 mb-6">
+            Masukkan ID akun dan kata sandi perangkat untuk mulai menggunakan layanan snapera.
           </p>
-        </div>
 
-        <!-- Configurable 9-Position Start Button Container (Default: Bottom Center) -->
-        <div id="startButtonZone" class="absolute inset-0 p-4 sm:p-8 flex items-end justify-center pointer-events-none z-20">
-          <div class="flex flex-col items-center gap-2.5 pointer-events-auto">
-            <button id="btnStartSession" class="btn-primary px-14 py-4 rounded-full font-display font-bold text-lg tracking-wide flex items-center gap-2.5 min-w-[200px] justify-center">
-              <span id="btnStartText">Mulai</span>
+          <!-- Unified Login Form (Real Credentials + Auto-Redirect) -->
+          <form id="loginForm" class="flex flex-col gap-4" autocomplete="off">
+            <div>
+              <label for="inputUsername" class="block text-[12.5px] font-semibold text-zinc-800 mb-1.5">Username</label>
+              <input id="inputUsername" type="text" required placeholder="Masukkan username..." class="clean-input" />
+            </div>
+
+            <div>
+              <label for="inputPassword" class="block text-[12.5px] font-semibold text-zinc-800 mb-1.5">Kata Sandi</label>
+              <div class="relative">
+                <input id="inputPassword" type="password" required placeholder="Masukkan kata sandi..." class="clean-input pr-10" />
+                <button type="button" id="btnTogglePass" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-zinc-700 transition" title="Tampilkan / Sembunyikan">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="loginErrorBox" class="hidden px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+              <span id="loginErrorText">Username atau kata sandi salah.</span>
+            </div>
+
+            <button type="submit" id="btnSubmitLogin" class="btn-indigo w-full py-3 rounded-[10px] font-semibold text-[13.5px] mt-1">
+              Masuk
             </button>
+          </form>
+
+          <!-- Live Cloud Sync Status -->
+          <div class="mt-6 pt-4 border-t border-zinc-200/80 flex items-center justify-between text-[11px] text-zinc-500">
+            <span class="font-medium">Status Sinkronisasi</span>
+            <span id="cloudStatusPill" class="inline-flex items-center gap-1.5 font-semibold text-zinc-500">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Menghubungkan...
+            </span>
           </div>
         </div>
-      </section>
-
-      <!-- ========================================== -->
-      <!-- SCREEN 2: PAYWALL RINGKAS & QRIS           -->
-      <!-- ========================================== -->
-      <section id="screen-paywall" class="screen-view flex-1 flex-col justify-center gap-5 py-2">
-        <div id="paywallMethodView" class="w-full max-w-4xl mx-auto flex flex-col gap-5">
-          <div class="text-center">
-            <h2 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">Pilih Metode Pembayaran</h2>
-            <p class="text-sm text-zinc-600 mt-1 font-medium">Atur jumlah cetak dan lanjutkan dengan metode favoritmu</p>
-          </div>
-
-          <!-- Print Quantity Stepper -->
-          <div class="glass-card p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-100 to-rose-100 flex items-center justify-center text-pink-600 shrink-0 shadow-inner">
-                <i data-lucide="layers" class="w-6 h-6"></i>
-              </div>
-              <div>
-                <div class="font-display font-bold text-base">Jumlah Cetak Foto</div>
-                <div id="paywallPriceHint" class="text-xs text-zinc-500 font-medium">Harga dasar Rp 25.000 • Tambahan +Rp 10.000 / lembar</div>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-5 ml-auto">
-              <div class="flex items-center gap-2 bg-white/80 p-1.5 rounded-full border border-zinc-900/10 shadow-sm">
-                <button id="btnPrintMinus" class="w-10 h-10 rounded-full bg-zinc-100 hover:bg-zinc-200 font-extrabold text-lg flex items-center justify-center active:scale-90 transition">−</button>
-                <span id="printQtyDisplay" class="w-9 text-center font-display font-extrabold text-lg">1</span>
-                <button id="btnPrintPlus" class="w-10 h-10 rounded-full bg-[#12121a] text-white font-extrabold text-lg flex items-center justify-center hover:bg-zinc-800 active:scale-90 transition">+</button>
-              </div>
-              <div class="text-right min-w-[118px]">
-                <div class="text-[10px] uppercase tracking-wider font-bold text-zinc-400">Total Bayar</div>
-                <div id="paywallTotalPrice" class="font-display text-xl sm:text-2xl font-extrabold text-[#12121a]">Rp 25.000</div>
-                <div id="paywallDiscountNote" class="hidden text-[11px] font-bold text-emerald-600"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3 Dynamic Payment Method Cards -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button id="btnMethodQris" class="glass-card p-6 flex flex-col items-center justify-between text-center gap-5 group hover:-translate-y-1.5 hover:bg-white/90 transition duration-300">
-              <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-rose-100 to-orange-100 group-hover:scale-110 flex items-center justify-center transition duration-300 shadow-sm">
-                <i data-lucide="qr-code" class="w-8 h-8 text-[#12121a]"></i>
-              </div>
-              <div>
-                <div class="font-display font-extrabold text-lg">Cashless QRIS</div>
-                <div class="text-xs text-zinc-500 mt-1">GoPay, OVO, DANA, ShopeePay &amp; Mobile Banking</div>
-              </div>
-              <span class="w-full py-3 rounded-full bg-[#12121a] text-white font-bold text-xs flex items-center justify-center gap-1.5 group-hover:bg-zinc-800 transition">
-                Bayar Sekarang <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </span>
-            </button>
-
-            <button id="btnMethodVoucher" class="glass-card p-6 flex flex-col items-center justify-between text-center gap-5 group hover:-translate-y-1.5 hover:bg-white/90 transition duration-300">
-              <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-violet-100 to-fuchsia-100 group-hover:scale-110 flex items-center justify-center transition duration-300 shadow-sm">
-                <i data-lucide="ticket-percent" class="w-8 h-8 text-[#12121a]"></i>
-              </div>
-              <div>
-                <div class="font-display font-extrabold text-lg">Use Voucher</div>
-                <div class="text-xs text-zinc-500 mt-1">Kode aktif: <span class="font-mono font-bold text-zinc-700">FREE</span>, <span class="font-mono font-bold text-zinc-700">DISKON10</span>, <span class="font-mono font-bold text-zinc-700">PROMO20</span></div>
-              </div>
-              <span class="w-full py-3 rounded-full bg-[#12121a] text-white font-bold text-xs flex items-center justify-center gap-1.5 group-hover:bg-zinc-800 transition">
-                Tukar Kode <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </span>
-            </button>
-
-            <button id="btnMethodTicket" class="glass-card p-6 flex flex-col items-center justify-between text-center gap-5 group hover:-translate-y-1.5 hover:bg-white/90 transition duration-300">
-              <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-teal-100 to-sky-100 group-hover:scale-110 flex items-center justify-center transition duration-300 shadow-sm">
-                <i data-lucide="scan-line" class="w-8 h-8 text-[#12121a]"></i>
-              </div>
-              <div>
-                <div class="font-display font-extrabold text-lg">Scan Ticket</div>
-                <div class="text-xs text-zinc-500 mt-1">Pindai QR tiket dari kasir atau Admin</div>
-              </div>
-              <span class="w-full py-3 rounded-full bg-[#12121a] text-white font-bold text-xs flex items-center justify-center gap-1.5 group-hover:bg-zinc-800 transition">
-                Pindai Tiket <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Subview 2B: QRIS Dynamic Checkout -->
-        <div id="paywallQrisView" class="hidden w-full max-w-md mx-auto">
-          <div class="glass-card overflow-hidden text-center p-6">
-            <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mb-2 border border-emerald-200">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-              Pembayaran dicek secara otomatis
-            </div>
-            <h3 class="font-display text-2xl font-extrabold">Scan QRIS Untuk Bayar</h3>
-            <p class="text-xs text-zinc-500 mt-0.5">Buka aplikasi e-wallet atau mobile banking kamu</p>
-
-            <div class="my-5 inline-block p-3.5 bg-white rounded-3xl shadow-md border border-zinc-100">
-              <canvas id="qrisCanvas" width="200" height="200" class="w-[180px] h-[180px] sm:w-[200px] sm:h-[200px]"></canvas>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold text-zinc-500 mb-5">
-              <span class="px-2.5 py-1 rounded-full bg-white/80">GoPay</span>
-              <span class="px-2.5 py-1 rounded-full bg-white/80">DANA</span>
-              <span class="px-2.5 py-1 rounded-full bg-white/80">OVO</span>
-              <span class="px-2.5 py-1 rounded-full bg-white/80">ShopeePay</span>
-              <span class="px-2.5 py-1 rounded-full bg-white/80">BCA</span>
-              <span class="px-2.5 py-1 rounded-full bg-white/80">Mandiri</span>
-            </div>
-
-            <div class="bg-[#12121a] text-white p-4 rounded-2xl flex items-center justify-between">
-              <div class="text-left">
-                <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Total Tagihan</div>
-                <div id="qrisAmountDisplay" class="font-display text-xl font-extrabold">Rp 25.000</div>
-              </div>
-              <button id="btnSimulateQrisPaid" class="px-4 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 transition active:scale-95">
-                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Simulasi Lunas
-              </button>
-            </div>
-          </div>
-          <button id="btnBackToMethodsFromQris" class="mt-3 mx-auto flex items-center gap-1.5 text-xs font-bold text-zinc-600 hover:text-zinc-900">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Ganti Metode Pembayaran
-          </button>
-        </div>
-
-        <!-- Subview 2C: Scan Ticket -->
-        <div id="paywallTicketView" class="hidden w-full max-w-md mx-auto">
-          <div class="glass-card p-6 text-center">
-            <h3 class="font-display text-2xl font-extrabold mb-1">Scan Tiket QR</h3>
-            <p class="text-xs text-zinc-500 mb-5">Arahkan tiket QR dari kasir ke kamera selama beberapa detik</p>
-            <div class="relative w-56 h-56 mx-auto rounded-3xl bg-zinc-900 overflow-hidden shadow-xl flex items-center justify-center mb-5">
-              <div class="absolute inset-5 border-2 border-white/60 rounded-2xl"></div>
-              <div class="laser-line absolute left-4 right-4 h-0.5 bg-rose-500 shadow-[0_0_14px_#f43f5e]"></div>
-              <i data-lucide="qr-code" class="w-20 h-20 text-white/25"></i>
-            </div>
-            <div class="flex gap-2.5 justify-center">
-              <button id="btnBackToMethodsFromTicket" class="btn-glass px-5 py-2.5 rounded-full text-xs font-bold">Batal</button>
-              <button id="btnSimulateTicketValid" class="btn-primary px-6 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5">
-                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> Simulasi Tiket Valid
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================== -->
-      <!-- SCREEN 3: PILIH LAYOUT (3-KOLOM DINAMIS)   -->
-      <!-- ========================================== -->
-      <section id="screen-layout" class="screen-view flex-1 flex-col gap-4 py-1">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Pilih Layout &amp; Struktur Frame</h2>
-            <p class="text-xs sm:text-sm text-zinc-600 font-medium">Template baru yang dibuat di Admin Dashboard juga otomatis tampil di sini</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div id="layoutTimerHighlight" class="timer-active-glow text-xs sm:text-sm font-extrabold px-4 py-1.5 rounded-full border-2 flex items-center gap-2 shadow-md transition-all">
-              <i data-lucide="timer" class="w-4 h-4"></i>
-              <span>Waktu Pilih Frame:</span>
-              <span id="layoutTimerValue" class="font-mono tracking-wide">03:00</span>
-            </div>
-            <div class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-emerald-100/90 text-emerald-800 flex items-center gap-1.5 shadow-sm">
-              <i data-lucide="badge-check" class="w-4 h-4"></i> Pembayaran Terverifikasi
-            </div>
-          </div>
-        </div>
-
-        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
-          <!-- Col 1: Categories -->
-          <div class="lg:col-span-3 glass-card p-4 flex flex-col gap-3">
-            <div class="px-1">
-              <div class="font-display font-extrabold text-base">Kategori Frame</div>
-              <div class="text-[11px] text-zinc-500 font-medium">Pilih gaya cetak favoritmu</div>
-            </div>
-            <div id="layoutCategoryList" class="grid grid-cols-2 lg:grid-cols-1 gap-2 overflow-y-auto pr-0.5"></div>
-          </div>
-
-          <!-- Col 2: Frame Grid -->
-          <div class="lg:col-span-5 glass-card p-4 flex flex-col gap-3 min-h-0">
-            <div class="flex items-center justify-between px-1 shrink-0">
-              <div>
-                <div class="font-display font-extrabold text-base">Bentuk &amp; Variasi Slot</div>
-                <div id="activeCategorySubtitle" class="text-[11px] text-zinc-500 font-medium">Editorial Minimal</div>
-              </div>
-              <span id="layoutSlotCountBadge" class="text-xs font-bold bg-[#12121a] text-white px-3 py-1 rounded-full">3 Pose</span>
-            </div>
-            <div id="layoutGridList" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto flex-1 min-h-0 max-h-[68vh] lg:max-h-[calc(100vh-230px)] content-start p-1 pb-5"></div>
-          </div>
-
-          <!-- Col 3: Live Preview + CTA -->
-          <div class="lg:col-span-4 glass-card p-4 flex flex-col justify-between gap-4">
-            <div class="flex-1 bg-white/60 rounded-2xl p-4 flex flex-col items-center justify-center relative">
-              <span class="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Pratinjau Layout</span>
-              <canvas id="layoutPreviewCanvas" width="300" height="800" class="max-h-[380px] w-auto rounded-none shadow-lg ring-1 ring-black/10 bg-white"></canvas>
-              <div id="layoutPreviewMeta" class="mt-3 text-center">
-                <div class="font-display font-extrabold text-base text-zinc-900">Classic 3-Cut Strip</div>
-                <div class="text-xs text-zinc-500 font-medium">3 slot foto • Cetak 2×6 inch</div>
-              </div>
-            </div>
-            <button id="btnConfirmLayout" class="btn-primary w-full py-4 rounded-full font-display font-bold text-base flex items-center justify-center gap-2.5">
-              <span>Mulai Sesi Foto</span>
-              <i data-lucide="camera" class="w-5 h-5"></i>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================== -->
-      <!-- SCREEN 4: SESI FOTO (1 KAMERA & RETAKE)    -->
-      <!-- ========================================== -->
-      <section id="screen-capture" class="screen-view flex-1 flex-col gap-3 py-1">
-        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
-          <!-- Left (~68%): Live Single Camera Viewport -->
-          <div class="lg:col-span-8 glass-card p-3.5 sm:p-4 flex flex-col gap-3">
-            <!-- Top Camera Controls (Single Camera Only) -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span id="camLiveStatusChip" class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-1.5">
-                  <span id="camLiveDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  <span id="camLiveStatusText">Kamera Aktif</span>
-                </span>
-                <button id="btnFlipCameraFacing" class="btn-glass px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5" title="Ganti Kamera Depan / Belakang">
-                  <i data-lucide="switch-camera" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Ganti Lensa</span>
-                </button>
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="btnToggleMirror" class="btn-glass px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5">
-                  <i data-lucide="flip-horizontal-2" class="w-3.5 h-3.5"></i> Mirror: <span id="mirrorStateText">ON</span>
-                </button>
-                <button id="btnRetakeAll" class="hidden btn-glass px-3.5 py-1.5 rounded-full text-xs font-bold text-rose-600 flex items-center gap-1.5">
-                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Ulang Semua
-                </button>
-              </div>
-            </div>
-
-            <!-- Live Camera Viewport (Zero Overlapping Badges) -->
-            <div class="relative flex-1 min-h-[290px] sm:min-h-[390px] rounded-3xl overflow-hidden bg-zinc-950 shadow-inner flex items-center justify-center">
-              <video id="webcamVideo" autoplay playsinline muted class="w-full h-full object-cover transition-transform duration-200"></video>
-
-              <!-- Camera Permission / Fallback State (No Fake Demo) -->
-              <div id="cameraFallbackOverlay" class="hidden absolute inset-0 bg-zinc-900/95 text-white p-6 flex flex-col items-center justify-center text-center gap-3 z-20">
-                <div class="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center">
-                  <i data-lucide="camera-off" class="w-7 h-7 text-rose-400"></i>
-                </div>
-                <div class="font-display font-extrabold text-lg">Kamera Belum Diizinkan</div>
-                <p id="cameraErrorMsg" class="text-xs text-zinc-300 max-w-sm leading-relaxed">
-                  Izinkan akses kamera pada browser untuk mengambil foto secara langsung, atau unggah foto dari perangkat jika perangkat tidak memiliki kamera.
-                </p>
-                <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
-                  <button id="btnRetryWebcam" class="px-5 py-2.5 rounded-full bg-white text-zinc-950 font-extrabold text-xs flex items-center gap-1.5 hover:bg-pink-50 transition">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Aktifkan Kamera
-                  </button>
-                  <label class="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition">
-                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Unggah Foto
-                    <input id="inputManualUploadShot" type="file" accept="image/*" class="hidden" />
-                  </label>
-                </div>
-              </div>
-
-              <!-- Status Banner (Centered, never overlaps camera status chip) -->
-              <div id="captureStatusBanner" class="absolute top-3.5 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-white/92 backdrop-blur-md text-xs font-extrabold text-zinc-900 shadow-md z-10 whitespace-nowrap max-w-[90%] truncate">
-                Siap untuk Foto 1 dari 3
-              </div>
-
-              <!-- Countdown Overlay + Cancel Button -->
-              <div id="countdownOverlay" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-4 z-20 bg-black/15">
-                <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-black/45 backdrop-blur-md border-4 border-white flex items-center justify-center shadow-2xl">
-                  <span id="countdownNumber" class="font-display text-white text-6xl font-extrabold">3</span>
-                </div>
-                <button id="btnCancelCountdown" class="px-4 py-1.5 rounded-full bg-black/65 hover:bg-black text-white text-xs font-bold backdrop-blur-md transition">
-                  Batalkan
-                </button>
-              </div>
-
-              <div id="flashOverlay" class="hidden absolute inset-0 bg-white z-30 pointer-events-none"></div>
-            </div>
-
-            <!-- Shutter Action Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2 text-xs text-zinc-600 font-medium">
-                <i data-lucide="sparkles" class="w-4 h-4 text-pink-500 shrink-0"></i>
-                <span id="captureHintText">Ketuk <strong>Ambil Foto</strong> atau pilih slot di kanan untuk <em>Retake</em> foto tertentu.</span>
-              </div>
-              <div class="flex items-center gap-2 ml-auto">
-                <button id="btnSingleShot" class="btn-glass px-4 py-3 rounded-full font-display font-bold text-xs sm:text-sm flex items-center gap-1.5">
-                  <i data-lucide="camera" class="w-4 h-4"></i>
-                  <span>Ambil 1 Foto</span>
-                </button>
-                <button id="btnTriggerShutter" class="btn-primary px-6 py-3 rounded-full font-display font-bold text-xs sm:text-sm flex items-center gap-2">
-                  <i data-lucide="aperture" class="w-4 h-4"></i>
-                  <span id="btnShutterLabel">Ambil Semua Otomatis</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right (~32%): Live Composite Strip + Selective Retake -->
-          <div class="lg:col-span-4 glass-card p-4 flex flex-col gap-3">
-            <div class="flex items-center justify-between px-1">
-              <div>
-                <div class="font-display font-extrabold text-base">Hasil Jepretan</div>
-                <div class="text-[11px] text-zinc-500 font-medium">Pilih foto di strip dulu, lalu tekan Retake</div>
-              </div>
-              <span id="captureProgressBadge" class="text-xs font-mono font-extrabold bg-[#12121a] text-white px-3 py-1 rounded-full">0 / 3</span>
-            </div>
-
-            <div class="flex-1 bg-white/60 rounded-2xl p-3 flex flex-col items-center justify-center gap-3 overflow-y-auto">
-              <canvas id="capturePreviewCanvas" width="270" height="720" class="max-h-[330px] w-auto rounded-none shadow-lg ring-1 ring-black/10 bg-white cursor-pointer" title="Ketuk foto untuk memilih slot retake"></canvas>
-              <div id="selectiveRetakeBar" class="w-full flex flex-wrap items-center justify-center gap-1.5"></div>
-            </div>
-
-            <div class="flex flex-col gap-2">
-              <button id="btnGoToEditor" disabled class="btn-primary w-full py-3.5 rounded-full font-display font-bold text-sm flex items-center justify-center gap-2">
-                <i data-lucide="wand-2" class="w-4 h-4"></i>
-                <span>Lanjut ke Studio Editor</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </button>
-              <button id="btnExpressSkip" disabled class="btn-glass w-full py-2.5 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-40">
-                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
-                <span>Langsung Cetak &amp; Unduh</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================== -->
-      <!-- SCREEN 5: STUDIO EDITOR 3 KOLOM BERTAHAP   -->
-      <!-- ========================================== -->
-      <section id="screen-editor" class="screen-view flex-1 flex-col gap-3 py-1">
-        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
-
-          <!-- COLUMN 1: Contextual Controls -->
-          <div class="lg:col-span-3 glass-card p-4 flex flex-col gap-3.5 overflow-y-auto">
-            <div class="flex items-center justify-between border-b border-zinc-900/10 pb-3">
-              <div>
-                <div class="text-[10px] font-extrabold uppercase tracking-widest text-pink-500">Kontrol Aktif</div>
-                <h3 id="leftPanelTitle" class="font-display font-extrabold text-base text-zinc-900">Edit Foto (Slot 1)</h3>
-              </div>
-              <span id="leftSelectionBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white shadow-sm text-zinc-800">Foto</span>
-            </div>
-
-            <div id="photoControlsBox" class="flex flex-col gap-3.5">
-              <div>
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                  <span>Skala / Zoom</span>
-                  <span id="valZoom" class="font-mono text-pink-600">1.00x</span>
-                </div>
-                <input id="sliderZoom" type="range" min="1" max="2.2" step="0.05" value="1" class="w-full accent-[#12121a]" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                  <span>Putar (Rotate)</span>
-                  <span id="valRotate" class="font-mono text-pink-600">0°</span>
-                </div>
-                <input id="sliderRotate" type="range" min="-35" max="35" step="1" value="0" class="w-full accent-[#12121a]" />
-              </div>
-
-              <div class="grid grid-cols-2 gap-2">
-                <button id="btnFlipPhoto" class="btn-glass py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
-                  <i data-lucide="flip-horizontal" class="w-3.5 h-3.5"></i> Flip
-                </button>
-                <button id="btnCenterPhoto" class="btn-glass py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5">
-                  <i data-lucide="crosshair" class="w-3.5 h-3.5"></i> Center
-                </button>
-              </div>
-
-              <div class="bg-white/60 rounded-2xl p-3 border border-white">
-                <div class="text-[11px] font-bold text-zinc-500 text-center mb-2">Geser Posisi Foto</div>
-                <div class="grid grid-cols-3 gap-1.5 max-w-[132px] mx-auto">
-                  <div></div>
-                  <button data-nudge="0,-12" class="nudge-btn h-8 rounded-xl bg-white shadow-sm flex items-center justify-center hover:bg-zinc-50 active:scale-90"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
-                  <div></div>
-                  <button data-nudge="-12,0" class="nudge-btn h-8 rounded-xl bg-white shadow-sm flex items-center justify-center hover:bg-zinc-50 active:scale-90"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-                  <button id="btnResetNudge" class="h-8 rounded-xl bg-zinc-200/80 text-[10px] font-extrabold hover:bg-zinc-300">0</button>
-                  <button data-nudge="12,0" class="nudge-btn h-8 rounded-xl bg-white shadow-sm flex items-center justify-center hover:bg-zinc-50 active:scale-90"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
-                  <div></div>
-                  <button data-nudge="0,12" class="nudge-btn h-8 rounded-xl bg-white shadow-sm flex items-center justify-center hover:bg-zinc-50 active:scale-90"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
-                  <div></div>
-                </div>
-              </div>
-
-              <button id="btnResetPhotoEdit" type="button" class="w-full py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200/80 text-rose-700 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset ke Posisi Semula
-              </button>
-            </div>
-
-            <div id="overlayControlsBox" class="hidden flex-col gap-3.5">
-              <div>
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                  <span>Ukuran Objek</span>
-                  <span id="valOverlaySize" class="font-mono text-pink-600">48px</span>
-                </div>
-                <input id="sliderOverlaySize" type="range" min="24" max="180" step="2" value="88" class="w-full accent-[#12121a]" />
-              </div>
-
-              <div>
-                <div class="flex justify-between text-xs font-bold mb-1.5">
-                  <span>Rotasi Objek</span>
-                  <span id="valOverlayRot" class="font-mono text-pink-600">0°</span>
-                </div>
-                <input id="sliderOverlayRot" type="range" min="-180" max="180" step="5" value="0" class="w-full accent-[#12121a]" />
-              </div>
-
-              <div id="overlayColorRow" class="hidden">
-                <div class="text-xs font-bold mb-1.5">Warna Teks</div>
-                <div id="textColorSwatches" class="flex flex-wrap gap-1.5"></div>
-              </div>
-
-              <div>
-                <div class="text-[11px] font-bold text-zinc-500 mb-1.5">Posisi Cepat</div>
-                <div class="grid grid-cols-3 gap-1.5">
-                  <button type="button" data-ov-align="left" class="py-1.5 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700 transition active:scale-95">Kiri</button>
-                  <button type="button" data-ov-align="center" class="py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-extrabold text-indigo-700 transition active:scale-95">Tengah</button>
-                  <button type="button" data-ov-align="right" class="py-1.5 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700 transition active:scale-95">Kanan</button>
-                </div>
-              </div>
-
-              <button type="button" id="btnResetOverlayEdit" class="w-full py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 text-amber-800 text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Posisi &amp; Ukuran
-              </button>
-
-              <div class="grid grid-cols-2 gap-1.5">
-                <button type="button" id="btnDuplicateOverlay" class="py-2.5 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Duplikat
-                </button>
-                <button type="button" id="btnDeleteOverlay" class="py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Stiker / Teks
-                </button>
-              </div>
-            </div>
-
-            <div class="mt-auto pt-2 text-[11px] text-zinc-500 leading-relaxed">
-              <strong>Tip:</strong> Sentuh slot di kanvas untuk mengatur foto, atau seret stiker &amp; teks langsung di atas frame.
-            </div>
-          </div>
-
-          <!-- COLUMN 2: Interactive Live Frame Canvas -->
-          <div class="lg:col-span-5 glass-panel p-4 flex flex-col items-center justify-center relative min-h-[420px]">
-            <div class="w-full flex items-center justify-between mb-2">
-              <span class="font-display text-sm font-extrabold text-zinc-800 flex items-center gap-1.5">
-                <i data-lucide="layout-template" class="w-4 h-4 text-pink-500"></i> Kanvas Live Frame
-              </span>
-              <span class="text-[11px] font-semibold text-zinc-500 bg-white/80 px-3 py-1 rounded-full">
-                Tap slot / Drag objek
-              </span>
-            </div>
-            <div class="relative flex-1 w-full flex items-center justify-center">
-              <canvas id="editorCanvas" width="360" height="960" class="max-h-[490px] w-auto max-w-full rounded-none shadow-2xl ring-1 ring-black/10 bg-white touch-none cursor-grab active:cursor-grabbing"></canvas>
-            </div>
-          </div>
-
-          <!-- COLUMN 3: Phased Wizard Panel -->
-          <div class="lg:col-span-4 glass-card p-3.5 flex flex-col gap-3">
-            <div class="bg-[#12121a] p-1.5 rounded-2xl grid grid-cols-4 gap-1">
-              <button data-wiz-tab="photos" class="wiz-tab py-2 px-1 rounded-xl text-[11px] font-bold transition flex flex-col items-center gap-0.5 bg-white text-[#12121a]">
-                <i data-lucide="images" class="w-3.5 h-3.5"></i><span>1. Foto</span>
-              </button>
-              <button data-wiz-tab="filter" class="wiz-tab py-2 px-1 rounded-xl text-[11px] font-bold transition flex flex-col items-center gap-0.5 text-zinc-300 hover:text-white">
-                <i data-lucide="sliders" class="w-3.5 h-3.5"></i><span>2. Filter</span>
-              </button>
-              <button data-wiz-tab="bg" class="wiz-tab py-2 px-1 rounded-xl text-[11px] font-bold transition flex flex-col items-center gap-0.5 text-zinc-300 hover:text-white">
-                <i data-lucide="palette" class="w-3.5 h-3.5"></i><span>3. Frame</span>
-              </button>
-              <button data-wiz-tab="decor" class="wiz-tab py-2 px-1 rounded-xl text-[11px] font-bold transition flex flex-col items-center gap-0.5 text-zinc-300 hover:text-white">
-                <i data-lucide="sticker" class="w-3.5 h-3.5"></i><span>4. Stiker</span>
-              </button>
-            </div>
-
-            <div class="flex-1 overflow-y-auto px-0.5">
-              <div id="wiz-photos" class="wiz-pane flex flex-col gap-3">
-                <div class="text-xs text-zinc-600 font-medium">
-                  Ketuk foto untuk memasukkan ke <strong>Slot <span id="activeSlotLabel">1</span></strong>, atau seret langsung ke kanvas.
-                </div>
-                <div id="editorPhotoGallery" class="grid grid-cols-2 gap-2.5"></div>
-              </div>
-
-              <div id="wiz-filter" class="wiz-pane hidden flex-col gap-3">
-                <div class="text-xs text-zinc-600 font-medium">Pilih filter warna instan untuk seluruh frame.</div>
-                <div id="editorFilterGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5"></div>
-              </div>
-
-              <div id="wiz-bg" class="wiz-pane hidden flex-col gap-3">
-                <div class="text-xs text-zinc-600 font-medium">Ubah warna dasar atau motif frame kapan saja.</div>
-                <div id="editorBgGrid" class="grid grid-cols-2 gap-2 max-h-[380px] overflow-y-auto pr-1"></div>
-              </div>
-
-              <div id="wiz-decor" class="wiz-pane hidden flex-col gap-3">
-                <div>
-                  <div class="text-xs font-extrabold mb-1.5">Tambah Teks Kustom</div>
-                  <div class="flex gap-2">
-                    <input id="inputCustomText" type="text" maxlength="28" placeholder="Tulis caption..." class="flex-1 px-3.5 py-2 rounded-2xl bg-white/90 border border-zinc-200 focus:border-[#12121a] outline-none text-xs font-bold" />
-                    <button id="btnAddTextOverlay" class="btn-primary px-4 py-2 rounded-2xl text-xs font-extrabold shrink-0">+ Teks</button>
-                  </div>
-                  <button id="btnOpenTextKeyboard" class="mt-1.5 text-[11px] font-bold text-pink-600 hover:underline flex items-center gap-1">
-                    <i data-lucide="keyboard" class="w-3.5 h-3.5"></i> Buka Keyboard Layar Sentuh
-                  </button>
-                </div>
-                <div class="border-t border-zinc-900/10 pt-2.5">
-                  <div class="flex items-center justify-between mb-2">
-                    <div class="text-xs font-extrabold">Stiker Estetik</div>
-                    <span class="text-[10px] font-bold text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full">Die-Cut HD</span>
-                  </div>
-                  <div id="editorStickerCats" class="flex flex-wrap gap-1 mb-2.5"></div>
-                  <div id="editorStickerGrid" class="grid grid-cols-4 gap-2 max-h-[250px] overflow-y-auto pr-0.5"></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="pt-2.5 border-t border-zinc-900/10 flex items-center justify-between gap-2">
-              <button id="btnWizPrev" class="btn-glass px-3.5 py-2.5 rounded-full text-xs font-bold">← Sebelumnya</button>
-              <button id="btnWizSkip" class="text-xs font-bold text-zinc-500 hover:text-zinc-900 px-2">Lewati</button>
-              <button id="btnWizNext" class="btn-primary px-5 py-2.5 rounded-full text-xs font-extrabold flex items-center gap-1.5">
-                <span id="btnWizNextLabel">Lanjut</span>
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================== -->
-      <!-- SCREEN 6: REVIEW, UNDUH IMG/GIF & EMAIL    -->
-      <!-- ========================================== -->
-      <section id="screen-review" class="screen-view flex-1 flex-col justify-center py-2">
-        <div class="w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div class="lg:col-span-6 glass-card p-4 flex flex-col gap-3">
-            <div class="flex-1 bg-white/60 rounded-2xl p-4 flex flex-col items-center justify-center relative min-h-[340px]">
-              <canvas id="finalOutputCanvas" width="360" height="960" class="max-h-[430px] w-auto max-w-full rounded-none shadow-2xl ring-1 ring-black/10 bg-white"></canvas>
-              <img id="finalGifPreviewImg" alt="Live GIF Preview" class="hidden max-h-[410px] w-auto max-w-full rounded-none shadow-2xl ring-1 ring-black/10 bg-white" />
-              <div id="liveModeBadge" class="hidden absolute top-4 right-4 px-3 py-1 rounded-full bg-rose-500 text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow">
-                <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> <span id="liveModeBadgeText">LIVE GIF</span>
-              </div>
-            </div>
-            <div class="bg-[#12121a] p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
-              <button data-review-tab="photo" class="review-tab py-2.5 rounded-xl text-xs font-extrabold bg-white text-[#12121a] transition">Foto HD (IMG)</button>
-              <button data-review-tab="gif" class="review-tab py-2.5 rounded-xl text-xs font-extrabold text-zinc-300 hover:text-white transition">Live GIF</button>
-            </div>
-          </div>
-
-          <div class="lg:col-span-6 flex flex-col gap-3.5 justify-between">
-            <!-- Auto-Print Status -->
-            <div class="glass-card p-4 flex items-center gap-4">
-              <div id="printIconWrap" class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                <i data-lucide="printer" class="w-6 h-6"></i>
-              </div>
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <div id="printStatusTitle" class="font-display font-bold text-base">Fotomu sedang dicetak...</div>
-                  <span id="printStatusPct" class="font-mono text-xs font-bold text-zinc-500">0%</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-zinc-200/80 overflow-hidden mt-2">
-                  <div id="printProgressBar" class="h-full bg-[#12121a] rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-                <div id="printStatusSub" class="text-[11px] text-zinc-500 mt-1">Proses cetak berjalan otomatis di latar belakang</div>
-              </div>
-            </div>
-
-            <!-- Real Download Card (IMG + GIF + Sheet 4R + Galeri) -->
-            <div class="glass-card p-5 flex flex-col sm:flex-row items-center gap-5">
-              <div class="relative p-3 bg-white rounded-2xl shadow-md shrink-0 flex items-center justify-center">
-                <canvas id="downloadQrCanvas" width="220" height="220" class="w-[164px] h-[164px]" style="image-rendering: pixelated;"></canvas>
-                <div id="qrLoadingOverlay" class="hidden absolute inset-0 bg-white/95 rounded-2xl flex flex-col items-center justify-center gap-2 p-3 text-center">
-                  <div class="w-7 h-7 rounded-full border-[3px] border-zinc-200 border-t-zinc-900 animate-spin"></div>
-                  <span class="text-[11px] font-bold text-zinc-600">Memuat QR...</span>
-                </div>
-              </div>
-              <div class="flex-1 text-center sm:text-left">
-                <h3 class="font-display font-extrabold text-lg">Scan QR untuk Unduh</h3>
-                <p id="gifReadyHint" class="text-xs text-zinc-500 mt-1 leading-relaxed">Scan QR dengan kamera HP untuk mengunduh Photostrip HD (JPG) &amp; Live GIF.</p>
-                <button id="btnRetryCloudUpload" type="button" class="hidden mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold active:scale-95 shadow-sm">↻ Muat Ulang</button>
-              </div>
-            </div>
-
-            <!-- Real Email Delivery (Photostrip HD & Live GIF) -->
-            <div class="glass-card p-4 sm:p-5">
-              <div class="flex items-center justify-between mb-2.5 gap-2">
-                <div class="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-zinc-900">
-                  <i data-lucide="mail" class="w-4 h-4 text-pink-500"></i> Kirim Foto ke Email
-                </div>
-                <div class="flex items-center gap-2">
-                  <span id="emailModeBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700"></span>
-                  <button id="btnOpenEmailKeyboard" type="button" class="text-[11px] font-bold text-pink-600 hover:underline flex items-center gap-1">
-                    <i data-lucide="keyboard" class="w-3.5 h-3.5"></i> Keyboard
-                  </button>
-                </div>
-              </div>
-              <p class="text-[11px] text-zinc-500 mb-2.5">Masukkan alamat email untuk menerima Photostrip HD (JPG) &amp; Live GIF.</p>
-              <div class="flex items-center gap-2">
-                <input id="inputReviewEmail" type="email" autocomplete="email" placeholder="nama@email.com" class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-white/95 border border-zinc-200 focus:border-[#12121a] outline-none text-xs font-bold text-zinc-900" />
-                <button id="btnSendEmail" type="button" class="btn-primary px-5 py-2.5 rounded-full text-xs font-extrabold shrink-0 flex items-center gap-1.5 active:scale-95">
-                  <i data-lucide="send" class="w-3.5 h-3.5"></i> <span>Kirim</span>
-                </button>
-              </div>
-              <div id="emailDeliveryStatus" class="hidden text-[11px] font-bold mt-2"></div>
-            </div>
-
-            <button id="btnFinishSession" class="btn-primary w-full py-3.5 rounded-full font-display font-bold text-base flex items-center justify-center gap-2">
-              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
-              <span>Selesai &amp; Hapus Data Sesi</span>
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
+      </div>
+    </div>
+  </main>
 
   <!-- ========================================================= -->
-  <!-- FULL ADMIN CONSOLE (SNAPERA — CLEAN, ZERO DUPLICATES)     -->
+  <!-- VIEW 2: HALAMAN DEPAN BOOTH (UNTUK BOOTH 1 & ADMIN)       -->
   <!-- ========================================================= -->
-  <div id="adminAppWrapper" class="hidden min-h-screen w-full flex-col lg:flex-row">
-    <!-- Left Sidebar -->
-    <aside class="w-full lg:w-64 bg-[#141a38]/95 backdrop-blur-xl text-white flex flex-col justify-between p-4 shrink-0 lg:min-h-screen shadow-2xl z-20">
-      <div>
-        <div class="flex items-center justify-between px-2 pt-2 pb-5">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-display font-extrabold text-sm text-white shadow-lg">sn</div>
-            <div>
-              <div id="adminSidebarBrand" class="font-display font-extrabold text-lg tracking-tight leading-none lowercase">snapera</div>
-              <div class="text-[10px] text-indigo-200/75 font-semibold mt-0.5">Cloud Admin Console</div>
-            </div>
-          </div>
-          <button id="btnAdminExitMobile" class="lg:hidden px-3.5 py-1.5 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white text-xs font-bold flex items-center gap-1">
-            <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Kiosk
-          </button>
-        </div>
-
-        <nav class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5 text-xs font-semibold">
-          <button data-admin-page="dashboard" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white/15 text-white transition">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Dashboard</span>
-          </button>
-          <button data-admin-page="template" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="frame" class="w-4 h-4 shrink-0"></i><span>Template</span>
-          </button>
-          <button data-admin-page="transactions" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i><span>Transaksi &amp; Voucher</span>
-          </button>
-          <button data-admin-page="pricing" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="tags" class="w-4 h-4 shrink-0"></i><span>Harga Bundle</span>
-          </button>
-          <button data-admin-page="gallery" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="images" class="w-4 h-4 shrink-0"></i><span>Galeri Sesi</span>
-          </button>
-          <button data-admin-page="settings" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i><span>Pengaturan Device</span>
-          </button>
-        </nav>
-      </div>
-
-      <!-- Single Desktop Return-to-Kiosk Button (No Duplicate in Header!) -->
-      <div class="hidden lg:block pt-5 border-t border-white/10 mt-6">
-        <button id="btnAdminLogout" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-500 hover:brightness-110 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
-          <i data-lucide="monitor" class="w-4 h-4"></i>
-          <span>Kembali ke Kiosk</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- Admin Right Main Workspace -->
-    <div class="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto max-h-screen">
-      <!-- Clean Top Bar (Status Only — Zero Duplicate Buttons!) -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-widest text-zinc-500">snapera Remote Management</div>
-          <h2 id="adminPageHeading" class="font-display text-2xl sm:text-3xl font-extrabold text-[#12121a]">Dashboard</h2>
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> <span id="adminTopBoothText">Booth 1</span> Online
-          </span>
-          <span id="adminTopPaperPill" class="px-3.5 py-1.5 rounded-full bg-white/85 border border-zinc-200 text-xs font-bold text-zinc-700">
-            Kertas: 48 lbr
-          </span>
-        </div>
-      </div>
-
-      <!-- ========================================= -->
-      <!-- ADMIN VIEW 1: DASHBOARD                   -->
-      <!-- ========================================= -->
-      <div id="admin-view-dashboard" class="admin-view flex flex-col gap-5">
-        <!-- Row 1: KPI Metric Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="glass-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <i data-lucide="wallet" class="w-6 h-6"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-zinc-500">Total Pendapatan</div>
-              <div id="kpiTotalNominal" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5 truncate">Rp 207.515.000</div>
-            </div>
-          </div>
-          <div class="glass-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
-              <i data-lucide="credit-card" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-zinc-500">Total Transaksi</div>
-              <div id="kpiTotalTx" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5">6.125</div>
-            </div>
-          </div>
-          <div class="glass-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center shrink-0">
-              <i data-lucide="layout-grid" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-zinc-500">Template Aktif</div>
-              <div id="kpiTemplateCount" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5">6 Frame</div>
-            </div>
-          </div>
-          <div class="glass-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-              <i data-lucide="ticket-percent" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-zinc-500">Voucher Aktif</div>
-              <div id="kpiVoucherCount" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5">3 Kode</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Row 2: Active Booth 1 Card + 7-Day Revenue Chart -->
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          <div class="xl:col-span-6 glass-card p-5 flex flex-col gap-4">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Active Booth Device</div>
-                <h3 class="font-display text-2xl font-extrabold text-[#12121a]">snapera Booth 1</h3>
-                <div class="flex items-center gap-2 mt-1">
-                  <span class="text-xs text-zinc-500 font-medium">Activation Code:</span>
-                  <span class="font-mono text-xs font-extrabold bg-zinc-100 px-2 py-0.5 rounded-lg">SNP-2026-001</span>
-                  <button id="btnCopyActivation" class="text-zinc-400 hover:text-zinc-800" title="Salin Kode">
-                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                  </button>
-                </div>
-              </div>
-              <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-extrabold">1 Kamera HD</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5 text-xs">
-              <div class="p-2.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/70 flex items-center justify-between">
-                <span class="text-emerald-700 font-bold">Mode Kamera</span>
-                <span class="font-bold text-emerald-900">Webcam Asli</span>
-              </div>
-              <div class="p-2.5 rounded-2xl bg-indigo-50/80 border border-indigo-200/70 flex items-center justify-between">
-                <span class="text-indigo-700 font-bold">Email Relay</span>
-                <span id="dashEmailStatusText" class="font-bold text-indigo-900">Share / Mailto</span>
-              </div>
-            </div>
-
-            <!-- Single Paper Status Alert Bar (Only 1 Paper Refill Button!) -->
-            <div id="adminPaperAlertBar" class="p-3 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-between gap-2">
-              <span class="flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4 shrink-0"></i> <span id="adminPaperAlertText">Sisa Kertas: 48 Lembar (Kondisi Aman)</span></span>
-              <button id="btnRefillPaper" class="px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-[11px] font-bold shrink-0">+ Isi ke 50</button>
-            </div>
-
-            <!-- 3 Distinct Quick Action Tiles (Zero Overlap with Sidebar!) -->
-            <div class="grid grid-cols-3 gap-3 pt-1">
-              <button id="btnTileCreateTicket" class="p-4 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 hover:brightness-105 text-white flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-md">
-                <i data-lucide="qr-code" class="w-6 h-6"></i>
-                <span class="text-xs font-extrabold text-center">Buat QR Ticket</span>
-              </button>
-              <button id="btnTileCreateVoucher" class="p-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 hover:brightness-105 text-white flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-md">
-                <i data-lucide="ticket-percent" class="w-6 h-6"></i>
-                <span class="text-xs font-extrabold text-center">Buat Voucher</span>
-              </button>
-              <button id="btnTileExportCsv" class="p-4 rounded-2xl bg-[#12121a] hover:bg-zinc-800 text-white flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-md">
-                <i data-lucide="file-spreadsheet" class="w-6 h-6 text-emerald-400"></i>
-                <span class="text-xs font-extrabold text-center">Export CSV</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Right: 7-Day Revenue Chart -->
-          <div class="xl:col-span-6 glass-card p-5 flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-3">
-              <div>
-                <div class="text-xs font-bold text-zinc-500">Grafik Pendapatan Photobooth</div>
-                <div class="font-display text-xl font-extrabold text-[#12121a]">7 Hari Terakhir</div>
-              </div>
-              <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">Live Sync</span>
-            </div>
-            <div class="relative h-64 w-full">
-              <canvas id="revenueChart"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ========================================= -->
-      <!-- ADMIN VIEW 2: TEMPLATE MANAGER & BUILDER  -->
-      <!-- ========================================= -->
-      <div id="admin-view-template" class="admin-view hidden flex-col gap-4">
-        <!-- Sticky Sub-Tab Header + Category Menu Bar -->
-        <div class="sticky top-0 z-30 rounded-3xl bg-white/90 backdrop-blur-xl border border-white shadow-md p-3.5 flex flex-col gap-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <button id="btnTplModeList" class="px-4 py-2 rounded-full text-xs font-extrabold bg-[#12121a] text-white transition flex items-center gap-1.5">
-                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Daftar Template (<span id="tplTotalBadge">6</span>)
-              </button>
-              <button id="btnTplModeCreate" class="px-4 py-2 rounded-full text-xs font-extrabold bg-white/80 text-zinc-700 hover:bg-white border border-zinc-200/80 transition flex items-center gap-1.5">
-                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Buat Template Baru
-              </button>
-            </div>
-          </div>
-          <div id="tplFilterWrap" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 border-t border-zinc-200/70">
-            <div id="tplCategoryBar" class="flex items-center gap-1.5 flex-wrap"></div>
-          </div>
-        </div>
-
-        <!-- SUB-VIEW A: DAFTAR TEMPLATE YANG SUDAH ADA -->
-        <div id="tplSubList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-
-        <!-- SUB-VIEW B: EDITOR / BUAT TEMPLATE BARU -->
-        <div id="tplSubBuilder" class="hidden grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          <!-- Center Builder Canvas -->
-          <div class="xl:col-span-7 glass-card p-5 flex flex-col items-center gap-3">
-            <div class="w-full flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <button id="btnBuilderBackToList" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-zinc-700" title="Kembali ke Daftar">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                  </button>
-                  <h3 id="builderModeHeading" class="font-display font-extrabold text-lg">Buat Template Baru</h3>
-                </div>
-                <p class="text-xs text-zinc-500 mt-0.5">Seret kotak slot foto langsung di kanvas. Slot terpilih berwarna oranye.</p>
-              </div>
-              <!-- Undo/Redo & Quick Preset Slot Layouts -->
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <div class="flex items-center gap-1 mr-1 pr-2 border-r border-zinc-200">
-                  <button type="button" id="btnBuilderUndo" disabled title="Undo (Ctrl+Z)" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-800 text-[11px] font-extrabold flex items-center gap-1 transition disabled:opacity-35 disabled:pointer-events-none active:scale-95">
-                    <i data-lucide="undo-2" class="w-3.5 h-3.5"></i> Undo
-                  </button>
-                  <button type="button" id="btnBuilderRedo" disabled title="Redo (Ctrl+Y)" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-800 text-[11px] font-extrabold flex items-center gap-1 transition disabled:opacity-35 disabled:pointer-events-none active:scale-95">
-                    <i data-lucide="redo-2" class="w-3.5 h-3.5"></i> Redo
-                  </button>
-                </div>
-                <span class="text-[11px] font-bold text-zinc-400">Preset:</span>
-                <button data-preset="cl_strip3" class="tpl-preset-btn px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[11px] font-bold">3-Cut</button>
-                <button data-preset="cl_strip4" class="tpl-preset-btn px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[11px] font-bold">4-Cut</button>
-                <button data-preset="ed_moments2" class="tpl-preset-btn px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[11px] font-bold">2-Cut Offset</button>
-                <button data-preset="ed_grid6" class="tpl-preset-btn px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[11px] font-bold">6-Grid</button>
-              </div>
-            </div>
-
-            <div class="bg-white/60 p-4 rounded-3xl flex items-center justify-center w-full">
-              <canvas id="builderCanvas" width="360" height="960" class="max-h-[530px] w-auto max-w-full rounded-none shadow-xl ring-1 ring-black/10 touch-none cursor-grab active:cursor-grabbing"></canvas>
-            </div>
-          </div>
-
-          <!-- Right Inspector Panel -->
-          <div class="xl:col-span-5 glass-card p-5 flex flex-col gap-4">
-            <!-- Template Info -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 block mb-1">Nama Template</label>
-                <input id="builderTemplateName" type="text" value="Custom Frame Baru" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-extrabold outline-none focus:border-[#12121a]" />
-              </div>
-              <div>
-                <label class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 block mb-1">Kategori</label>
-                <select id="builderCategory" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-bold outline-none">
-                  <option value="Editorial Minimal">Editorial Minimal</option>
-                  <option value="Trendy Tema">Trendy Tema</option>
-                  <option value="Film & Cinema">Film & Cinema</option>
-                  <option value="Tiket & Sosial">Tiket & Sosial</option>
-                  <option value="Strip Klasik">Strip Klasik</option>
-                  <option value="Custom Event">Custom Event</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Background, Footer & Optional Overlay PNG -->
-            <div class="border-t border-zinc-900/10 pt-3 space-y-2.5">
-              <div class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">Desain Frame &amp; Overlay</div>
-              <div class="flex items-center gap-2">
-                <input id="builderBgColor" type="color" value="#0024c3" class="w-10 h-10 rounded-xl border border-zinc-200 cursor-pointer shrink-0" title="Warna Background" />
-                <input id="builderFooterText" type="text" value="snapera" class="flex-1 px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-bold outline-none" placeholder="Teks Footer Frame" />
-                <input id="builderTextColor" type="color" value="#ffffff" class="w-10 h-10 rounded-xl border border-zinc-200 cursor-pointer shrink-0" title="Warna Teks" />
-              </div>
-              <div class="flex items-center gap-2">
-                <label class="flex-1 py-2 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-bold text-zinc-700 cursor-pointer text-center transition">
-                  + Unggah Overlay PNG Transparan
-                  <input id="builderOverlayUpload" type="file" accept="image/png" class="hidden" />
-                </label>
-                <button id="btnClearBuilderOverlay" class="hidden px-3 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold">Hapus PNG</button>
-              </div>
-            </div>
-
-            <!-- Slot Geometry (Single Camera — No Camera 1/2/3 Selector!) -->
-            <div class="border-t border-zinc-900/10 pt-3">
-              <div class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400 mb-2">Properti Slot Foto Aktif</div>
-              <div class="grid grid-cols-4 gap-2 mb-2.5">
-                <div>
-                  <label class="text-[10px] font-bold text-zinc-500 block mb-1">Width</label>
-                  <input id="bSlotW" type="number" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-[10px] font-bold text-zinc-500 block mb-1">Height</label>
-                  <input id="bSlotH" type="number" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-[10px] font-bold text-zinc-500 block mb-1">X</label>
-                  <input id="bSlotX" type="number" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-[10px] font-bold text-zinc-500 block mb-1">Y</label>
-                  <input id="bSlotY" type="number" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-              </div>
-
-              <!-- Perataan & Posisi Cepat Slot -->
-              <div class="mb-2.5 space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400">Perataan Cepat</span>
-                  <span class="text-[10px] text-zinc-400 font-medium">Klik untuk snap instan</span>
-                </div>
-                <div class="grid grid-cols-6 gap-1">
-                  <button type="button" data-align-slot="left" title="Rata Kiri (X = 0)" class="builder-align-btn py-1.5 px-1 rounded-xl bg-white hover:bg-indigo-50 hover:text-indigo-700 border border-zinc-200 text-zinc-700 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition active:scale-95">
-                    <i data-lucide="align-start-vertical" class="w-3.5 h-3.5"></i>
-                    <span>Kiri</span>
-                  </button>
-                  <button type="button" data-align-slot="center-x" title="Tengah Horizontal" class="builder-align-btn py-1.5 px-1 rounded-xl bg-white hover:bg-indigo-50 hover:text-indigo-700 border border-zinc-200 text-zinc-700 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition active:scale-95">
-                    <i data-lucide="align-center-vertical" class="w-3.5 h-3.5"></i>
-                    <span>Tengah</span>
-                  </button>
-                  <button type="button" data-align-slot="right" title="Rata Kanan" class="builder-align-btn py-1.5 px-1 rounded-xl bg-white hover:bg-indigo-50 hover:text-indigo-700 border border-zinc-200 text-zinc-700 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition active:scale-95">
-                    <i data-lucide="align-end-vertical" class="w-3.5 h-3.5"></i>
-                    <span>Kanan</span>
-                  </button>
-                  <button type="button" data-align-slot="top" title="Rata Atas (Y = 0)" class="builder-align-btn py-1.5 px-1 rounded-xl bg-white hover:bg-indigo-50 hover:text-indigo-700 border border-zinc-200 text-zinc-700 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition active:scale-95">
-                    <i data-lucide="align-start-horizontal" class="w-3.5 h-3.5"></i>
-                    <span>Atas</span>
-                  </button>
-                  <button type="button" data-align-slot="center-y" title="Tengah Vertikal" class="builder-align-btn py-1.5 px-1 rounded-xl bg-white hover:bg-indigo-50 hover:text-indigo-700 border border-zinc-200 text-zinc-700 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition active:scale-95">
-                    <i data-lucide="align-center-horizontal" class="w-3.5 h-3.5"></i>
-                    <span>Tengah V</span>
-                  </button>
-                  <button type="button" data-align-slot="bottom" title="Rata Bawah" class="builder-align-btn py-1.5 px-1 rounded-xl bg-white hover:bg-indigo-50 hover:text-indigo-700 border border-zinc-200 text-zinc-700 text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition active:scale-95">
-                    <i data-lucide="align-end-horizontal" class="w-3.5 h-3.5"></i>
-                    <span>Bawah</span>
-                  </button>
-                </div>
-                <div class="grid grid-cols-3 gap-1.5">
-                  <button type="button" data-align-slot="center-both" title="Tengah Horizontal & Vertikal" class="builder-align-btn py-1.5 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold flex items-center justify-center gap-1 transition active:scale-95">
-                    <i data-lucide="crosshair" class="w-3 h-3"></i> Center Penuh
-                  </button>
-                  <button type="button" data-align-slot="fit-width" title="Sesuaikan lebar strip rapi (margin 18px)" class="builder-align-btn py-1.5 px-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-700 border border-zinc-200 text-[10px] font-extrabold flex items-center justify-center gap-1 transition active:scale-95">
-                    <i data-lucide="move-horizontal" class="w-3 h-3"></i> Pas Lebar
-                  </button>
-                  <button type="button" data-align-slot="distribute-v" title="Center & ratakan jarak semua slot" class="builder-align-btn py-1.5 px-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-700 border border-zinc-200 text-[10px] font-extrabold flex items-center justify-center gap-1 transition active:scale-95">
-                    <i data-lucide="align-vertical-space-around" class="w-3 h-3"></i> Ratakan Semua
-                  </button>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2.5 mb-3">
-                <div>
-                  <label class="text-[10px] font-bold text-zinc-500 block mb-1">Bentuk Slot</label>
-                  <select id="bSlotShape" class="w-full px-3 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-bold">
-                    <option value="round">Rounded Rect</option>
-                    <option value="sharp">Kotak Tajam</option>
-                    <option value="circle">Circle</option>
-                    <option value="scallop">Scallop (Bergelombang)</option>
-                    <option value="clover">Clover (4 Kelopak)</option>
-                    <option value="wavyrect">Wavy Rect (Bergelombang)</option>
-                    <option value="archTop">Arch Atas (Kubah)</option>
-                    <option value="archBottom">Arch Bawah</option>
-                    <option value="heart">Heart</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="text-[10px] font-bold text-zinc-500 block mb-1">Radius Sudut</label>
-                  <input id="bSlotRadius" type="number" min="0" max="60" value="14" class="w-full px-3 py-1.5 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-              </div>
-
-              <button id="btnBuilderAddSlot" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 mb-2 transition">
-                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Slot Foto
-              </button>
-              <div class="grid grid-cols-2 gap-2 mb-3">
-                <button type="button" id="btnBuilderDupSlot" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 transition">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Duplikat Slot
-                </button>
-                <button type="button" id="btnBuilderDelSlot" class="py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs flex items-center justify-center gap-1 transition">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Slot
-                </button>
-              </div>
-
-              <!-- Elemen & Stiker Template -->
-              <div class="border-t border-zinc-900/10 pt-3 mt-3 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">Elemen &amp; Stiker Template</span>
-                  <span class="text-[10px] text-zinc-400 font-medium">Klik untuk tambah ke strip</span>
-                </div>
-                <div id="builderStickerCats" class="flex flex-wrap gap-1 mb-1.5"></div>
-                <div id="builderStickerPalette" class="grid grid-cols-5 gap-1.5 max-h-44 overflow-y-auto p-1 rounded-xl bg-white/50 border border-zinc-200/80"></div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" id="btnBuilderAddText" class="py-2 px-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 transition">
-                    <i data-lucide="type" class="w-3.5 h-3.5"></i> + Teks Kustom
-                  </button>
-                  <label class="py-2 px-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-[11px] font-extrabold flex items-center justify-center gap-1 cursor-pointer transition">
-                    <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> + Stiker PNG
-                    <input id="builderAddImageSticker" type="file" accept="image/png,image/webp,image/jpeg" class="hidden" />
-                  </label>
-                </div>
-
-                <!-- Properti Elemen / Stiker Terpilih -->
-                <div id="builderDecorControls" class="hidden p-3 rounded-2xl bg-violet-50/90 border border-violet-200 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-700">Properti Elemen Terpilih</span>
-                    <div class="flex items-center gap-1">
-                      <button type="button" id="btnBuilderDupDecor" class="px-2 py-0.5 rounded-lg bg-white border border-violet-200 text-violet-700 text-[10px] font-bold hover:bg-violet-100">Duplikat</button>
-                      <button type="button" id="btnBuilderDelDecor" class="px-2 py-0.5 rounded-lg bg-rose-500 text-white text-[10px] font-bold hover:bg-rose-600">Hapus</button>
-                    </div>
-                  </div>
-                  <div id="bDecorTextRow" class="flex items-center gap-1.5">
-                    <input id="bDecorContent" type="text" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-violet-200 text-xs font-bold outline-none" placeholder="Isi teks / emoji" />
-                    <input id="bDecorColor" type="color" value="#ffffff" class="w-8 h-8 rounded-lg border border-violet-200 cursor-pointer shrink-0" title="Warna Teks" />
-                  </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div>
-                      <label class="text-[10px] font-bold text-violet-700 flex justify-between"><span>Ukuran</span><span id="bDecorSizeVal" class="font-mono">48px</span></label>
-                      <input id="bDecorSize" type="range" min="16" max="180" value="48" class="w-full accent-violet-600" />
-                    </div>
-                    <div>
-                      <label class="text-[10px] font-bold text-violet-700 flex justify-between"><span>Rotasi</span><span id="bDecorRotVal" class="font-mono">0°</span></label>
-                      <input id="bDecorRot" type="range" min="-180" max="180" value="0" class="w-full accent-violet-600" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Layer Stack -->
-            <div class="border-t border-zinc-900/10 pt-3">
-              <div class="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400 mb-2">Urutan Layer</div>
-              <div id="builderLayerList" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto"></div>
-            </div>
-
-            <div class="border-t border-zinc-900/10 pt-3 flex items-center justify-between">
-              <span class="text-xs font-extrabold">Print Secondary (Potong 2×6)</span>
-              <input id="builderPrintSecondary" type="checkbox" class="w-5 h-5 accent-blue-600" />
-            </div>
-
-            <div class="flex items-center gap-2">
-              <button id="btnCancelBuilderTemplate" type="button" class="px-5 py-3.5 rounded-full bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-display font-bold text-sm flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0">
-                <i data-lucide="x" class="w-4 h-4"></i> Batal
-              </button>
-              <button id="btnSaveBuilderTemplate" type="button" class="btn-primary flex-1 py-3.5 rounded-full font-display font-bold text-sm flex items-center justify-center gap-2">
-                <i data-lucide="save" class="w-4 h-4"></i> <span id="btnSaveBuilderLabel">Simpan Template Baru</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ========================================= -->
-      <!-- ADMIN VIEW 3: TRANSAKSI & VOUCHER         -->
-      <!-- ========================================= -->
-      <div id="admin-view-transactions" class="admin-view hidden flex-col gap-5">
-        <!-- Voucher Manager Card -->
-        <div class="glass-card p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 class="font-display font-extrabold text-lg">Manajemen Voucher &amp; QR Ticket</h3>
-              <p class="text-xs text-zinc-500">Kode voucher langsung aktif di layar Paywall Kiosk.</p>
-            </div>
-            <div class="flex gap-2">
-              <button id="btnTxCreateTicket" class="btn-glass px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
-                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-amber-600"></i> QR Ticket
-              </button>
-              <button id="btnTxCreateVoucher" class="btn-primary px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Voucher
-              </button>
-            </div>
-          </div>
-          <div id="adminVoucherList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </div>
-
-        <!-- Filterable Transactions Table (Per Tanggal / Mingguan / Bulanan + Per Booth) -->
-        <div class="glass-card p-5 overflow-x-auto">
-          <div class="flex flex-col gap-3 mb-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="font-display font-extrabold text-lg">Riwayat Transaksi</h3>
-                <div id="txFilterSummary" class="text-[11px] font-bold text-zinc-500 mt-0.5">Menampilkan semua transaksi</div>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-tx-period="daily" class="tx-period-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#12121a] text-white transition">Per Tanggal</button>
-                <button type="button" data-tx-period="weekly" class="tx-period-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 transition">Mingguan</button>
-                <button type="button" data-tx-period="monthly" class="tx-period-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 transition">Bulanan</button>
-                <button type="button" data-tx-period="all" class="tx-period-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50 transition">Semua</button>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200/70">
-              <input id="txDatePicker" type="date" class="px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none" />
-              <input id="txMonthPicker" type="month" class="hidden px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none" />
-              <span id="txWeekRangeBadge" class="hidden px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold"></span>
-              <select id="txBoothFilter" class="px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none">
-                <option value="ALL">Semua Booth</option>
-              </select>
-              <select id="txMethodFilter" class="px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none">
-                <option value="ALL">Semua Metode</option>
-                <option value="QRIS">QRIS</option>
-                <option value="Voucher">Voucher</option>
-                <option value="Scan Ticket">Scan Ticket</option>
-              </select>
-              <input id="txSearchInput" type="text" placeholder="Cari ID / booth / metode..." class="flex-1 min-w-[150px] px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 text-xs font-bold outline-none" />
-              <button id="btnExportTxCsv" class="btn-glass px-3.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shrink-0">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
-              </button>
-            </div>
-          </div>
-          <table class="w-full text-left text-xs">
-            <thead>
-              <tr class="border-b border-zinc-200 text-zinc-400 uppercase text-[10px]">
-                <th class="py-2.5 px-3">ID Sesi</th>
-                <th class="py-2.5 px-3">Tanggal &amp; Waktu</th>
-                <th class="py-2.5 px-3">Booth</th>
-                <th class="py-2.5 px-3">Metode</th>
-                <th class="py-2.5 px-3">Print</th>
-                <th class="py-2.5 px-3">Nominal</th>
-                <th class="py-2.5 px-3">Status</th>
-              </tr>
-            </thead>
-            <tbody id="adminTxTableBody" class="divide-y divide-zinc-100 font-semibold"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- ========================================= -->
-      <!-- ADMIN VIEW 4: HARGA BUNDLE                -->
-      <!-- ========================================= -->
-      <div id="admin-view-pricing" class="admin-view hidden flex-col gap-5">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div class="lg:col-span-6 glass-card p-6">
-            <h3 class="font-display font-extrabold text-xl mb-1">Pengaturan Harga Sesi</h3>
-            <p class="text-xs text-zinc-500 mb-5">Perubahan harga langsung tersinkronisasi ke layar Paywall Kiosk.</p>
-            <div class="space-y-4">
-              <div>
-                <label class="text-xs font-bold text-zinc-600 block mb-1">Harga Dasar Sesi — 1 Lembar (Rp)</label>
-                <input id="bundleBasePrice" type="number" value="25000" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-zinc-200 font-mono font-bold text-sm" />
-              </div>
-              <div>
-                <label class="text-xs font-bold text-zinc-600 block mb-1">Harga Tambahan Cetak / Lembar (Rp)</label>
-                <input id="bundleExtraPrice" type="number" value="10000" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-zinc-200 font-mono font-bold text-sm" />
-              </div>
-              <button id="btnSaveBundlePricing" class="btn-primary px-6 py-3 rounded-full text-xs font-extrabold">Simpan Harga Bundle</button>
-            </div>
-          </div>
-
-          <div class="lg:col-span-6 glass-card p-6">
-            <h3 class="font-display font-extrabold text-xl mb-1">Simulasi Kalkulasi Paket</h3>
-            <p class="text-xs text-zinc-500 mb-4">Pratinjau tarif otomatis yang dilihat pelanggan di Paywall.</p>
-            <div id="pricingPreviewCards" class="space-y-2.5 text-xs"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ========================================= -->
-      <!-- ADMIN VIEW 5: GALERI SESI                 -->
-      <!-- ========================================= -->
-      <div id="admin-view-gallery" class="admin-view hidden flex-col gap-4">
-        <div class="glass-card p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 class="font-display font-extrabold text-lg">Galeri Arsip Sesi</h3>
-              <p class="text-xs text-zinc-500">Unduh ulang PNG HD / Live GIF atau hapus arsip sesi pelanggan.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="adminGalleryCloudStatus" class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">☁️ Menghubungkan Firebase...</span>
-              <button id="btnClearAdminGallery" class="btn-glass px-3.5 py-2 rounded-full text-xs font-bold text-rose-600">Kosongkan Galeri</button>
-            </div>
-          </div>
-          <div id="adminGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-        </div>
-      </div>
-
-      <!-- ========================================= -->
-      <!-- ADMIN VIEW 6: PENGATURAN DEVICE (5 TAB)   -->
-      <!-- ========================================= -->
-      <div id="admin-view-settings" class="admin-view hidden flex-col gap-4">
-        <div class="glass-card overflow-hidden">
-          <!-- 5 Clean Tabs -->
-          <div class="px-5 pt-3 flex items-center gap-1 border-b border-zinc-200/70 overflow-x-auto text-xs font-bold">
-            <button data-sd-tab="general" class="sd-tab px-3.5 py-3 border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap">General &amp; Kamera</button>
-            <button data-sd-tab="timer" class="sd-tab px-3.5 py-3 border-b-2 border-transparent text-zinc-500 whitespace-nowrap">Timer</button>
-            <button data-sd-tab="paper" class="sd-tab px-3.5 py-3 border-b-2 border-transparent text-zinc-500 whitespace-nowrap">Kertas &amp; Print</button>
-            <button data-sd-tab="branding" class="sd-tab px-3.5 py-3 border-b-2 border-transparent text-zinc-500 whitespace-nowrap">Branding &amp; Logo</button>
-            <button data-sd-tab="email" class="sd-tab px-3.5 py-3 border-b-2 border-transparent text-zinc-500 whitespace-nowrap">Integrasi Email</button>
-          </div>
-
-          <div class="p-6">
-            <!-- TAB 1: GENERAL & KAMERA -->
-            <div id="sd-pane-general" class="sd-pane space-y-4 max-w-2xl">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Mode Alur Kiosk</label>
-                  <select id="sdFlowMode" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
-                    <option value="hybrid">Hybrid (Foto → Studio Editor → Cetak)</option>
-                    <option value="express">Express (Foto → Langsung Cetak &amp; Unduh)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Lensa Kamera Default</label>
-                  <select id="sdFacingMode" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
-                    <option value="user">Kamera Depan (Selfie)</option>
-                    <option value="environment">Kamera Belakang</option>
-                  </select>
-                </div>
-              </div>
-              <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white/80 border border-zinc-200/80">
-                <div>
-                  <div class="text-xs font-extrabold">Mirror Kamera Default</div>
-                  <div class="text-[11px] text-zinc-500">Membalik pratinjau kamera seperti cermin saat berpose</div>
-                </div>
-                <input id="sdMirrorDefault" type="checkbox" checked class="w-5 h-5 accent-indigo-600" />
-              </label>
-              <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white/80 border border-zinc-200/80">
-                <div>
-                  <div class="text-xs font-extrabold">Aktifkan Animasi Tali Logo snapera</div>
-                  <div class="text-[11px] text-zinc-500">Tampilkan animasi vektor looping snapera di layar Standby</div>
-                </div>
-                <input id="sdAnimatedLogo" type="checkbox" checked class="w-5 h-5 accent-indigo-600" />
-              </label>
-            </div>
-
-            <!-- TAB 2: TIMER -->
-            <div id="sd-pane-timer" class="sd-pane hidden space-y-4 max-w-2xl">
-              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
-                Seluruh nilai timer di bawah menggunakan satuan detik.
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Standby Kosong (detik)</label>
-                  <input id="sdStandbyTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Payment Time</label>
-                  <input id="sdPaymentTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Frame Picker Time</label>
-                  <input id="sdFrameTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Photo Session Time</label>
-                  <input id="sdPhotoTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Countdown per Jepretan</label>
-                  <input id="sdInitialCountdown" type="number" min="1" max="10" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Editor Time</label>
-                  <input id="sdEditorTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">End Screen Time</label>
-                  <input id="sdEndScreenTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 3: KERTAS & PRINT -->
-            <div id="sd-pane-paper" class="sd-pane hidden space-y-4 max-w-2xl">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Stok Kertas Saat Ini (Lembar)</label>
-                  <input id="sdPaperStock" type="number" min="0" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Batas Peringatan Kertas Menipis</label>
-                  <input id="sdPaperThreshold" type="number" min="1" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 4: BRANDING & LOGO -->
-            <div id="sd-pane-branding" class="sd-pane hidden space-y-5 max-w-2xl">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Nama Brand / Wordmark</label>
-                  <input id="sdBrandName" type="text" value="snapera" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-extrabold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Teks Tombol Mulai</label>
-                  <input id="sdStartBtnText" type="text" value="Mulai" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-extrabold" />
-                </div>
-              </div>
-
-              <!-- 3x3 Button Position Grid -->
-              <div>
-                <label class="text-xs font-bold text-zinc-600 block mb-2">Posisi Tombol Mulai (Welcome Screen)</label>
-                <div class="grid grid-cols-3 gap-2">
-                  <button type="button" data-btn-pos="top-left" class="sd-pos-btn py-2.5 px-2 rounded-xl border border-zinc-200 text-xs font-semibold">Top Left</button>
-                  <button type="button" data-btn-pos="top-center" class="sd-pos-btn py-2.5 px-2 rounded-xl border border-zinc-200 text-xs font-semibold">Top Center</button>
-                  <button type="button" data-btn-pos="top-right" class="sd-pos-btn py-2.5 px-2 rounded-xl border border-zinc-200 text-xs font-semibold">Top Right</button>
-                  <button type="button" data-btn-pos="center-left" class="sd-pos-btn py-2.5 px-2 rounded-xl border border-zinc-200 text-xs font-semibold">Center Left</button>
-                  <button type="button" data-btn-pos="center" class="sd-pos-btn py-2.5 px-2 rounded-xl border border-zinc-200 text-xs font-semibold">Center</button>
-                  <button type="button" data-btn-pos="center-right" class="sd-pos-btn py-2.5 px-2 rounded-xl border border-zinc-200 text-xs font-semibold">Center Right</button>
-                  <button type="button" data-btn-pos="bottom-left" class="sd-pos-btn py-2.5 px-2 rounded-xl border border-zinc-200 text-xs font-semibold">Bottom Left</button>
-                  <button type="button" data-btn-pos="bottom-center" class="sd-pos-btn py-2.5 px-2 rounded-xl border border-zinc-200 text-xs font-semibold">Bottom Center</button>
-                  <button type="button" data-btn-pos="bottom-right" class="sd-pos-btn py-2.5 px-2 rounded-xl border border-zinc-200 text-xs font-semibold">Bottom Right</button>
-                </div>
-              </div>
-
-              <!-- Upload Logo & Background -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div class="p-3.5 rounded-2xl bg-white/80 border border-zinc-200 space-y-2">
-                  <div class="text-xs font-bold text-zinc-700">Logo Kustom (Opsional)</div>
-                  <div class="h-20 rounded-xl bg-zinc-50 border border-dashed border-zinc-300 flex items-center justify-center overflow-hidden">
-                    <img id="sdLogoPreviewImg" alt="Logo Preview" class="hidden max-h-16 w-auto object-contain" />
-                    <span id="sdLogoPreviewText" class="font-display font-extrabold text-xl text-zinc-700 lowercase">snapera</span>
-                  </div>
-                  <div class="flex gap-2">
-                    <label class="flex-1 py-1.5 rounded-xl bg-zinc-900 text-white text-[11px] font-bold text-center cursor-pointer">
-                      Unggah Logo
-                      <input id="sdUploadLogo" type="file" accept="image/*" class="hidden" />
-                    </label>
-                    <button id="btnResetLogoUpload" type="button" class="hidden px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-[11px] font-bold">Reset</button>
-                  </div>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-white/80 border border-zinc-200 space-y-2">
-                  <div class="text-xs font-bold text-zinc-700">Background Kustom (Opsional)</div>
-                  <div id="sdBgPreviewBox" class="h-20 rounded-xl border border-zinc-200" style="background: radial-gradient(circle at 12% 24%, rgba(255,114,102,0.7), transparent 50%), radial-gradient(circle at 85% 75%, rgba(255,208,102,0.75), transparent 55%), #f6f4ef;"></div>
-                  <div class="flex gap-2">
-                    <label class="flex-1 py-1.5 rounded-xl bg-zinc-900 text-white text-[11px] font-bold text-center cursor-pointer">
-                      Unggah BG
-                      <input id="sdUploadBg" type="file" accept="image/*" class="hidden" />
-                    </label>
-                    <button id="btnResetBgUpload" type="button" class="hidden px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-[11px] font-bold">Reset</button>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 4 Color Pickers -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div>
-                  <label class="text-[11px] font-bold text-zinc-500 block mb-1">Primary / Logo</label>
-                  <input id="sdColorPrimary" type="color" value="#12121a" class="w-full h-10 rounded-xl border border-zinc-200 cursor-pointer" />
-                </div>
-                <div>
-                  <label class="text-[11px] font-bold text-zinc-500 block mb-1">Teks Tombol</label>
-                  <input id="sdColorSecondary" type="color" value="#ffffff" class="w-full h-10 rounded-xl border border-zinc-200 cursor-pointer" />
-                </div>
-                <div>
-                  <label class="text-[11px] font-bold text-zinc-500 block mb-1">Warna Tombol</label>
-                  <input id="sdColorButton" type="color" value="#12121a" class="w-full h-10 rounded-xl border border-zinc-200 cursor-pointer" />
-                </div>
-                <div>
-                  <label class="text-[11px] font-bold text-zinc-500 block mb-1">Border</label>
-                  <input id="sdColorBorder" type="color" value="#12121a" class="w-full h-10 rounded-xl border border-zinc-200 cursor-pointer" />
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 5: INTEGRASI EMAIL NYATA (WEBHOOK / EMAILJS) -->
-            <div id="sd-pane-email" class="sd-pane hidden space-y-4 max-w-2xl">
-              <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 space-y-1.5">
-                <div class="font-extrabold">Pengiriman Email Otomatis (Lampiran IMG &amp; GIF Nyata)</div>
-                <p class="leading-relaxed text-indigo-900/85">
-                  Karena website berjalan statis di browser (mis. GitHub Pages), pilih salah satu relay gratis di bawah agar email terkirim otomatis dengan lampiran <strong>PNG + GIF</strong>. Jika belum diisi, tombol Kirim otomatis menggunakan <strong>Web Share / Mailto + Unduh IMG &amp; GIF</strong>.
-                </p>
-              </div>
-
-              <div>
-                <label class="text-xs font-bold text-zinc-600 block mb-1">Metode Pengiriman Email</label>
-                <select id="sdEmailProvider" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
-                  <option value="share">Bawaan Browser (Web Share / Mailto + Unduh IMG &amp; GIF)</option>
-                  <option value="webhook">Google Apps Script / Webhook URL (Gratis &amp; Lampiran Asli)</option>
-                  <option value="emailjs">EmailJS REST API</option>
-                </select>
-              </div>
-
-              <div id="sdEmailWebhookBox" class="hidden space-y-2.5">
-                <label class="text-xs font-bold text-zinc-600 block">Google Apps Script Web App URL (Gratis Gmail)</label>
-                <input id="sdWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/..../exec" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono" />
-                <div class="flex flex-wrap items-center gap-2">
-                  <button id="btnCopyGasScript" type="button" class="px-3.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold active:scale-95 transition">📋 Salin Kode Apps Script</button>
-                  <button id="btnTestWebhookEmail" type="button" class="px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-extrabold active:scale-95 transition">✉️ Tes Kirim Email</button>
-                </div>
-                <p class="text-[11px] text-zinc-500 leading-relaxed">Buka <strong>script.google.com</strong> → New Project → tempel kode Apps Script → <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>) → salin URL <code>/exec</code> ke kolom di atas lalu Simpan.</p>
-              </div>
-
-              <div id="sdEmailJsBox" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Service ID</label>
-                  <input id="sdEmailJsService" type="text" placeholder="service_xxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Template ID</label>
-                  <input id="sdEmailJsTemplate" type="text" placeholder="template_xxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Public Key</label>
-                  <input id="sdEmailJsKey" type="text" placeholder="public_xxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono" />
-                </div>
-              </div>
-            </div>
-
-            <!-- Save Settings Footer -->
-            <div class="pt-5 mt-6 border-t border-zinc-200/70 flex flex-wrap items-center justify-between gap-3">
-              <button id="btnResetAllSettings" type="button" class="text-xs font-bold text-rose-600 hover:underline">Reset Pengaturan ke Default</button>
-              <button id="btnSaveSettingDevice" type="button" class="btn-primary px-7 py-3 rounded-full text-xs font-extrabold flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4"></i> Simpan Semua Pengaturan
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- Success Setting Device Modal (Ref Image 3) -->
-  <div id="modalSettingSuccess" class="hidden fixed inset-0 bg-black/45 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-    <div class="bg-white rounded-[28px] max-w-xs w-full p-7 text-center shadow-2xl animate-[springEnter_0.25s_ease]">
-      <div class="w-16 h-16 rounded-full border-4 border-emerald-100 bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto mb-3">
-        <i data-lucide="check" class="w-8 h-8"></i>
-      </div>
-      <h4 class="font-display font-extrabold text-xl text-zinc-900">Setting</h4>
-      <p id="successModalMsg" class="text-xs text-zinc-500 mt-1 mb-5">Success Setting Device</p>
-      <button id="btnCloseSettingSuccess" class="px-7 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow">OK</button>
-    </div>
-  </div>
-
-  <!-- Create Voucher Modal (Admin) -->
-  <div id="modalAdminVoucher" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-[28px] max-w-md w-full p-6 shadow-2xl">
-      <h3 class="font-display font-extrabold text-xl mb-1">Create Voucher Baru</h3>
-      <p class="text-xs text-zinc-500 mb-4">Voucher yang dibuat langsung dapat dipakai pelanggan di Kiosk.</p>
-      <div class="space-y-3 mb-5">
-        <div>
-          <label class="text-xs font-bold text-zinc-600 block mb-1">Kode Voucher</label>
-          <input id="newVoucherCode" type="text" placeholder="MISAL: HEMAT50" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 font-mono font-extrabold uppercase text-xs" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-xs font-bold text-zinc-600 block mb-1">Tipe Diskon</label>
-            <select id="newVoucherType" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs font-bold bg-white">
-              <option value="free">Free (100%)</option>
-              <option value="nominal">Potongan Nominal (Rp)</option>
-              <option value="percent">Potongan Persentase (%)</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-xs font-bold text-zinc-600 block mb-1">Nilai</label>
-            <input id="newVoucherVal" type="number" value="10000" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200 font-mono font-bold text-xs" />
-          </div>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2">
-        <button id="btnCloseAdminVoucher" class="px-4 py-2 rounded-xl bg-zinc-100 text-xs font-bold">Batal</button>
-        <button id="btnSaveAdminVoucher" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Buat Voucher</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Create QR Ticket Modal (Admin) -->
-  <div id="modalAdminTicket" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-[28px] max-w-sm w-full p-6 text-center shadow-2xl">
-      <h3 class="font-display font-extrabold text-xl mb-1">Tiket QR Sekali Pakai</h3>
-      <p class="text-xs text-zinc-500 mb-4">Berikan QR ini ke pelanggan untuk dipindai di menu Scan Ticket.</p>
-      <div class="inline-block p-3 bg-white border border-zinc-200 rounded-2xl shadow-sm mb-3">
-        <canvas id="adminTicketQrCanvas" width="160" height="160"></canvas>
-      </div>
-      <div id="adminTicketCodeText" class="font-mono font-extrabold text-sm text-indigo-700 mb-4">TKT-2026-8841</div>
-      <button id="btnCloseAdminTicket" class="btn-primary w-full py-2.5 rounded-full text-xs font-extrabold">Tutup</button>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- KIOSK MODALS & ON-SCREEN VIRTUAL KEYBOARD                 -->
-  <!-- ========================================================= -->
-
-
-  <div id="modalVoucher" class="hidden fixed inset-0 bg-black/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="glass-card max-w-md w-full p-6 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto mb-3">
-        <i data-lucide="ticket-percent" class="w-6 h-6"></i>
-      </div>
-      <h3 class="font-display text-2xl font-extrabold">Tukar Kode Voucher</h3>
-      <p id="voucherHintModal" class="text-xs text-zinc-500 mt-1 mb-4">Kode tersedia: FREE, DISKON10, PROMO20</p>
-      <input id="inputVoucherCode" type="text" placeholder="KETIK KODE VOUCHER" class="w-full text-center uppercase tracking-widest font-mono font-extrabold text-lg px-4 py-3 rounded-2xl border-2 border-zinc-300 focus:border-[#12121a] mb-4 outline-none bg-white" />
-      <div class="flex gap-2 justify-center">
-        <button id="btnCloseVoucher" class="btn-glass px-5 py-2.5 rounded-full text-xs font-bold">Batal</button>
-        <button id="btnClaimVoucher" class="btn-primary px-6 py-2.5 rounded-full text-xs font-extrabold">Klaim Voucher</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modalMicrosite" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-[340px] bg-zinc-950 rounded-[36px] p-3 border-4 border-zinc-800 shadow-2xl relative">
-      <button id="btnCloseMicrosite" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-white text-zinc-900 shadow-lg flex items-center justify-center">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-      <div class="bg-zinc-900 rounded-[26px] overflow-hidden text-white">
-        <div class="px-4 py-3 bg-zinc-950 flex items-center justify-between border-b border-zinc-800">
-          <div>
-            <div class="font-display text-xs font-extrabold">Download Soft File</div>
-            <div class="text-[10px] text-pink-400 font-semibold">snapera • Booth 1</div>
-          </div>
-          <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">All Files</span>
-        </div>
-        <div class="p-4 flex flex-col items-center gap-3">
-          <img id="micrositeMainImg" alt="Softfile Preview" class="max-h-[300px] w-auto rounded-none border border-zinc-700 shadow-lg" />
-          <div id="micrositeThumbRow" class="flex gap-2 overflow-x-auto w-full justify-center py-1"></div>
-          <div class="grid grid-cols-2 gap-2 w-full">
-            <button id="btnMicrositeDownload" class="py-2.5 rounded-full bg-pink-500 hover:bg-pink-400 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1.5">
-              <i data-lucide="download" class="w-4 h-4"></i> Unduh PNG
-            </button>
-            <button id="btnMicrositeDownloadGif" class="py-2.5 rounded-full bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
-              <i data-lucide="film" class="w-4 h-4"></i> Unduh GIF
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- On-Screen Virtual Keyboard Drawer -->
-  <div id="virtualKeyboard" class="hidden fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-xl border-t border-zinc-200 p-3 z-[65] shadow-2xl">
-    <div class="max-w-2xl mx-auto">
-      <div class="flex items-center justify-between mb-2">
-        <span id="kbTargetLabel" class="text-xs font-extrabold text-zinc-700">Keyboard Layar Sentuh</span>
-        <button id="btnCloseKeyboard" class="px-4 py-1.5 rounded-full bg-[#12121a] text-white text-xs font-bold">Selesai ✓</button>
-      </div>
-      <div id="kbRows" class="flex flex-col gap-1.5"></div>
-    </div>
-  </div>
-
-  <!-- Admin Password Modal (Password: 123123) -->
-  <div id="modalAdminLogin" class="hidden fixed inset-0 z-[85] bg-zinc-950/65 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-white rounded-3xl shadow-2xl p-6 flex flex-col items-center gap-4 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-[#12121a] text-white flex items-center justify-center shadow-md">
-        <i data-lucide="lock" class="w-5 h-5"></i>
-      </div>
-      <div>
-        <div class="font-display font-extrabold text-lg text-[#12121a]">Akses Admin</div>
-        <div class="text-xs text-zinc-500 mt-0.5">Masukkan password untuk membuka Dashboard Admin</div>
-      </div>
-      <div class="w-full flex flex-col gap-2">
-        <div class="text-left">
-          <label for="inputAdminBoothName" class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 ml-1">Nama Booth</label>
-          <input id="inputAdminBoothName" type="text" maxlength="30" placeholder="Contoh: Booth 1" class="mt-0.5 w-full px-4 py-2.5 rounded-2xl bg-zinc-100 border border-zinc-200 focus:border-[#12121a] focus:bg-white outline-none text-center font-display font-extrabold text-sm text-zinc-900" />
-        </div>
-        <input id="inputAdminPassword" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Masukkan password..." class="w-full px-4 py-3 rounded-2xl bg-zinc-100 border border-zinc-200 focus:border-[#12121a] focus:bg-white outline-none text-center font-mono font-extrabold text-base tracking-[0.35em]" />
-        <div id="adminLoginError" class="hidden text-[11px] font-bold text-rose-600">Password salah! Silakan coba lagi.</div>
-      </div>
-      <div class="w-full grid grid-cols-3 gap-2">
-        <button type="button" data-pin-key="1" class="admin-pin-key py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 font-display font-extrabold text-sm active:scale-95 transition">1</button>
-        <button type="button" data-pin-key="2" class="admin-pin-key py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 font-display font-extrabold text-sm active:scale-95 transition">2</button>
-        <button type="button" data-pin-key="3" class="admin-pin-key py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 font-display font-extrabold text-sm active:scale-95 transition">3</button>
-        <button type="button" data-pin-key="4" class="admin-pin-key py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 font-display font-extrabold text-sm active:scale-95 transition">4</button>
-        <button type="button" data-pin-key="5" class="admin-pin-key py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 font-display font-extrabold text-sm active:scale-95 transition">5</button>
-        <button type="button" data-pin-key="6" class="admin-pin-key py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 font-display font-extrabold text-sm active:scale-95 transition">6</button>
-        <button type="button" data-pin-key="7" class="admin-pin-key py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 font-display font-extrabold text-sm active:scale-95 transition">7</button>
-        <button type="button" data-pin-key="8" class="admin-pin-key py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 font-display font-extrabold text-sm active:scale-95 transition">8</button>
-        <button type="button" data-pin-key="9" class="admin-pin-key py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 font-display font-extrabold text-sm active:scale-95 transition">9</button>
-        <button type="button" id="btnAdminPinClear" class="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs active:scale-95 transition">Clear</button>
-        <button type="button" data-pin-key="0" class="admin-pin-key py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 font-display font-extrabold text-sm active:scale-95 transition">0</button>
-        <button type="button" id="btnAdminPinBack" class="py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs active:scale-95 transition">⌫</button>
-      </div>
-      <div class="w-full grid grid-cols-2 gap-2 pt-1">
-        <button type="button" id="btnCancelAdminLogin" class="py-2.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-extrabold transition">Batal</button>
-        <button type="button" id="btnSubmitAdminLogin" class="btn-primary py-2.5 rounded-full text-xs font-extrabold transition">Masuk Admin</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Public Shared Session Download Overlay (?session=ID from QR Code) -->
-  <div id="modalPublicSession" class="hidden fixed inset-0 z-[80] bg-zinc-950 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-5 flex flex-col items-center gap-4 text-center my-auto">
-      <div class="w-full flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-8 h-8 rounded-xl bg-[#12121a] text-white font-display font-extrabold text-xs flex items-center justify-center">sn</span>
+  <section id="viewKioskFront" class="hidden w-full max-w-2xl flex-col items-center gap-5 text-center">
+    <div class="w-full glass-card p-5 sm:p-8 flex flex-col items-center gap-5 relative overflow-hidden">
+      <!-- Top Bar -->
+      <div class="w-full flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#4b33f5] to-[#6d4aff] text-white font-display font-extrabold text-xs flex items-center justify-center shadow">sn</span>
           <div class="text-left">
-            <div class="font-display font-extrabold text-sm leading-tight">snapera Cloud Softfile</div>
-            <div id="pubSessionMeta" class="text-[11px] text-zinc-500">Memuat hasil foto dari Firebase...</div>
+            <div id="frontAccountTitle" class="font-display font-extrabold text-sm text-zinc-900">Booth 1</div>
+            <div id="frontAccountSub" class="text-[10px] font-semibold text-zinc-500">Mode Photobooth • Tanpa Akses Admin</div>
           </div>
         </div>
-        <button id="btnClosePublicSession" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-xs font-bold">✕</button>
+
+        <div class="flex items-center gap-2">
+          <span id="frontStatusBadge" class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Layar Terkunci
+          </span>
+          <button type="button" id="btnOpenAdminConsole" class="hidden px-3.5 py-1.5 rounded-full bg-[#4c35f5] hover:bg-[#3f29e0] text-white text-[11px] font-extrabold items-center gap-1.5 shadow transition active:scale-95">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Panel Admin
+          </button>
+        </div>
       </div>
-      <div id="pubSessionBody" class="w-full flex flex-col items-center gap-3">
-        <div class="py-10 text-xs font-bold text-zinc-500">Mengambil file HD dari Firebase Cloud...</div>
+
+      <!-- Stage 2A: Welcome / Layar Depan -->
+      <div id="frontStageWelcome" class="w-full py-10 px-4 rounded-3xl bg-[#f7f7fc] border border-zinc-200/70 flex flex-col items-center gap-3">
+        <div class="snapera-ribbon-logo-lg" aria-label="snapera">
+          <svg viewBox="0 25 1344 260" preserveAspectRatio="xMidYMid meet" class="w-full h-auto block" role="img" aria-label="snapera">
+            <path class="snapera-ribbon-path" d="M -40.0 149.0 C -35.9 148.9 -23.5 148.3 -15.2 148.2 C -7.0 148.2 1.2 148.4 9.4 148.6 C 17.6 148.8 25.8 149.1 34.0 149.3 C 42.2 149.6 50.4 149.8 58.6 149.8 C 66.8 149.8 75.1 149.7 83.4 149.4 C 91.6 149.1 99.9 148.3 108.2 148.1 C 116.4 147.9 124.7 147.6 132.8 148.4 C 140.9 149.1 148.9 151.2 157.0 152.7 C 165.0 154.2 172.9 156.8 181.0 157.4 C 189.1 158.0 197.4 157.4 205.4 156.0 C 213.5 154.6 221.6 152.1 229.3 149.1 C 237.0 146.0 244.7 142.1 251.7 137.7 C 258.7 133.3 265.4 128.3 271.5 122.9 C 277.5 117.6 282.6 111.8 288.0 105.8 C 293.3 99.7 298.5 93.3 303.5 86.5 C 308.6 79.7 318.4 71.0 318.4 64.8 C 318.3 58.6 308.0 48.4 303.4 49.2 C 298.8 50.1 291.9 62.6 290.8 69.9 C 289.7 77.2 293.5 85.6 296.9 93.2 C 300.2 100.7 306.5 108.0 311.0 115.1 C 315.5 122.3 320.5 128.5 323.9 135.8 C 327.3 143.1 330.9 151.2 331.4 159.2 C 331.9 167.2 331.0 177.0 326.9 183.6 C 322.7 190.1 314.3 196.8 306.7 198.4 C 299.2 200.0 287.2 197.3 281.6 193.0 C 276.0 188.7 271.8 179.1 273.2 172.6 C 274.5 166.1 282.8 157.8 289.7 153.9 C 296.5 150.0 306.3 151.0 314.4 149.0 C 322.6 146.9 331.2 144.8 338.8 141.7 C 346.3 138.7 353.3 135.1 359.7 130.7 C 366.2 126.2 371.5 122.2 377.2 115.3 C 382.9 108.4 389.7 95.4 393.9 89.3 C 398.1 83.3 401.9 76.1 402.3 79.0 C 402.6 82.0 398.1 98.3 396.0 107.0 C 393.9 115.7 391.8 123.3 389.9 131.3 C 388.0 139.2 386.4 146.1 384.5 154.6 C 382.6 163.1 379.2 179.1 378.5 182.4 C 377.9 185.6 378.8 181.0 380.7 174.2 C 382.5 167.5 386.4 151.4 389.5 142.1 C 392.7 132.8 395.7 125.5 399.4 118.5 C 403.2 111.4 406.7 105.7 411.9 99.8 C 417.0 93.9 423.1 86.5 430.3 83.0 C 437.5 79.4 449.4 75.5 455.0 78.5 C 460.7 81.5 463.2 93.2 464.1 101.0 C 465.0 108.8 462.4 117.0 460.4 125.1 C 458.4 133.2 453.3 141.2 451.8 149.4 C 450.3 157.5 447.8 168.0 451.3 174.0 C 454.8 179.9 466.0 185.3 473.0 184.9 C 480.1 184.5 487.8 177.3 493.6 171.6 C 499.3 165.8 503.6 157.6 507.7 150.4 C 511.9 143.2 514.9 135.6 518.6 128.3 C 522.4 121.1 525.6 113.7 530.3 107.0 C 534.9 100.3 539.9 93.0 546.6 88.2 C 553.3 83.4 563.0 78.0 570.2 78.4 C 577.5 78.8 589.5 90.5 589.9 90.7 C 590.4 91.0 579.8 80.9 572.9 79.6 C 566.0 78.4 555.3 79.3 548.3 83.2 C 541.3 87.0 535.7 95.8 531.0 102.6 C 526.3 109.5 523.0 116.6 519.9 124.2 C 516.8 131.9 513.0 140.5 512.5 148.5 C 512.0 156.6 512.7 166.5 516.8 172.7 C 521.0 178.9 529.9 185.2 537.2 185.8 C 544.5 186.4 554.2 181.3 560.7 176.4 C 567.3 171.6 572.2 163.6 576.5 156.7 C 580.8 149.8 583.5 142.3 586.5 135.0 C 589.5 127.7 591.9 121.2 594.3 112.9 C 596.8 104.6 600.2 88.6 601.1 85.0 C 602.1 81.5 601.4 84.9 599.8 91.5 C 598.3 98.0 594.3 115.0 592.1 124.4 C 589.9 133.7 587.3 139.4 586.6 147.5 C 585.9 155.6 584.6 167.1 587.8 173.1 C 590.9 179.1 598.7 184.4 605.2 183.5 C 611.7 182.6 621.4 174.0 626.7 167.8 C 632.1 161.5 634.0 153.2 637.2 146.0 C 640.4 138.8 643.0 132.7 645.9 124.6 C 648.9 116.5 652.5 105.1 654.9 97.5 C 657.2 89.8 660.0 78.7 660.1 78.6 C 660.2 78.5 657.6 88.3 655.6 96.9 C 653.5 105.6 649.8 120.7 647.6 130.7 C 645.5 140.7 644.1 149.0 642.5 156.8 C 640.9 164.7 640.0 170.4 637.8 178.0 C 635.7 185.6 632.9 193.1 629.5 202.3 C 626.0 211.5 619.7 224.0 616.9 233.2 C 614.1 242.5 610.8 253.4 612.5 258.0 C 614.2 262.6 623.4 263.8 627.0 260.8 C 630.6 257.7 632.7 248.4 633.9 239.6 C 635.0 230.9 633.5 218.2 633.9 208.2 C 634.3 198.3 634.8 188.5 636.2 179.9 C 637.7 171.2 640.1 164.0 642.5 156.6 C 645.0 149.1 647.8 142.2 650.8 134.9 C 653.8 127.6 656.4 120.0 660.4 112.7 C 664.4 105.5 668.8 97.0 674.7 91.3 C 680.7 85.6 688.6 79.3 696.1 78.5 C 703.6 77.7 713.9 81.8 719.8 86.5 C 725.7 91.1 729.7 99.0 731.5 106.5 C 733.2 114.0 732.0 123.1 730.3 131.4 C 728.7 139.7 725.4 148.9 721.6 156.4 C 717.8 163.8 714.0 171.8 707.4 176.0 C 700.8 180.1 686.9 184.0 681.9 181.3 C 676.9 178.6 674.5 165.2 677.4 159.9 C 680.2 154.6 691.0 151.6 699.0 149.6 C 707.0 147.7 716.9 149.0 725.3 148.2 C 733.8 147.4 741.8 146.3 749.8 144.7 C 757.7 143.1 765.3 141.1 772.9 138.6 C 780.5 136.0 788.0 133.1 795.4 129.5 C 802.9 125.9 811.5 122.5 817.6 117.0 C 823.8 111.5 830.9 103.6 832.3 96.4 C 833.7 89.2 831.2 77.0 826.0 74.0 C 820.8 71.1 807.8 75.1 800.9 78.8 C 794.0 82.5 788.4 89.2 784.6 96.0 C 780.8 102.9 779.1 111.5 778.2 119.9 C 777.2 128.4 777.4 138.3 778.7 146.8 C 780.0 155.3 781.6 164.9 786.2 170.9 C 790.7 176.9 798.5 181.2 806.0 182.7 C 813.5 184.2 823.6 182.7 831.2 180.1 C 838.8 177.5 845.7 172.4 851.7 166.8 C 857.8 161.3 862.9 154.0 867.6 147.0 C 872.3 140.0 876.2 131.9 879.9 124.7 C 883.6 117.5 886.7 110.9 889.7 103.6 C 892.7 96.3 895.7 89.4 897.7 81.0 C 899.6 72.6 904.2 57.9 901.3 53.2 C 898.3 48.5 882.7 48.8 880.0 52.8 C 877.3 56.8 880.6 71.4 884.8 77.0 C 889.0 82.7 897.6 84.7 905.5 86.8 C 913.3 88.8 924.9 87.1 932.2 89.3 C 939.5 91.5 948.0 94.1 949.3 100.1 C 950.5 106.2 943.2 117.6 939.7 125.6 C 936.2 133.7 930.1 140.2 928.1 148.2 C 926.1 156.1 924.9 167.8 927.7 173.5 C 930.6 179.3 938.8 183.8 945.4 182.5 C 952.0 181.3 961.5 172.2 967.4 166.1 C 973.3 160.0 976.8 153.0 980.6 146.0 C 984.4 139.0 986.5 131.6 990.1 124.1 C 993.6 116.6 996.9 108.1 1001.7 101.2 C 1006.6 94.3 1012.3 86.4 1019.1 82.6 C 1025.9 78.8 1035.6 77.6 1042.7 78.5 C 1049.8 79.4 1062.7 88.1 1061.6 88.1 C 1060.5 88.1 1044.1 78.2 1036.1 78.3 C 1028.2 78.5 1020.1 84.0 1013.9 89.1 C 1007.6 94.1 1002.9 101.5 998.6 108.5 C 994.3 115.5 990.5 123.2 988.0 131.1 C 985.4 139.0 982.3 148.2 983.1 156.1 C 983.9 164.0 987.4 173.8 992.9 178.6 C 998.4 183.4 1008.4 186.1 1015.9 185.0 C 1023.4 183.8 1031.9 177.4 1037.8 171.7 C 1043.8 166.0 1047.8 157.9 1051.6 150.8 C 1055.4 143.8 1058.1 136.8 1060.6 129.2 C 1063.2 121.6 1065.4 113.4 1067.0 105.3 C 1068.5 97.2 1070.2 81.4 1070.0 80.7 C 1069.7 80.1 1067.5 92.8 1065.5 101.4 C 1063.4 110.0 1059.7 123.6 1057.7 132.6 C 1055.8 141.5 1053.3 147.1 1053.7 154.9 C 1054.2 162.6 1055.8 174.3 1060.5 179.0 C 1065.2 183.7 1074.2 184.4 1081.9 183.3 C 1089.5 182.2 1098.8 176.3 1106.4 172.3 C 1114.1 168.3 1120.7 163.2 1127.8 159.3 C 1134.9 155.3 1141.5 151.1 1149.0 148.6 C 1156.6 146.2 1164.9 144.5 1173.0 144.5 C 1181.1 144.4 1189.5 146.9 1197.6 148.3 C 1205.7 149.7 1213.5 151.8 1221.5 152.8 C 1229.5 153.7 1237.7 154.0 1245.9 154.0 C 1254.1 154.0 1262.4 153.5 1270.7 152.9 C 1279.0 152.4 1287.3 151.5 1295.6 150.8 C 1304.0 150.1 1312.3 149.2 1320.6 148.6 C 1328.9 148.1 1337.2 147.6 1345.4 147.6 C 1353.7 147.7 1363.5 148.3 1369.9 148.8 C 1376.4 149.4 1381.6 150.7 1384.0 151.0" />
+          </svg>
+        </div>
+        <p id="frontWelcomeDesc" class="text-xs sm:text-sm text-zinc-500 font-semibold max-w-md">
+          Sentuh tombol Mulai untuk memulai sesi foto.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-3">
+          <button type="button" id="btnStartBoothTrial" class="btn-indigo px-8 py-3 rounded-full text-xs font-extrabold flex items-center gap-2">
+            <i data-lucide="camera" class="w-4 h-4"></i> Mulai Sesi Foto
+          </button>
+          <button type="button" id="btnFrontExit" class="px-5 py-3 rounded-full bg-zinc-200 text-zinc-500 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
+          </button>
+        </div>
+        <div id="boothLockNotice" class="hidden mt-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+          🔒 Layar terkunci! Buka kunci perangkat ini melalui akun Admin terlebih dahulu untuk keluar.
+        </div>
+      </div>
+
+      <!-- Stage 2B: Uji Coba Fitur Booth -->
+      <div id="frontStageTrial" class="hidden w-full p-5 rounded-3xl bg-[#f7f7fc] border border-zinc-200/70 flex-col gap-4 text-left">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-200/80">
+          <div>
+            <div class="font-display font-extrabold text-sm text-zinc-900">Uji Coba Fitur Photobooth</div>
+            <div class="text-[11px] text-zinc-500 font-semibold">Coba pilih frame &amp; filter langsung dari halaman depan</div>
+          </div>
+          <button type="button" id="btnBackToWelcome" class="px-3 py-1.5 rounded-full bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-700 text-[11px] font-extrabold transition">
+            ← Kembali
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+          <div class="flex justify-center">
+            <div id="trialStripPreview" class="w-36 p-2.5 rounded-2xl shadow-md border border-zinc-200 flex flex-col gap-2 transition-all bg-white">
+              <div class="trial-photo h-16 rounded-lg bg-gradient-to-br from-pink-200 via-purple-200 to-sky-200 flex items-center justify-center text-[10px] font-extrabold text-zinc-700">Foto 1</div>
+              <div class="trial-photo h-16 rounded-lg bg-gradient-to-br from-amber-200 via-rose-200 to-indigo-200 flex items-center justify-center text-[10px] font-extrabold text-zinc-700">Foto 2</div>
+              <div class="trial-photo h-16 rounded-lg bg-gradient-to-br from-emerald-200 via-cyan-200 to-blue-200 flex items-center justify-center text-[10px] font-extrabold text-zinc-700">Foto 3</div>
+              <div id="trialStripCaption" class="text-[9px] font-extrabold text-center tracking-widest uppercase text-zinc-700 pt-0.5">snapera • trial</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 mb-1.5">Warna Frame</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-trial-frame="#ffffff" data-trial-dark="false" class="trial-frame-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#12121a] text-white">Putih</button>
+                <button type="button" data-trial-frame="#fbcfe8" data-trial-dark="false" class="trial-frame-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-pink-100 text-pink-900">Pink</button>
+                <button type="button" data-trial-frame="#18181b" data-trial-dark="true" class="trial-frame-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-zinc-200 text-zinc-800">Hitam</button>
+                <button type="button" data-trial-frame="#bfdbfe" data-trial-dark="false" class="trial-frame-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-blue-100 text-blue-900">Biru</button>
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 mb-1.5">Filter Foto</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-trial-filter="none" class="trial-filter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-[#12121a] text-white">Asli</button>
+                <button type="button" data-trial-filter="grayscale(100%) contrast(1.1)" class="trial-filter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white border border-zinc-200 text-zinc-700">B&amp;W</button>
+                <button type="button" data-trial-filter="sepia(0.35) saturate(1.2)" class="trial-filter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white border border-zinc-200 text-zinc-700">Vintage</button>
+                <button type="button" data-trial-filter="brightness(1.08) contrast(0.95) saturate(1.1)" class="trial-filter-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white border border-zinc-200 text-zinc-700">Glow</button>
+              </div>
+            </div>
+            <button type="button" id="btnFinishTrial" class="btn-indigo w-full py-2.5 rounded-full text-xs font-extrabold mt-1">
+              Selesai Uji Coba &amp; Kembali
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Sync Note -->
+      <div class="w-full pt-2 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
+        <span id="frontSyncFooter">Status kunci disinkronkan realtime melalui Firebase.</span>
+        <span id="frontCloudBadge" class="font-bold text-emerald-600">● Cloud Aktif</span>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Admin Gallery Preview Modal -->
-  <div id="modalAdminGalleryPreview" class="hidden fixed inset-0 z-[82] bg-zinc-950/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-5 flex flex-col gap-4 my-auto">
-      <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div id="galPrevTitle" class="font-display font-extrabold text-base text-zinc-900 truncate">Preview Sesi</div>
-          <div id="galPrevMeta" class="text-[11px] text-zinc-500"></div>
+  <!-- ========================================================= -->
+  <!-- VIEW 3: PANEL ADMIN (KENDALI REALTIME BOOTH 1)            -->
+  <!-- ========================================================= -->
+  <section id="viewAdminConsole" class="hidden w-full max-w-2xl flex-col gap-4">
+    <div class="glass-card p-6 sm:p-7 flex flex-col gap-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#4b33f5] to-[#7c5cff] text-white font-display font-extrabold text-sm flex items-center justify-center shadow">sn</div>
+          <div>
+            <div class="font-display font-extrabold text-lg text-[#12121a] leading-tight">Admin Console — Kendali Booth</div>
+            <div class="text-[11px] font-semibold text-emerald-600">Login sebagai admin • Kendali Kunci Realtime</div>
+          </div>
         </div>
-        <button id="btnCloseGalPreview" type="button" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-xs font-bold shrink-0">✕</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnAdminToFront" class="px-3.5 py-2 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Layar Depan
+          </button>
+          <button type="button" id="btnAdminLogout" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
+          </button>
+        </div>
       </div>
-      <div class="grid grid-cols-2 gap-3 bg-zinc-50 p-3 rounded-2xl">
-        <div class="flex flex-col items-center gap-1.5">
-          <span class="text-[10px] font-extrabold uppercase text-zinc-500">Photostrip HD</span>
-          <img id="galPrevPngImg" alt="Preview Photostrip" class="max-h-72 w-auto shadow ring-1 ring-black/10 bg-white" />
-        </div>
-        <div class="flex flex-col items-center gap-1.5">
-          <span class="text-[10px] font-extrabold uppercase text-pink-600">Live GIF</span>
-          <img id="galPrevGifImg" alt="Preview Live GIF" class="max-h-72 w-auto shadow ring-1 ring-black/10 bg-white" />
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button id="btnGalPrevDlPng" type="button" class="btn-primary py-2.5 rounded-full text-xs font-extrabold active:scale-95">Unduh JPG</button>
-        <button id="btnGalPrevDlGif" type="button" class="py-2.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold active:scale-95">Unduh GIF</button>
+
+      <div id="adminBoothList" class="grid grid-cols-1 gap-3.5"></div>
+
+      <div class="px-4 py-3 rounded-2xl bg-[#f5f4ff] border border-indigo-100 text-[11px] text-zinc-600 font-medium leading-relaxed">
+        <strong>Kendali Realtime Aktif:</strong> Saat kamu menekan <strong>Buka Kunci Layar Booth 1</strong>, perangkat/tab yang sedang login dengan akun <code>booth1</code> akan langsung terbuka kuncinya secara otomatis sehingga tombol <strong>Keluar</strong> bisa ditekan.
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[75] flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#12121a] text-white text-xs font-bold shadow-xl"></div>
 
-  <script src="js/app.js"></script>
-
-  <!-- Firebase Real Cloud Database (Firestore + Storage + Analytics + HD Multi-Doc REST) -->
-  <script type="module" src="js/firebase-cloud.js"></script>
+  <script type="module" src="js/login.js"></script>
 </body>
 </html>
