@@ -3,7 +3,7 @@
        ================================================================ */
     const STORAGE_KEY = "snapera_kiosk_state_v11";
 
-    const REMOVED_DUPLICATE_FRAME_IDS = new Set(["ed_moments2_dark", "ed_collage4_dark", "ed_side3_dark", "ed_grid6_dark", "ed_split4_dark", "ed_tags3_dark", "ed_details3_dark", "cl_strip3_dark", "cl_strip4_dark", "th_wavy_white3", "social_playlist_light3"]);
+    const REMOVED_DUPLICATE_FRAME_IDS = new Set(["ed_moments2_dark", "ed_collage4_dark", "ed_side3_dark", "ed_grid6_dark", "ed_split4_dark", "ed_tags3_dark", "ed_details3_dark", "cl_strip3_dark", "cl_strip4_dark", "th_wavy_white3", "social_playlist_light3", "th_maroon_heart", "tkt_blue_movie4", "social_playlist_dark3", "tr_lace_heart4", "tr_gallery_frames3", "tr_baroque_gold3", "tr_collage_kitchen3", "tr_collage_pop3"]);
     const DEFAULT_LAYOUTS = [
       /* ========== 1. EDITORIAL MINIMAL (3x8 Photostrip, Tanpa Unsur Natal) ========== */
       {
@@ -307,24 +307,6 @@
       },
 
       /* ========== 4. TRENDY TEMA TAMBAHAN: MAROON STRIPE HEART ========== */
-      {
-        id: "th_maroon_heart",
-        category: "Trendy Tema",
-        name: "Maroon Stripe Heart",
-        desc: "3 pose bentuk hati • Garis vintage & bingkai silver",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "th_maroon_heart",
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 34, y: 34, w: 292, h: 274, shape: "heart", r: 0, stroke: "#d4d4d8", strokeW: 11 },
-          { x: 34, y: 342, w: 292, h: 274, shape: "heart", r: 0, stroke: "#d4d4d8", strokeW: 11 },
-          { x: 34, y: 650, w: 292, h: 274, shape: "heart", r: 0, stroke: "#d4d4d8", strokeW: 11 }
-        ]
-      },
 
       /* ========== 5. FILM & CINEMA (Analog, Sprocket, Clapperboard) ========== */
       {
@@ -675,25 +657,6 @@
         ]
       },
       {
-        id: "tkt_blue_movie4",
-        category: "Tiket & Sosial",
-        name: "Blue Scallop Movie 4-Cut",
-        desc: "4 pose tiket film biru • Tepi perangko & Admit More",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "tkt_blue_movie4",
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 42, y: 158, w: 276, h: 168, shape: "sharp", r: 0 },
-          { x: 42, y: 338, w: 276, h: 168, shape: "sharp", r: 0 },
-          { x: 42, y: 518, w: 276, h: 168, shape: "sharp", r: 0 },
-          { x: 42, y: 698, w: 276, h: 168, shape: "sharp", r: 0 }
-        ]
-      },
-      {
         id: "th_diner_checker4",
         category: "Trendy Tema",
         name: "Retro Diner Checker 4-Cut",
@@ -824,24 +787,6 @@
           { x: 32, y: 92, w: 296, h: 272, shape: "archTop", r: 0 },
           { x: 32, y: 384, w: 296, h: 244, shape: "sharp", r: 0 },
           { x: 32, y: 648, w: 296, h: 272, shape: "archBottom", r: 0 }
-        ]
-      },
-      {
-        id: "social_playlist_dark3",
-        category: "Tiket & Sosial",
-        name: "Playlist Card (Gelap)",
-        desc: "3 pose kartu playlist gelap di atas bingkai terang",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "social_playlist_dark3",
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 42, y: 112, w: 276, h: 214, shape: "sharp", r: 0 },
-          { x: 42, y: 340, w: 276, h: 214, shape: "sharp", r: 0 },
-          { x: 42, y: 568, w: 276, h: 214, shape: "sharp", r: 0 }
         ]
       },
       {
@@ -1282,25 +1227,6 @@
         ]
       },
       {
-        id: "tr_lace_heart4",
-        category: "Trendy Tema",
-        name: "Maroon Lace Heart 4-Cut",
-        desc: "4 pose bentuk hati • Renda putih doily & pita manis",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "tr_lace_heart4",
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 76, y: 42, w: 208, h: 190, shape: "heart", r: 0 },
-          { x: 76, y: 248, w: 208, h: 190, shape: "heart", r: 0 },
-          { x: 76, y: 454, w: 208, h: 190, shape: "heart", r: 0 },
-          { x: 76, y: 660, w: 208, h: 190, shape: "heart", r: 0 }
-        ]
-      },
-      {
         id: "tkt_lace_oval3",
         category: "Tiket & Sosial",
         name: "Burgundy Lace Ticket 3-Cut",
@@ -1353,78 +1279,6 @@
           { x: 68, y: 158, w: 224, h: 224, shape: "circle", r: 0 },
           { x: 68, y: 406, w: 224, h: 224, shape: "circle", r: 0 },
           { x: 68, y: 654, w: 224, h: 224, shape: "circle", r: 0 }
-        ]
-      },
-      {
-        id: "tr_gallery_frames3",
-        category: "Trendy Tema",
-        name: "Framing Feeling 3-Cut",
-        desc: "3 bingkai galeri unik • Garis biru, gelombang merah & ukiran",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "tr_gallery_frames3",
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 46, y: 80, w: 268, h: 220, shape: "sharp", r: 0 },
-          { x: 62, y: 344, w: 236, h: 220, shape: "round", r: 36 },
-          { x: 46, y: 608, w: 268, h: 224, shape: "sharp", r: 0 }
-        ]
-      },
-      {
-        id: "tr_baroque_gold3",
-        category: "Trendy Tema",
-        name: "Vintage Gold Frame 3-Cut",
-        desc: "3 bingkai antik • Oval emas baroque, kayu kepang & oval biru",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "tr_baroque_gold3",
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 58, y: 78, w: 244, h: 234, shape: "circle", r: 0 },
-          { x: 46, y: 356, w: 268, h: 214, shape: "round", r: 22 },
-          { x: 60, y: 616, w: 240, h: 234, shape: "circle", r: 0 }
-        ]
-      },
-      {
-        id: "tr_collage_kitchen3",
-        category: "Trendy Tema",
-        name: "Kitchen Pop Collage 3-Cut",
-        desc: "3 pose pop unik • Piring enamel hijau, cermin hati & mangkuk mie",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "tr_collage_kitchen3",
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 64, y: 76, w: 232, h: 232, shape: "circle", r: 0 },
-          { x: 60, y: 346, w: 240, h: 224, shape: "heart", r: 0 },
-          { x: 64, y: 614, w: 232, h: 232, shape: "circle", r: 0 }
-        ]
-      },
-      {
-        id: "tr_collage_pop3",
-        category: "Trendy Tema",
-        name: "Quirky Pop Collage 3-Cut",
-        desc: "3 pose ceria • Semangka segar, stroberi merah & bingkai mie",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "tr_collage_pop3",
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 62, y: 74, w: 236, h: 236, shape: "circle", r: 0 },
-          { x: 62, y: 350, w: 236, h: 236, shape: "round", r: 68 },
-          { x: 52, y: 624, w: 256, h: 244, shape: "sharp", r: 0 }
         ]
       },
       {
@@ -1777,12 +1631,34 @@
 
     let isApplyingRemoteCloudState = false;
     let cloudStateSaveTimer = null;
+    let lastLocalLayoutMutationAt = 0;
 
-    function savePersistentState() {
+    function getDisabledLayoutSet() {
+      if (!Array.isArray(state.admin.disabledLayoutIds)) {
+        state.admin.disabledLayoutIds = [];
+      }
+      return new Set(state.admin.disabledLayoutIds);
+    }
+
+    function syncDisabledFlagsToLayouts() {
+      const disabledSet = getDisabledLayoutSet();
+      LAYOUTS.forEach(l => {
+        if (l) l.enabled = !disabledSet.has(l.id);
+      });
+    }
+
+    function isLayoutEnabled(tpl) {
+      if (!tpl) return false;
+      const disabledSet = getDisabledLayoutSet();
+      return !disabledSet.has(tpl.id) && tpl.enabled !== false;
+    }
+
+    function savePersistentState(immediate = false) {
       try {
         const payload = {
           admin: {
             ...state.admin,
+            disabledLayoutIds: Array.isArray(state.admin.disabledLayoutIds) ? [...new Set(state.admin.disabledLayoutIds)] : [],
             gallery: [] // stored in dedicated Firestore collection snapera_sessions
           },
           payment: {
@@ -1794,9 +1670,13 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         if (!isApplyingRemoteCloudState && window.SnaperaCloud && window.SnaperaCloud.ready) {
           clearTimeout(cloudStateSaveTimer);
-          cloudStateSaveTimer = setTimeout(() => {
+          if (immediate) {
             window.SnaperaCloud.saveStateToCloud(payload).catch(() => {});
-          }, 500);
+          } else {
+            cloudStateSaveTimer = setTimeout(() => {
+              window.SnaperaCloud.saveStateToCloud(payload).catch(() => {});
+            }, 500);
+          }
         }
       } catch (e) {}
     }
@@ -1818,10 +1698,17 @@
         }
         if (Array.isArray(parsed.layouts) && parsed.layouts.length > 0) {
           const existingLoaded = parsed.layouts.filter(l => l && !REMOVED_DUPLICATE_FRAME_IDS.has(l.id));
-            const existingIds = new Set(existingLoaded.map(l => l.id));
-            const missingDefaults = DEFAULT_LAYOUTS.filter(d => !existingIds.has(d.id));
-            LAYOUTS = [...existingLoaded, ...JSON.parse(JSON.stringify(missingDefaults))];
+          const existingIds = new Set(existingLoaded.map(l => l.id));
+          const missingDefaults = DEFAULT_LAYOUTS.filter(d => !existingIds.has(d.id));
+          LAYOUTS = [...existingLoaded, ...JSON.parse(JSON.stringify(missingDefaults))];
         }
+        // Migrate any existing enabled:false flags into disabledLayoutIds for durable persistence
+        const dSet = new Set(Array.isArray(state.admin.disabledLayoutIds) ? state.admin.disabledLayoutIds : []);
+        LAYOUTS.forEach(l => {
+          if (l && l.enabled === false) dSet.add(l.id);
+        });
+        state.admin.disabledLayoutIds = Array.from(dSet).filter(id => !REMOVED_DUPLICATE_FRAME_IDS.has(id));
+        syncDisabledFlagsToLayouts();
       } catch (e) {}
     }
 
@@ -2310,12 +2197,14 @@
     }
 
     function getActiveLayouts() {
-      const active = LAYOUTS.filter(l => l.enabled !== false);
+      const active = LAYOUTS.filter(l => isLayoutEnabled(l));
       return active.length ? active : [LAYOUTS[0]];
     }
 
     function getCurrentLayout() {
-      return LAYOUTS.find(l => l.id === state.selectedLayoutId) || getActiveLayouts()[0];
+      const found = LAYOUTS.find(l => l.id === state.selectedLayoutId);
+      if (found && isLayoutEnabled(found)) return found;
+      return getActiveLayouts()[0];
     }
 
     function getRequiredShotCount() {
@@ -8034,7 +7923,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
         return;
       }
       items.forEach(tpl => {
-        const isOn = tpl.enabled !== false;
+        const isOn = isLayoutEnabled(tpl);
         const card = document.createElement("div");
         card.className = `glass-card p-4 flex flex-col gap-3 transition ${isOn ? "" : "opacity-65"}`;
 
@@ -8074,14 +7963,35 @@ Terima kasih sudah berfoto di ${brandName}!`;
         }`;
         btnToggle.textContent = isOn ? "Nonaktifkan" : "Aktifkan";
         btnToggle.addEventListener("click", () => {
-          if (isOn && getActiveLayouts().length <= 1) {
+          const target = LAYOUTS.find(x => x.id === tpl.id);
+          if (!target) return;
+          const currentlyOn = isLayoutEnabled(target);
+          if (currentlyOn && getActiveLayouts().length <= 1) {
             showToast("Minimal 1 template harus tetap aktif di Kiosk.", "warn");
             return;
           }
-          tpl.enabled = !isOn;
-          savePersistentState();
+          const nextEnabled = !currentlyOn;
+          const dSet = getDisabledLayoutSet();
+          if (nextEnabled) {
+            dSet.delete(target.id);
+          } else {
+            dSet.add(target.id);
+          }
+          state.admin.disabledLayoutIds = Array.from(dSet);
+          target.enabled = nextEnabled;
+          lastLocalLayoutMutationAt = Date.now();
+          if (!nextEnabled && state.selectedLayoutId === target.id) {
+            const fallback = getActiveLayouts()[0];
+            if (fallback) state.selectedLayoutId = fallback.id;
+          }
+          savePersistentState(true);
           renderAdminTemplateList();
-          showToast(`Template "${tpl.name}" ${tpl.enabled ? "diaktifkan" : "dinonaktifkan"}.`, "info");
+          const kpiEl = document.getElementById("kpiTemplateCount");
+          if (kpiEl) kpiEl.textContent = `${getActiveLayouts().length} / ${LAYOUTS.length} Frame`;
+          if (typeof renderLayoutSelector === "function") {
+            try { renderLayoutSelector(); } catch (_) {}
+          }
+          showToast(`Template "${target.name}" ${nextEnabled ? "diaktifkan" : "dinonaktifkan"}.`, "info");
         });
 
         const btnDup = document.createElement("button");
@@ -8108,7 +8018,15 @@ Terima kasih sudah berfoto di ${brandName}!`;
             return;
           }
           LAYOUTS = LAYOUTS.filter(x => x.id !== tpl.id);
-          savePersistentState();
+          if (Array.isArray(state.admin.disabledLayoutIds)) {
+            state.admin.disabledLayoutIds = state.admin.disabledLayoutIds.filter(id => id !== tpl.id);
+          }
+          lastLocalLayoutMutationAt = Date.now();
+          if (state.selectedLayoutId === tpl.id) {
+            const fallback = getActiveLayouts()[0];
+            if (fallback) state.selectedLayoutId = fallback.id;
+          }
+          savePersistentState(true);
           renderAdminTemplateList();
           showToast(`Template "${tpl.name}" dihapus.`, "info");
         });
@@ -9887,21 +9805,31 @@ Terima kasih sudah berfoto di ${brandName}!`;
           if (!remote) return;
           isApplyingRemoteCloudState = true;
           try {
+            const protectLocalLayouts = (Date.now() - lastLocalLayoutMutationAt) < 3500;
             if (remote.admin) {
               const keepGal = state.admin.gallery;
+              const keepDisabled = state.admin.disabledLayoutIds;
               Object.assign(state.admin, remote.admin);
               state.admin.gallery = keepGal;
+              if (protectLocalLayouts) {
+                state.admin.disabledLayoutIds = keepDisabled;
+              } else if (Array.isArray(remote.admin.disabledLayoutIds)) {
+                state.admin.disabledLayoutIds = remote.admin.disabledLayoutIds.filter(id => !REMOVED_DUPLICATE_FRAME_IDS.has(id));
+              }
               if (remote.admin.emailConfig) Object.assign(state.admin.emailConfig, remote.admin.emailConfig);
             }
             if (remote.payment) {
               if (typeof remote.payment.basePrice === "number") state.payment.basePrice = remote.payment.basePrice;
               if (typeof remote.payment.extraPrintPrice === "number") state.payment.extraPrintPrice = remote.payment.extraPrintPrice;
             }
-            if (Array.isArray(remote.layouts) && remote.layouts.length > 0) {
-              const cleaned = remote.layouts.filter(l => l && !REMOVED_DUPLICATE_FRAME_IDS.has(l.id));
-              const cIds = new Set(cleaned.map(l => l.id));
-              const missingD = DEFAULT_LAYOUTS.filter(d => !cIds.has(d.id));
-              LAYOUTS = cleaned.length > 0 ? [...cleaned, ...JSON.parse(JSON.stringify(missingD))] : JSON.parse(JSON.stringify(DEFAULT_LAYOUTS));
+            if (!protectLocalLayouts) {
+              if (Array.isArray(remote.layouts) && remote.layouts.length > 0) {
+                const cleaned = remote.layouts.filter(l => l && !REMOVED_DUPLICATE_FRAME_IDS.has(l.id));
+                const cIds = new Set(cleaned.map(l => l.id));
+                const missingD = DEFAULT_LAYOUTS.filter(d => !cIds.has(d.id));
+                LAYOUTS = cleaned.length > 0 ? [...cleaned, ...JSON.parse(JSON.stringify(missingD))] : JSON.parse(JSON.stringify(DEFAULT_LAYOUTS));
+              }
+              syncDisabledFlagsToLayouts();
             }
             applyBrandingToUI();
             if (state.mode === "admin") refreshAdminDashboard();
