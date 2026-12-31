@@ -3,6 +3,7 @@
        ================================================================ */
     const STORAGE_KEY = "snapera_kiosk_state_v11";
 
+    const REMOVED_DUPLICATE_FRAME_IDS = new Set(["ed_moments2_dark", "ed_collage4_dark", "ed_side3_dark", "ed_grid6_dark", "ed_split4_dark", "ed_tags3_dark", "ed_details3_dark", "cl_strip3_dark", "cl_strip4_dark", "th_wavy_white3", "social_playlist_light3"]);
     const DEFAULT_LAYOUTS = [
       /* ========== 1. EDITORIAL MINIMAL (3x8 Photostrip, Tanpa Unsur Natal) ========== */
       {
@@ -713,186 +714,6 @@
       },
 
       /* ========== BATCH 3A: VERSI HITAM DARI SEMUA FRAME PUTIH POLOS (9 TEMPLATES) ========== */
-      {
-        id: "cl_strip3_dark",
-        category: "Strip Klasik",
-        name: "Classic Strip 3-Cut (Hitam)",
-        desc: "3 pose klasik versi hitam pekat • Cetak strip 2×6 inch",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "cl_classic",
-        customBg: "#0e0e12",
-        customTextCol: "#ffffff",
-        darkMode: true,
-        hasBuiltInFooter: false,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 26, y: 34, w: 308, h: 264, shape: "round", r: 10 },
-          { x: 26, y: 316, w: 308, h: 264, shape: "round", r: 10 },
-          { x: 26, y: 598, w: 308, h: 264, shape: "round", r: 10 }
-        ]
-      },
-      {
-        id: "cl_strip4_dark",
-        category: "Strip Klasik",
-        name: "Classic Strip 4-Cut (Hitam)",
-        desc: "4 pose klasik versi hitam pekat • Gaya Life4Cuts",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "cl_classic",
-        customBg: "#0e0e12",
-        customTextCol: "#ffffff",
-        darkMode: true,
-        hasBuiltInFooter: false,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 26, y: 28, w: 308, h: 198, shape: "round", r: 10 },
-          { x: 26, y: 240, w: 308, h: 198, shape: "round", r: 10 },
-          { x: 26, y: 452, w: 308, h: 198, shape: "round", r: 10 },
-          { x: 26, y: 664, w: 308, h: 198, shape: "round", r: 10 }
-        ]
-      },
-      {
-        id: "ed_moments2_dark",
-        category: "Editorial Minimal",
-        name: "Moments 2-Cut (Hitam)",
-        desc: "2 pose asimetris versi hitam • Tipografi putih bersih",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "ed_moments2",
-        darkMode: true,
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 18, y: 184, w: 286, h: 312, shape: "sharp", r: 0 },
-          { x: 56, y: 516, w: 286, h: 312, shape: "sharp", r: 0 }
-        ]
-      },
-      {
-        id: "ed_collage4_dark",
-        category: "Editorial Minimal",
-        name: "Editorial 4-Cut (Hitam)",
-        desc: "4 pose kolase majalah versi hitam elegan",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "ed_collage4",
-        darkMode: true,
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 24, y: 170, w: 312, h: 224, shape: "sharp", r: 0 },
-          { x: 24, y: 406, w: 150, h: 236, shape: "sharp", r: 0 },
-          { x: 186, y: 406, w: 150, h: 236, shape: "sharp", r: 0 },
-          { x: 24, y: 654, w: 312, h: 236, shape: "sharp", r: 0 }
-        ]
-      },
-      {
-        id: "ed_side3_dark",
-        category: "Editorial Minimal",
-        name: "Side Title 3-Cut (Hitam)",
-        desc: "3 pose vertikal versi hitam • Judul samping putih",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "ed_side3",
-        darkMode: true,
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 24, y: 44, w: 224, h: 274, shape: "sharp", r: 0 },
-          { x: 24, y: 334, w: 224, h: 274, shape: "sharp", r: 0 },
-          { x: 24, y: 624, w: 224, h: 274, shape: "sharp", r: 0 }
-        ]
-      },
-      {
-        id: "ed_grid6_dark",
-        category: "Editorial Minimal",
-        name: "Daily Favorites 6-Grid (Hitam)",
-        desc: "6 pose mini grid 2×3 versi hitam • Jurnal putih",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "ed_grid6",
-        darkMode: true,
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 24, y: 32, w: 150, h: 184, shape: "sharp", r: 0 },
-          { x: 186, y: 32, w: 150, h: 184, shape: "sharp", r: 0 },
-          { x: 24, y: 228, w: 150, h: 184, shape: "sharp", r: 0 },
-          { x: 186, y: 228, w: 150, h: 184, shape: "sharp", r: 0 },
-          { x: 24, y: 424, w: 150, h: 184, shape: "sharp", r: 0 },
-          { x: 186, y: 424, w: 150, h: 184, shape: "sharp", r: 0 }
-        ]
-      },
-      {
-        id: "ed_split4_dark",
-        category: "Editorial Minimal",
-        name: "Good Vibes 4-Cut (Hitam)",
-        desc: "4 pose simetris versi hitam • Pita tipografi tengah",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "ed_split4",
-        darkMode: true,
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 24, y: 28, w: 312, h: 182, shape: "sharp", r: 0 },
-          { x: 24, y: 222, w: 312, h: 182, shape: "sharp", r: 0 },
-          { x: 24, y: 556, w: 312, h: 182, shape: "sharp", r: 0 },
-          { x: 24, y: 750, w: 312, h: 182, shape: "sharp", r: 0 }
-        ]
-      },
-      {
-        id: "ed_tags3_dark",
-        category: "Editorial Minimal",
-        name: "Time Tags 3-Cut (Hitam)",
-        desc: "3 pose bingkai tipis versi hitam • Label pita putih",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "ed_tags3",
-        darkMode: true,
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 46, y: 52, w: 268, h: 274, shape: "sharp", r: 0 },
-          { x: 46, y: 342, w: 268, h: 274, shape: "sharp", r: 0 },
-          { x: 46, y: 632, w: 268, h: 274, shape: "sharp", r: 0 }
-        ]
-      },
-      {
-        id: "ed_details3_dark",
-        category: "Editorial Minimal",
-        name: "Details 3-Cut (Hitam)",
-        desc: "3 pose (1 utama + 2 detail) versi hitam editorial",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "ed_details3",
-        darkMode: true,
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 24, y: 128, w: 312, h: 422, shape: "sharp", r: 0 },
-          { x: 24, y: 564, w: 150, h: 196, shape: "sharp", r: 0 },
-          { x: 186, y: 564, w: 150, h: 196, shape: "sharp", r: 0 }
-        ]
-      },
 
       /* ========== BATCH 3B: 12 TEMPLATE REFERENSI BARU ========== */
       {
@@ -949,24 +770,6 @@
           { x: 34, y: 122, w: 292, h: 226, shape: "sharp", r: 0, stroke: "#1d4ed8", strokeW: 3 },
           { x: 34, y: 382, w: 292, h: 226, shape: "sharp", r: 0, stroke: "#1d4ed8", strokeW: 3 },
           { x: 34, y: 642, w: 292, h: 226, shape: "sharp", r: 0, stroke: "#1d4ed8", strokeW: 3 }
-        ]
-      },
-      {
-        id: "th_wavy_white3",
-        category: "Trendy Tema",
-        name: "Wavy Love Putih 3-Cut",
-        desc: "3 pose bingkai bergelombang biru • Love Yourself putih",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "th_wavy_white3",
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 24, y: 102, w: 312, h: 230, shape: "wavyrect", r: 0, stroke: "#283593", strokeW: 7 },
-          { x: 24, y: 350, w: 312, h: 230, shape: "wavyrect", r: 0, stroke: "#283593", strokeW: 7 },
-          { x: 24, y: 598, w: 312, h: 230, shape: "wavyrect", r: 0, stroke: "#283593", strokeW: 7 }
         ]
       },
       {
@@ -1032,24 +835,6 @@
         canvasW: 360,
         canvasH: 960,
         themeId: "social_playlist_dark3",
-        hasBuiltInFooter: true,
-        enabled: true,
-        builtIn: true,
-        slots: [
-          { x: 42, y: 112, w: 276, h: 214, shape: "sharp", r: 0 },
-          { x: 42, y: 340, w: 276, h: 214, shape: "sharp", r: 0 },
-          { x: 42, y: 568, w: 276, h: 214, shape: "sharp", r: 0 }
-        ]
-      },
-      {
-        id: "social_playlist_light3",
-        category: "Tiket & Sosial",
-        name: "Playlist Card (Terang)",
-        desc: "3 pose kartu playlist putih di atas bingkai abu gelap",
-        priceDelta: 0,
-        canvasW: 360,
-        canvasH: 960,
-        themeId: "social_playlist_light3",
         hasBuiltInFooter: true,
         enabled: true,
         builtIn: true,
@@ -1523,7 +1308,7 @@
           if (typeof parsed.payment.extraPrintPrice === "number") state.payment.extraPrintPrice = parsed.payment.extraPrintPrice;
         }
         if (Array.isArray(parsed.layouts) && parsed.layouts.length > 0) {
-          LAYOUTS = parsed.layouts;
+          LAYOUTS = parsed.layouts.filter(l => l && !REMOVED_DUPLICATE_FRAME_IDS.has(l.id));
         }
       } catch (e) {}
     }
@@ -2100,21 +1885,52 @@
       const svgWrap = document.getElementById("standbyAnimatedSvgWrap");
       const wordmark = document.getElementById("standbyBrandWordmark");
 
+      const hLogoImg = document.getElementById("headerCustomLogoImg");
+      const hSvg = document.getElementById("headerSnaperaSvg");
+      const hTitle = document.getElementById("headerBrandTitle");
+      const aLogoImg = document.getElementById("adminCustomLogoImg");
+      const aSvg = document.getElementById("adminSnaperaSvg");
+      const aTitle = document.getElementById("adminSidebarBrand");
+
       if (state.admin.customLogoUrl) {
         logoImg.src = state.admin.customLogoUrl;
         logoImg.classList.remove("hidden");
         svgWrap.classList.add("hidden");
         wordmark.classList.add("hidden");
+        if (hLogoImg) { hLogoImg.src = state.admin.customLogoUrl; hLogoImg.classList.remove("hidden"); }
+        if (hSvg) hSvg.classList.add("hidden");
+        if (hTitle) hTitle.classList.add("hidden");
+        if (aLogoImg) { aLogoImg.src = state.admin.customLogoUrl; aLogoImg.classList.remove("hidden"); }
+        if (aSvg) aSvg.classList.add("hidden");
+        if (aTitle) aTitle.classList.add("hidden");
         stopStandbySvgAnim();
-      } else if (state.admin.animatedLogo && bName.toLowerCase() === "snapera") {
+      } else if (bName.toLowerCase() === "snapera") {
         logoImg.classList.add("hidden");
-        svgWrap.classList.remove("hidden");
-        wordmark.classList.add("hidden");
-        if (state.mode === "kiosk" && state.screen === "welcome") startStandbySvgAnim();
+        if (hLogoImg) hLogoImg.classList.add("hidden");
+        if (hSvg) hSvg.classList.remove("hidden");
+        if (hTitle) hTitle.classList.add("hidden");
+        if (aLogoImg) aLogoImg.classList.add("hidden");
+        if (aSvg) aSvg.classList.remove("hidden");
+        if (aTitle) aTitle.classList.add("hidden");
+        if (state.admin.animatedLogo) {
+          svgWrap.classList.remove("hidden");
+          wordmark.classList.add("hidden");
+          if (state.mode === "kiosk" && state.screen === "welcome") startStandbySvgAnim();
+        } else {
+          svgWrap.classList.add("hidden");
+          wordmark.classList.remove("hidden");
+          stopStandbySvgAnim();
+        }
       } else {
         logoImg.classList.add("hidden");
         svgWrap.classList.add("hidden");
         wordmark.classList.remove("hidden");
+        if (hLogoImg) hLogoImg.classList.add("hidden");
+        if (hSvg) hSvg.classList.add("hidden");
+        if (hTitle) hTitle.classList.remove("hidden");
+        if (aLogoImg) aLogoImg.classList.add("hidden");
+        if (aSvg) aSvg.classList.add("hidden");
+        if (aTitle) aTitle.classList.remove("hidden");
         stopStandbySvgAnim();
       }
 
@@ -8565,7 +8381,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
               if (typeof remote.payment.extraPrintPrice === "number") state.payment.extraPrintPrice = remote.payment.extraPrintPrice;
             }
             if (Array.isArray(remote.layouts) && remote.layouts.length > 0) {
-              LAYOUTS = remote.layouts;
+              const cleaned = remote.layouts.filter(l => l && !REMOVED_DUPLICATE_FRAME_IDS.has(l.id));
+              LAYOUTS = cleaned.length > 0 ? cleaned : JSON.parse(JSON.stringify(DEFAULT_LAYOUTS));
             }
             applyBrandingToUI();
             if (state.mode === "admin") refreshAdminDashboard();
