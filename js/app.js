@@ -7774,10 +7774,7 @@ if (t === "ed_moments2") {
       const emailSubject = `Hasil Foto HD & Live GIF — ${brandName}`;
       const emailMessage = `Halo!
 
-Hasil foto Photostrip HD (JPG) dan Live GIF kamu dari ${brandName} (${layoutName}) sudah siap diunduh.
-
-Buka link berikut untuk mengunduh semua file HD:
-${shareUrl}
+Hasil Photostrip HD (JPG) dan Live GIF kamu dari ${brandName} (${layoutName}) sudah terlampir di email ini.
 
 Terima kasih sudah berfoto di ${brandName}!`;
 
@@ -7810,7 +7807,6 @@ Terima kasih sudah berfoto di ${brandName}!`;
             subject: emailSubject,
             brandName,
             layoutName,
-            downloadLink: shareUrl,
             message: emailMessage,
             jpgBase64: stripJpgBase64,
             pngBase64: stripJpgBase64,
@@ -9171,8 +9167,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
   MailApp.sendEmail({
     to: data.to,
     subject: data.subject || "Hasil Foto HD — snapera",
-    htmlBody: "<p>Halo! Hasil Photostrip HD (JPG) & Live GIF kamu dari <b>" + (data.brandName || "snapera") + "</b> sudah terlampir di email ini.</p>" +
-              (data.downloadLink ? "<p>Kamu juga bisa mengunduh ulang di link ini:<br><a href='" + data.downloadLink + "'>" + data.downloadLink + "</a></p>" : ""),
+    htmlBody: "<p>Halo! Hasil Photostrip HD (JPG) &amp; Live GIF kamu dari <b>" + (data.brandName || "snapera") + "</b> sudah terlampir di email ini.</p>",
     attachments: attachments
   });
   return ContentService.createTextOutput(JSON.stringify({ ok: true, count: attachments.length })).setMimeType(ContentService.MimeType.JSON);
@@ -10020,12 +10015,12 @@ Terima kasih sudah berfoto di ${brandName}!`;
                     await triggerCloudFileDownload(doc.gifUrl, `snapera-${sid}-live.gif`);
                     await new Promise(r => setTimeout(r, 450));
                   }
-                  if (statusBanner) statusBanner.textContent = `✓ Selesai! Semua ${totalFileCount} file (JPG & Live GIF) sudah diunduh. Jika HP memblokir unduhan otomatis, ketuk tombol Unduh Semua di bawah.`;
+                  if (statusBanner) statusBanner.textContent = `✓ Selesai! Semua ${totalFileCount} file (JPG & Live GIF) sudah diunduh.`;
                 };
 
                 bodyEl.innerHTML = `
                   <div id="pubAutoDlStatus" class="w-full px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
-                    Menyiapkan unduhan otomatis (${totalFileCount} file: JPG &amp; Live GIF)...
+                    Siap diunduh (${totalFileCount} file: JPG &amp; Live GIF). Ketuk tombol di bawah untuk mengunduh.
                   </div>
                   <button type="button" id="btnPubDlAllEverything" class="w-full py-3 rounded-full bg-[#12121a] hover:bg-zinc-800 text-white text-xs font-extrabold shadow-md active:scale-95 transition">
                     ↓ Unduh Semua File (JPG + GIF)
@@ -10053,8 +10048,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
                 const dlGifBtn = document.getElementById("btnPubDlGif");
                 if (dlGifBtn) dlGifBtn.addEventListener("click", () => triggerCloudFileDownload(doc.gifUrl || doc.pngUrl, `snapera-${sid}-live.gif`));
 
-                // Automatically trigger downloading ALL files right after scanning QR!
-                setTimeout(() => { downloadAllSessionFiles().catch(() => {}); }, 350);
+                // Manual download only: do not auto-download until user taps a button
               } catch (_) {
                 if (attempt < 4) {
                   setTimeout(() => loadPublicSessionWithRetry(attempt + 1), 1500);
