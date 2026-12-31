@@ -1,12 +1,12 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+import { initializeApp } from "firebase/app";
+    import { getAnalytics } from "firebase/analytics";
     import {
       initializeFirestore, doc, setDoc, getDoc, getDocs, deleteDoc, collection,
       query, orderBy, limit, onSnapshot
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    } from "firebase/firestore";
     import {
       getStorage, ref as storageRef, uploadBytes, getDownloadURL, deleteObject
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
+    } from "firebase/storage";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCFk6S_WsZbfXoSjNfN1nP1DYs-vYotquI",
@@ -20,15 +20,73 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 
     const app = initializeApp(firebaseConfig);
     try { getAnalytics(app); } catch (_) {}
-    // Auto-detect long polling so iOS Safari & mobile 4G networks connect reliably without hanging!
     const db = initializeFirestore(app, {
       experimentalAutoDetectLongPolling: true,
       useFetchStreams: false
     });
     const storage = getStorage(app);
 
-    // Helper: compress large dataURL for Firestore fallback if Storage rules/billing aren't active yet
-    async function compressDataUrlForFirestore(dataUrl, maxW = 420, quality = 0.78) {
+    const REST_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+
+    // Firestore REST API helpers (instant HTTPS fetch fallback — never hangs on mobile WebChannel!)
+    async function restSaveSession(payload) {
+      const url = `${REST_BASE}/snapera_sessions/${encodeURIComponent(payload.id)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+      const body = {
+        fields: {
+          id: { stringValue: String(payload.id || "") },
+          label: { stringValue: String(payload.label || "") },
+          time: { stringValue: String(payload.time || "") },
+          device: { stringValue: String(payload.device || "Web") },
+          createdAt: { integerValue: String(payload.createdAt || Date.now()) },
+          pngUrl: { stringValue: String(payload.pngUrl || "") },
+          gifUrl: { stringValue: String(payload.gifUrl || "") },
+          storageMode: { stringValue: String(payload.storageMode || "firestore") }
+        }
+      };
+      const resp = await withTimeout(fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }), 15000);
+      if (!resp.ok) {
+        let msg = `HTTP ${resp.status}`;
+        try {
+          const j = await resp.json();
+          if (j?.error?.status) msg = j.error.status;
+          else if (j?.error?.message) msg = j.error.message.slice(0, 40);
+        } catch (_) {}
+        throw new Error(msg);
+      }
+      return true;
+    }
+
+    async function restListSessions() {
+      const url = `${REST_BASE}/snapera_sessions?pageSize=100&key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+      const resp = await withTimeout(fetch(url), 12000);
+      if (!resp.ok) {
+        let msg = `HTTP ${resp.status}`;
+        try { const j = await resp.json(); if (j?.error?.status) msg = j.error.status; } catch (_) {}
+        throw new Error(msg);
+      }
+      const data = await resp.json();
+      const docs = Array.isArray(data.documents) ? data.documents : [];
+      return docs.map(d => {
+        const f = d.fields || {};
+        return {
+          id: f.id?.stringValue || d.name.split("/").pop(),
+          label: f.label?.stringValue || "Snapera Strip",
+          time: f.time?.stringValue || "",
+          device: f.device?.stringValue || "",
+          createdAt: Number(f.createdAt?.integerValue || f.createdAt?.doubleValue || 0),
+          pngUrl: f.pngUrl?.stringValue || "",
+          gifUrl: f.gifUrl?.stringValue || "",
+          storageMode: f.storageMode?.stringValue || "firestore",
+          cloudSaved: true
+        };
+      }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    async function compressDataUrlForFirestore(dataUrl, maxW = 360, quality = 0.78) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -52,8 +110,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
       projectId: firebaseConfig.projectId,
 
       async uploadSessionFiles({ id, label, time, createdAt, device = "Web", pngBlob, gifBlob, pngDataUrl, gifDataUrl }) {
-        // 1) Write compact photo + mini-GIF to Cloud Firestore IMMEDIATELY (guaranteed <800KB)
-        //    so photos taken on HP appear in PC Admin Gallery in real time!
         let compactPng = pngDataUrl ? await compressDataUrlForFirestore(pngDataUrl, 360, 0.78) : "";
         if (compactPng.length > 260000) {
           compactPng = await compressDataUrlForFirestore(pngDataUrl, 280, 0.68);
@@ -61,19 +117,26 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
         const safeGifBudget = Math.max(0, 720000 - compactPng.length);
         const compactGif = (gifDataUrl && gifDataUrl.length <= safeGifBudget) ? gifDataUrl : compactPng;
 
+        const docData = {
+          id, label, time, createdAt, device,
+          pngUrl: compactPng,
+          gifUrl: compactGif,
+          storageMode: "firestore"
+        };
+
+        // 1) Try Firestore REST API first (instant HTTPS PATCH, never hangs on iOS Safari WebChannel!)
         try {
-          await withTimeout(setDoc(doc(db, "snapera_sessions", id), {
-            id, label, time, createdAt, device,
-            pngUrl: compactPng,
-            gifUrl: compactGif,
-            storageMode: "firestore"
-          }), 20000);
-        } catch (fsErr) {
-          console.error("Firestore save failed:", fsErr);
-          return { ok: false, error: fsErr?.code || fsErr?.message || "firestore_error" };
+          await restSaveSession(docData);
+        } catch (restErr) {
+          // 2) Fallback to Firestore JS SDK setDoc
+          try {
+            await withTimeout(setDoc(doc(db, "snapera_sessions", id), docData), 12000);
+          } catch (sdkErr) {
+            return { ok: false, error: restErr?.message || sdkErr?.code || sdkErr?.message || "cloud_error" };
+          }
         }
 
-        // 2) Non-blocking upgrade: try uploading full HD PNG & Live GIF to Firebase Storage
+        // 3) Background non-blocking upgrade to Firebase Storage HD URLs if Storage is active
         (async () => {
           try {
             let pngUrl = "";
@@ -89,37 +152,35 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
               gifUrl = await withTimeout(getDownloadURL(gRef), 6000);
             }
             if (pngUrl || gifUrl) {
-              await setDoc(doc(db, "snapera_sessions", id), {
-                ...(pngUrl ? { pngUrl } : {}),
-                ...(gifUrl ? { gifUrl } : {}),
-                storageMode: "storage"
-              }, { merge: true });
+              await restSaveSession({ ...docData, ...(pngUrl ? { pngUrl } : {}), ...(gifUrl ? { gifUrl } : {}), storageMode: "storage" });
             }
-          } catch (_) {
-            // Storage not enabled (e.g. Spark free plan) — Firestore realtime sync already succeeded!
-          }
+          } catch (_) {}
         })();
 
         return { ok: true, mode: "firestore", pngUrl: compactPng, gifUrl: compactGif };
       },
 
       async getSessionFromCloud(sessionId) {
-        const snap = await withTimeout(getDoc(doc(db, "snapera_sessions", sessionId)), 10000);
-        return snap.exists() ? snap.data() : null;
+        try {
+          const snap = await withTimeout(getDoc(doc(db, "snapera_sessions", sessionId)), 8000);
+          if (snap.exists()) return snap.data();
+        } catch (_) {}
+        const all = await restListSessions().catch(() => []);
+        return all.find(x => x.id === sessionId) || null;
       },
 
       async deleteSessionFromCloud(sessionId) {
         try { await deleteDoc(doc(db, "snapera_sessions", sessionId)); } catch (_) {}
+        try {
+          await fetch(`${REST_BASE}/snapera_sessions/${encodeURIComponent(sessionId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`, { method: "DELETE" });
+        } catch (_) {}
         try { await deleteObject(storageRef(storage, `sessions/${sessionId}/photo.png`)); } catch (_) {}
         try { await deleteObject(storageRef(storage, `sessions/${sessionId}/live.gif`)); } catch (_) {}
       },
 
       async saveStateToCloud(payload) {
-        // Keep payload cleanly serializable and compact for Firestore (<1MB)
         const safePayload = JSON.parse(JSON.stringify(payload));
-        if (JSON.stringify(safePayload).length > 850000) {
-          delete safePayload.layouts; // preserve settings/transactions if custom PNG overlays exceed 1MB
-        }
+        if (JSON.stringify(safePayload).length > 850000) delete safePayload.layouts;
         await withTimeout(setDoc(doc(db, "snapera_state", "main"), {
           ...safePayload,
           updatedAt: Date.now()
@@ -136,12 +197,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 
       async fetchAllSessions() {
         try {
-          const q = query(collection(db, "snapera_sessions"), orderBy("createdAt", "desc"), limit(100));
-          const snap = await withTimeout(getDocs(q), 10000);
-          const list = [];
-          snap.forEach(d => list.push({ ...d.data(), cloudSaved: true }));
-          return list;
-        } catch (_) {
+          return await restListSessions();
+        } catch (restErr) {
           const snap = await withTimeout(getDocs(collection(db, "snapera_sessions")), 10000);
           const list = [];
           snap.forEach(d => list.push({ ...d.data(), cloudSaved: true }));
@@ -150,21 +207,36 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
       },
 
       subscribeSessions(onSessions, onError) {
+        let gotRealtime = false;
+        // Immediate REST fetch so PC Admin Gallery populates right away even if WebChannel is slow
+        restListSessions().then(list => {
+          onSessions(list);
+        }).catch(err => {
+          if (!gotRealtime && typeof onError === "function") onError(err);
+        });
+
+        // Also poll every 8 seconds as reliable realtime safety net alongside Firestore onSnapshot
+        const pollId = setInterval(() => {
+          if (!gotRealtime) {
+            restListSessions().then(list => onSessions(list)).catch(() => {});
+          }
+        }, 8000);
+
+        let unsub = () => {};
         try {
-          // Listen directly to collection without requiring any custom index, then sort client-side!
-          return onSnapshot(collection(db, "snapera_sessions"), (snap) => {
+          unsub = onSnapshot(collection(db, "snapera_sessions"), (snap) => {
+            gotRealtime = true;
             const list = [];
             snap.forEach(d => list.push({ ...d.data(), cloudSaved: true }));
             list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             onSessions(list.slice(0, 100));
           }, (err) => {
-            console.warn("Firestore realtime sync error:", err?.code || err?.message || err);
             if (typeof onError === "function") onError(err);
           });
         } catch (err) {
           if (typeof onError === "function") onError(err);
-          return () => {};
         }
+        return () => { clearInterval(pollId); unsub(); };
       }
     };
 

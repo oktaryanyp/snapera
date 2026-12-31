@@ -16,6 +16,16 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "firebase/app": "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js",
+        "firebase/analytics": "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js",
+        "firebase/firestore": "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js",
+        "firebase/storage": "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js"
+      }
+    }
+  </script>
 </head>
 <body class="flex flex-col min-h-screen">
   <div class="aura-backdrop"></div>
@@ -1694,7 +1704,7 @@
 
   <script src="./js/app.js"></script>
 
-  <!-- Firebase v13.5.1 Real Cloud Database (Firestore + Storage + Analytics) -->
+  <!-- Firebase Real Cloud Database (Firestore + Storage + Analytics + REST Fallback) -->
   <script type="module" src="./js/firebase-cloud.js"></script>
 </body>
 </html>
