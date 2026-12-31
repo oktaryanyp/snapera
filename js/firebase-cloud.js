@@ -152,14 +152,12 @@ import { initializeApp } from "firebase/app";
 
         // Keep FULL 360x960 HD Live GIF in its own dedicated doc `{id}__gif`
         const hasSeparateGif = Boolean(gifDataUrl && gifDataUrl.length > 0 && gifDataUrl.length <= 820000);
-        const singles = Array.isArray(singlePhotos) ? singlePhotos.filter(Boolean) : [];
-
         const docData = {
           id, label, time, createdAt, device,
           pngUrl: hdStrip,
           gifUrl: hasSeparateGif ? "" : hdStrip,
           hasSeparateGif,
-          photoCount: singles.length,
+          photoCount: 0,
           storageMode: "firestore"
         };
 
@@ -174,7 +172,7 @@ import { initializeApp } from "firebase/app";
           }
         }
 
-        // 2) Save HD Live GIF & each HD Foto Satuan in parallel dedicated docs (`{id}__gif`, `{id}__p0..N`)
+        // 2) Save HD Live GIF in dedicated doc (`{id}__gif`) — original individual photos omitted
         const assetWrites = [];
         if (hasSeparateGif) {
           assetWrites.push(
@@ -184,23 +182,6 @@ import { initializeApp } from "firebase/app";
               dataUrl: { stringValue: String(gifDataUrl) }
             }).catch(() =>
               setDoc(doc(db, "snapera_sessions", `${id}__gif`), { parentId: id, isAssetDoc: true, dataUrl: gifDataUrl }).catch(() => {})
-            )
-          );
-        }
-
-        for (let i = 0; i < singles.length; i++) {
-          let pUrl = singles[i];
-          if (pUrl.length > 780000) {
-            pUrl = await compressDataUrlForFirestore(pUrl, 1080, 0.85);
-          }
-          const pDocId = `${id}__p${i}`;
-          assetWrites.push(
-            restPatchDoc(pDocId, {
-              parentId: { stringValue: String(id) },
-              isAssetDoc: { booleanValue: true },
-              dataUrl: { stringValue: String(pUrl) }
-            }).catch(() =>
-              setDoc(doc(db, "snapera_sessions", pDocId), { parentId: id, isAssetDoc: true, dataUrl: pUrl }).catch(() => {})
             )
           );
         }
@@ -232,7 +213,7 @@ import { initializeApp } from "firebase/app";
           } catch (_) {}
         })();
 
-        return { ok: true, mode: "firestore", pngUrl: hdStrip, gifUrl: gifDataUrl || hdStrip, photos: singles };
+        return { ok: true, mode: "firestore", pngUrl: hdStrip, gifUrl: gifDataUrl || hdStrip, photos: [] };
       },
 
       async getSessionFromCloud(sessionId) {
@@ -245,33 +226,15 @@ import { initializeApp } from "firebase/app";
         }
         if (!mainDoc) return null;
 
-        // Fetch dedicated HD GIF doc + individual HD photo docs in parallel
-        const photoCount = Math.min(8, Math.max(0, Number(mainDoc.photoCount || 0)));
-        const tasks = [];
+        // Fetch dedicated HD GIF doc (original individual photos disabled)
         const needSeparateGif = Boolean(mainDoc.hasSeparateGif || !mainDoc.gifUrl);
-        tasks.push(needSeparateGif ? restGetRawDoc(`${sessionId}__gif`).catch(() => null) : Promise.resolve(null));
-
-        for (let i = 0; i < photoCount; i++) {
-          tasks.push(restGetRawDoc(`${sessionId}__p${i}`).catch(() => null));
-        }
-        // Backward compatibility for older `{id}__photos` bundle docs
-        tasks.push(restGetRawDoc(`${sessionId}__photos`).catch(() => null));
-
-        const results = await Promise.all(tasks);
-        const gifDoc = results[0];
-        const singleDocs = results.slice(1, 1 + photoCount);
-        const legacyPhotosDoc = results[1 + photoCount];
-
+        const gifDoc = needSeparateGif ? await restGetRawDoc(`${sessionId}__gif`).catch(() => null) : null;
         const resolvedGif = (gifDoc && gifDoc.dataUrl) ? gifDoc.dataUrl : (mainDoc.gifUrl || mainDoc.pngUrl || "");
-        let resolvedPhotos = singleDocs.map(d => (d && d.dataUrl) ? d.dataUrl : "").filter(Boolean);
-        if (!resolvedPhotos.length && legacyPhotosDoc && Array.isArray(legacyPhotosDoc.photos)) {
-          resolvedPhotos = legacyPhotosDoc.photos.filter(Boolean);
-        }
 
         return {
           ...mainDoc,
           gifUrl: resolvedGif,
-          photos: resolvedPhotos
+          photos: []
         };
       },
 
