@@ -678,33 +678,28 @@
                 <button id="btnRetryCloudUpload" type="button" class="hidden mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold active:scale-95 shadow-sm">↻ Muat Ulang</button>
               </div>
             </div>
-              <div class="flex-1 text-center sm:text-left">
-                <h3 class="font-display font-extrabold text-lg">Scan QR untuk Unduh</h3>
-                <p id="gifReadyHint" class="text-xs text-zinc-500 mt-1 leading-relaxed">Menyiapkan QR unduhan Photostrip HD (IMG), Live GIF &amp; foto satuan...</p>
-                <button id="btnRetryCloudUpload" type="button" class="hidden mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold active:scale-95 shadow-sm">↻ Buat Ulang QR</button>
-              </div>
-            </div>
 
-            <!-- Real Email Delivery (IMG + GIF) -->
-            <div class="glass-card p-4">
-              <div class="flex items-center justify-between mb-2 gap-2">
-                <div class="text-xs font-extrabold flex items-center gap-1.5">
-                  <i data-lucide="mail" class="w-4 h-4 text-pink-500"></i> Kirim IMG &amp; GIF ke Email
+            <!-- Real Email Delivery (Link Foto HD, Live GIF & Foto Satuan) -->
+            <div class="glass-card p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2.5 gap-2">
+                <div class="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-zinc-900">
+                  <i data-lucide="mail" class="w-4 h-4 text-pink-500"></i> Kirim Foto ke Email
                 </div>
                 <div class="flex items-center gap-2">
-                  <span id="emailModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600">Share / Mailto</span>
-                  <button id="btnOpenEmailKeyboard" class="text-[11px] font-bold text-pink-600 hover:underline flex items-center gap-1">
+                  <span id="emailModeBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700"></span>
+                  <button id="btnOpenEmailKeyboard" type="button" class="text-[11px] font-bold text-pink-600 hover:underline flex items-center gap-1">
                     <i data-lucide="keyboard" class="w-3.5 h-3.5"></i> Keyboard
                   </button>
                 </div>
               </div>
-              <div class="flex gap-2">
-                <input id="inputReviewEmail" type="email" placeholder="nama@email.com" class="flex-1 px-4 py-2.5 rounded-full bg-white/90 border border-zinc-200 focus:border-[#12121a] outline-none text-xs font-bold" />
-                <button id="btnSendEmail" class="btn-primary px-5 py-2.5 rounded-full text-xs font-extrabold shrink-0 flex items-center gap-1.5">
+              <p class="text-[11px] text-zinc-500 mb-2.5">Masukkan alamat email untuk menerima link unduh Photostrip HD, Live GIF &amp; foto satuan.</p>
+              <div class="flex items-center gap-2">
+                <input id="inputReviewEmail" type="email" autocomplete="email" placeholder="nama@email.com" class="flex-1 min-w-0 px-4 py-2.5 rounded-full bg-white/95 border border-zinc-200 focus:border-[#12121a] outline-none text-xs font-bold text-zinc-900" />
+                <button id="btnSendEmail" type="button" class="btn-primary px-5 py-2.5 rounded-full text-xs font-extrabold shrink-0 flex items-center gap-1.5 active:scale-95">
                   <i data-lucide="send" class="w-3.5 h-3.5"></i> <span>Kirim</span>
                 </button>
               </div>
-              <div id="emailDeliveryStatus" class="text-[11px] text-zinc-500 mt-2 hidden"></div>
+              <div id="emailDeliveryStatus" class="hidden text-[11px] font-bold mt-2"></div>
             </div>
 
             <button id="btnFinishSession" class="btn-primary w-full py-3.5 rounded-full font-display font-bold text-base flex items-center justify-center gap-2">

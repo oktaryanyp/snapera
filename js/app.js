@@ -6303,15 +6303,16 @@
     function updateEmailModeBadge() {
       const cfg = state.admin.emailConfig;
       const badge = document.getElementById("emailModeBadge");
+      if (!badge) return;
       if (cfg.provider === "webhook" && cfg.webhookUrl) {
-        badge.textContent = "Webhook Aktif";
+        badge.textContent = "Otomatis (Webhook)";
         badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
       } else if (cfg.provider === "emailjs" && cfg.emailjsService && cfg.emailjsTemplate && cfg.emailjsPublicKey) {
-        badge.textContent = "EmailJS Aktif";
+        badge.textContent = "Otomatis (EmailJS)";
         badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
       } else {
-        badge.textContent = "Share / Mailto";
-        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600";
+        badge.textContent = "";
+        badge.className = "hidden";
       }
     }
 
@@ -6408,16 +6409,29 @@
       }
       closeVirtualKeyboard();
 
-      if (!state.review.pngBlob || !state.review.gifBlob) {
+      if (!state.review.shareUrl || !state.review.pngBlob) {
         await buildRealSessionArtifacts();
       }
+
+      const shareUrl = state.review.shareUrl || `${window.location.origin}${window.location.pathname}`;
+      const layoutName = getCurrentLayout().name;
+      const brandName = state.admin.brandName || "snapera";
+      const emailSubject = `Hasil Foto HD & Live GIF — ${brandName}`;
+      const emailMessage = `Halo!
+
+Hasil foto Photostrip HD (IMG), Live GIF, dan semua foto satuan kamu dari ${brandName} (${layoutName}) sudah siap diunduh.
+
+Buka link berikut untuk mengunduh semua file HD:
+${shareUrl}
+
+Terima kasih sudah berfoto di ${brandName}!`;
 
       const cfg = state.admin.emailConfig;
       const btn = document.getElementById("btnSendEmail");
       btn.disabled = true;
       statusEl.classList.remove("hidden");
       statusEl.className = "text-[11px] text-indigo-700 font-bold mt-2";
-      statusEl.textContent = `Mengirim IMG & GIF ke ${email}...`;
+      statusEl.textContent = `Mengirim link foto HD ke ${email}...`;
 
       try {
         if (cfg.provider === "webhook" && cfg.webhookUrl) {
@@ -6426,19 +6440,19 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               to: email,
-              subject: `Hasil Foto & Live GIF dari ${state.admin.brandName}`,
-              brandName: state.admin.brandName,
-              layoutName: getCurrentLayout().name,
-              pngBase64: state.review.pngDataUrl,
-              gifBase64: state.review.gifDataUrl,
+              subject: emailSubject,
+              brandName,
+              layoutName,
+              downloadLink: shareUrl,
+              message: emailMessage,
               timestamp: new Date().toISOString()
             })
           });
-          if (!resp.ok) throw new Error("Server webhook menolak permintaan (" + resp.status + ")");
+          if (!resp.ok && resp.type !== "opaque") throw new Error("Server webhook menolak permintaan (" + resp.status + ")");
           playSuccessChime();
           statusEl.className = "text-[11px] text-emerald-700 font-bold mt-2";
-          statusEl.textContent = `✓ IMG & GIF berhasil dikirim ke ${email} melalui Webhook!`;
-          showToast(`Email IMG & GIF terkirim ke ${email}!`, "success");
+          statusEl.textContent = `✓ Link foto HD & Live GIF berhasil dikirim ke ${email}!`;
+          showToast(`Email terkirim ke ${email}!`, "success");
         } else if (cfg.provider === "emailjs" && cfg.emailjsService && cfg.emailjsTemplate && cfg.emailjsPublicKey) {
           const resp = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
             method: "POST",
@@ -6449,41 +6463,39 @@
               user_id: cfg.emailjsPublicKey,
               template_params: {
                 to_email: email,
-                brand_name: state.admin.brandName,
-                layout_name: getCurrentLayout().name,
-                photo_png: state.review.pngDataUrl,
-                photo_gif: state.review.gifDataUrl
+                email: email,
+                brand_name: brandName,
+                layout_name: layoutName,
+                download_link: shareUrl,
+                subject: emailSubject,
+                message: emailMessage
               }
             })
           });
-          if (!resp.ok) throw new Error("EmailJS error (" + resp.status + ")");
+          if (!resp.ok) {
+            const errTxt = await resp.text().catch(() => "");
+            throw new Error(`EmailJS error (${resp.status})${errTxt ? ": " + errTxt.slice(0, 40) : ""}`);
+          }
           playSuccessChime();
           statusEl.className = "text-[11px] text-emerald-700 font-bold mt-2";
-          statusEl.textContent = `✓ Terkirim ke ${email} via EmailJS!`;
+          statusEl.textContent = `✓ Link foto HD & Live GIF terkirim otomatis ke ${email}!`;
           showToast(`Email terkirim ke ${email}!`, "success");
         } else {
-          // Real browser-native delivery: Web Share API with actual PNG + GIF files, or download + mailto
-          const pngFile = new File([state.review.pngBlob], "snapera-foto.png", { type: "image/png" });
-          const gifFile = new File([state.review.gifBlob], "snapera-live.gif", { type: "image/gif" });
-          if (navigator.canShare && navigator.canShare({ files: [pngFile, gifFile] })) {
-            await navigator.share({
-              title: `Hasil Foto ${state.admin.brandName}`,
-              text: `Kirim hasil foto HD & Live GIF dari ${state.admin.brandName} ke ${email}`,
-              files: [pngFile, gifFile]
-            });
-            playSuccessChime();
-            statusEl.className = "text-[11px] text-emerald-700 font-bold mt-2";
-            statusEl.textContent = `✓ File IMG & GIF dibagikan untuk ${email}!`;
+          // Real instant email delivery without backend: opens Gmail compose (PC) or native Mail app (HP) pre-filled with the real Cloud HD download link!
+          const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+          if (isMobile) {
+            window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailMessage)}`;
           } else {
-            exportHighResPNG();
-            setTimeout(() => exportRealGIF(), 450);
-            const subj = encodeURIComponent(`Hasil Foto & Live GIF — ${state.admin.brandName}`);
-            const body = encodeURIComponent(`Halo!\n\nLampirkan file snapera-foto.png dan snapera-live.gif yang baru saja terunduh ke email ini.\n\nTerima kasih sudah berfoto di ${state.admin.brandName}!`);
-            window.location.href = `mailto:${encodeURIComponent(email)}?subject=${subj}&body=${body}`;
-            statusEl.className = "text-[11px] text-amber-700 font-bold mt-2";
-            statusEl.textContent = "IMG & GIF telah diunduh otomatis dan aplikasi Email dibuka. Untuk kirim otomatis tanpa klik, isi Webhook/EmailJS di Admin → Pengaturan Device → Integrasi Email.";
-            showToast("IMG & GIF diunduh + draft email dibuka!", "success");
+            const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailMessage)}`;
+            const popup = window.open(gmailUrl, "_blank", "noopener,noreferrer");
+            if (!popup) {
+              window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailMessage)}`;
+            }
           }
+          playSuccessChime();
+          statusEl.className = "text-[11px] text-emerald-700 font-bold mt-2";
+          statusEl.textContent = `✓ Draft email berisi link unduh HD untuk ${email} dibuka — klik Kirim di email. (Aktifkan EmailJS di Admin untuk kirim otomatis tanpa buka tab).`;
+          showToast("Draft email dengan link HD dibuka!", "success");
         }
       } catch (err) {
         statusEl.className = "text-[11px] text-rose-600 font-bold mt-2";
