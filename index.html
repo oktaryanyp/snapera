@@ -14,8 +14,8 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body class="flex flex-col min-h-screen">
   <div class="aura-backdrop"></div>
@@ -403,13 +403,13 @@
             <div class="flex items-center justify-between px-1">
               <div>
                 <div class="font-display font-extrabold text-base">Hasil Jepretan</div>
-                <div class="text-[11px] text-zinc-500 font-medium">Ketuk slot atau tombol di bawah untuk Retake</div>
+                <div class="text-[11px] text-zinc-500 font-medium">Pilih foto di strip dulu, lalu tekan Retake</div>
               </div>
               <span id="captureProgressBadge" class="text-xs font-mono font-extrabold bg-[#12121a] text-white px-3 py-1 rounded-full">0 / 3</span>
             </div>
 
             <div class="flex-1 bg-white/60 rounded-2xl p-3 flex flex-col items-center justify-center gap-3 overflow-y-auto">
-              <canvas id="capturePreviewCanvas" width="270" height="720" class="max-h-[330px] w-auto rounded-none shadow-lg ring-1 ring-black/10 bg-white cursor-pointer" title="Ketuk slot foto untuk retake"></canvas>
+              <canvas id="capturePreviewCanvas" width="270" height="720" class="max-h-[330px] w-auto rounded-none shadow-lg ring-1 ring-black/10 bg-white cursor-pointer" title="Ketuk foto untuk memilih slot retake"></canvas>
               <div id="selectiveRetakeBar" class="w-full flex flex-wrap items-center justify-center gap-1.5"></div>
             </div>
 
@@ -492,7 +492,7 @@
                   <span>Ukuran Objek</span>
                   <span id="valOverlaySize" class="font-mono text-pink-600">48px</span>
                 </div>
-                <input id="sliderOverlaySize" type="range" min="20" max="110" step="2" value="48" class="w-full accent-[#12121a]" />
+                <input id="sliderOverlaySize" type="range" min="24" max="180" step="2" value="88" class="w-full accent-[#12121a]" />
               </div>
 
               <div>
@@ -508,9 +508,23 @@
                 <div id="textColorSwatches" class="flex flex-wrap gap-1.5"></div>
               </div>
 
-              <button id="btnDeleteOverlay" class="w-full py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-                <i data-lucide="trash-2" class="w-4 h-4"></i> Hapus Stiker / Teks
-              </button>
+              <div>
+                <div class="text-[11px] font-bold text-zinc-500 mb-1.5">Posisi Cepat</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" data-ov-align="left" class="py-1.5 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700 transition active:scale-95">Kiri</button>
+                  <button type="button" data-ov-align="center" class="py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-extrabold text-indigo-700 transition active:scale-95">Tengah</button>
+                  <button type="button" data-ov-align="right" class="py-1.5 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-700 transition active:scale-95">Kanan</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="btnDuplicateOverlay" class="py-2.5 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Duplikat
+                </button>
+                <button type="button" id="btnDeleteOverlay" class="py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Stiker / Teks
+                </button>
+              </div>
             </div>
 
             <div class="mt-auto pt-2 text-[11px] text-zinc-500 leading-relaxed">
@@ -529,7 +543,7 @@
               </span>
             </div>
             <div class="relative flex-1 w-full flex items-center justify-center">
-              <canvas id="editorCanvas" width="360" height="960" class="max-h-[490px] w-auto max-w-full rounded-none shadow-2xl ring-1 ring-black/10 bg-white"></canvas>
+              <canvas id="editorCanvas" width="360" height="960" class="max-h-[490px] w-auto max-w-full rounded-none shadow-2xl ring-1 ring-black/10 bg-white touch-none cursor-grab active:cursor-grabbing"></canvas>
             </div>
           </div>
 
@@ -566,13 +580,6 @@
               <div id="wiz-bg" class="wiz-pane hidden flex-col gap-3">
                 <div class="text-xs text-zinc-600 font-medium">Ubah warna dasar atau motif frame kapan saja.</div>
                 <div id="editorBgGrid" class="grid grid-cols-2 gap-2.5"></div>
-                <div class="pt-2.5 border-t border-zinc-900/10 flex items-center justify-between">
-                  <div>
-                    <div class="text-xs font-extrabold">Cap Tanggal &amp; Brand</div>
-                    <div class="text-[11px] text-zinc-500">Tampilkan tanggal di footer frame</div>
-                  </div>
-                  <button id="btnToggleDateStamp" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#12121a] text-white">ON</button>
-                </div>
               </div>
 
               <div id="wiz-decor" class="wiz-pane hidden flex-col gap-3">
@@ -587,8 +594,12 @@
                   </button>
                 </div>
                 <div class="border-t border-zinc-900/10 pt-2.5">
-                  <div class="text-xs font-extrabold mb-2">Stiker Terkurasi</div>
-                  <div id="editorStickerGrid" class="grid grid-cols-5 gap-2"></div>
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="text-xs font-extrabold">Stiker Estetik</div>
+                    <span class="text-[10px] font-bold text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full">Die-Cut HD</span>
+                  </div>
+                  <div id="editorStickerCats" class="flex flex-wrap gap-1 mb-2.5"></div>
+                  <div id="editorStickerGrid" class="grid grid-cols-4 gap-2 max-h-[250px] overflow-y-auto pr-0.5"></div>
                 </div>
               </div>
             </div>
@@ -618,10 +629,9 @@
                 <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> <span id="liveModeBadgeText">LIVE GIF</span>
               </div>
             </div>
-            <div class="bg-[#12121a] p-1.5 rounded-2xl grid grid-cols-3 gap-1.5">
+            <div class="bg-[#12121a] p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
               <button data-review-tab="photo" class="review-tab py-2.5 rounded-xl text-xs font-extrabold bg-white text-[#12121a] transition">Foto HD (IMG)</button>
               <button data-review-tab="gif" class="review-tab py-2.5 rounded-xl text-xs font-extrabold text-zinc-300 hover:text-white transition">Live GIF</button>
-              <button data-review-tab="print" class="review-tab py-2.5 rounded-xl text-xs font-extrabold text-zinc-300 hover:text-white transition">Sheet Cetak 4R</button>
             </div>
           </div>
 
@@ -649,7 +659,10 @@
                 <canvas id="downloadQrCanvas" width="124" height="124" class="w-[116px] h-[116px]"></canvas>
               </div>
               <div class="flex-1 text-center sm:text-left">
-                <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase mb-1">Softfile Nyata Siap</div>
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 mb-1">
+                  <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase">Softfile Nyata Siap</div>
+                  <div id="cloudUploadBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-extrabold">☁️ Menyiapkan Cloud...</div>
+                </div>
                 <h3 class="font-display font-extrabold text-lg">Unduh Foto HD &amp; Live GIF</h3>
                 <p id="gifReadyHint" class="text-xs text-zinc-500 mt-0.5 mb-3">Menyiapkan file Photostrip PNG HD (900×2400) &amp; animasi GIF nyata...</p>
                 <div class="flex flex-wrap justify-center sm:justify-start gap-2">
@@ -659,11 +672,11 @@
                   <button id="btnDownloadGif" class="px-4 py-2.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md transition active:scale-95">
                     <i data-lucide="film" class="w-3.5 h-3.5"></i> Unduh GIF (.gif)
                   </button>
-                  <button id="btnDownloadSheet" class="btn-glass px-3.5 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i> Sheet 4R
-                  </button>
                   <button id="btnOpenMicrositeModal" class="btn-glass px-3.5 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5">
                     <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Galeri HP
+                  </button>
+                  <button id="btnCopyCloudLink" class="hidden btn-glass px-3.5 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 text-sky-700">
+                    <i data-lucide="link" class="w-3.5 h-3.5"></i> Salin Link Cloud
                   </button>
                 </div>
               </div>
@@ -926,8 +939,16 @@
                 </div>
                 <p class="text-xs text-zinc-500 mt-0.5">Seret kotak slot foto langsung di kanvas. Slot terpilih berwarna oranye.</p>
               </div>
-              <!-- Quick Preset Slot Layouts -->
+              <!-- Undo/Redo & Quick Preset Slot Layouts -->
               <div class="flex items-center gap-1.5 flex-wrap">
+                <div class="flex items-center gap-1 mr-1 pr-2 border-r border-zinc-200">
+                  <button type="button" id="btnBuilderUndo" disabled title="Undo (Ctrl+Z)" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-800 text-[11px] font-extrabold flex items-center gap-1 transition disabled:opacity-35 disabled:pointer-events-none active:scale-95">
+                    <i data-lucide="undo-2" class="w-3.5 h-3.5"></i> Undo
+                  </button>
+                  <button type="button" id="btnBuilderRedo" disabled title="Redo (Ctrl+Y)" class="px-2.5 py-1.5 rounded-full bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-800 text-[11px] font-extrabold flex items-center gap-1 transition disabled:opacity-35 disabled:pointer-events-none active:scale-95">
+                    <i data-lucide="redo-2" class="w-3.5 h-3.5"></i> Redo
+                  </button>
+                </div>
                 <span class="text-[11px] font-bold text-zinc-400">Preset:</span>
                 <button data-preset="cl_strip3" class="tpl-preset-btn px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[11px] font-bold">3-Cut</button>
                 <button data-preset="cl_strip4" class="tpl-preset-btn px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[11px] font-bold">4-Cut</button>
@@ -937,7 +958,7 @@
             </div>
 
             <div class="bg-white/60 p-4 rounded-3xl flex items-center justify-center w-full">
-              <canvas id="builderCanvas" width="360" height="960" class="max-h-[530px] w-auto max-w-full rounded-none shadow-xl ring-1 ring-black/10"></canvas>
+              <canvas id="builderCanvas" width="360" height="960" class="max-h-[530px] w-auto max-w-full rounded-none shadow-xl ring-1 ring-black/10 touch-none cursor-grab active:cursor-grabbing"></canvas>
             </div>
           </div>
 
@@ -1070,6 +1091,14 @@
               <button id="btnBuilderAddSlot" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 mb-2 transition">
                 <i data-lucide="plus" class="w-4 h-4"></i> Tambah Slot Foto
               </button>
+              <div class="grid grid-cols-2 gap-2 mb-3">
+                <button type="button" id="btnBuilderDupSlot" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Duplikat Slot
+                </button>
+                <button type="button" id="btnBuilderDelSlot" class="py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs flex items-center justify-center gap-1 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Slot
+                </button>
+              </div>
 
               <!-- Elemen & Stiker Template -->
               <div class="border-t border-zinc-900/10 pt-3 mt-3 space-y-2.5">
@@ -1129,14 +1158,6 @@
                     </div>
                   </div>
                 </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="btnBuilderDupSlot" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1 transition">
-                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Duplikat Slot
-                </button>
-                <button id="btnBuilderDelSlot" class="py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs flex items-center justify-center gap-1 transition">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Slot
-                </button>
               </div>
             </div>
 
@@ -1609,10 +1630,31 @@
     </div>
   </div>
 
+  <!-- Public Shared Session Download Overlay (?session=ID from QR Code) -->
+  <div id="modalPublicSession" class="hidden fixed inset-0 z-[80] bg-zinc-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-5 flex flex-col items-center gap-4 text-center">
+      <div class="w-full flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-[#12121a] text-white font-display font-extrabold text-xs flex items-center justify-center">sn</span>
+          <div class="text-left">
+            <div class="font-display font-extrabold text-sm leading-tight">snapera Cloud Softfile</div>
+            <div id="pubSessionMeta" class="text-[11px] text-zinc-500">Memuat hasil foto dari Firebase...</div>
+          </div>
+        </div>
+        <button id="btnClosePublicSession" class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-xs font-bold">✕</button>
+      </div>
+      <div id="pubSessionBody" class="w-full flex flex-col items-center gap-3">
+        <div class="py-10 text-xs font-bold text-zinc-500">Mengambil file HD dari Firebase Cloud...</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[75] flex flex-col gap-2 pointer-events-none"></div>
 
-  <script src="js/templates.js"></script>
-  <script src="js/app.js"></script>
+  <script src="./js/app.js"></script>
+
+  <!-- Firebase v13.5.1 Real Cloud Database (Firestore + Storage + Analytics) -->
+  <script type="module" src="./js/firebase-cloud.js"></script>
 </body>
 </html>
