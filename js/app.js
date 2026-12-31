@@ -1489,8 +1489,9 @@
         borderColor: "#12121a",
         paperStock: 48,
         paperThreshold: 10,
-        totalRevenue: 207515000,
-        totalTx: 6125,
+        totalRevenue: 0,
+        totalTx: 0,
+        statsResetV1: true,
         flowMode: "hybrid",
         facingModeDefault: "user",
         mirrorDefault: true,
@@ -1513,12 +1514,7 @@
           { code: "DISKON10", type: "nominal", value: 10000 },
           { code: "PROMO20", type: "percent", value: 20 }
         ],
-        transactions: [
-          { id: "SNP-8941", time: "19:52", method: "QRIS", qty: 2, amount: 35000, status: "PAID" },
-          { id: "SNP-8940", time: "19:38", method: "Voucher (PROMO20)", qty: 1, amount: 20000, status: "PAID" },
-          { id: "SNP-8939", time: "19:15", method: "QRIS", qty: 1, amount: 25000, status: "PAID" },
-          { id: "SNP-8938", time: "18:54", method: "Scan Ticket", qty: 1, amount: 0, status: "REDEEMED" }
-        ],
+        transactions: [],
         gallery: []
       },
       payment: {
@@ -1687,6 +1683,12 @@
           if (l && l.enabled === false) dSet.add(l.id);
         });
         state.admin.disabledLayoutIds = Array.from(dSet).filter(id => !REMOVED_DUPLICATE_FRAME_IDS.has(id));
+        if (!parsed.admin || parsed.admin.statsResetV1 !== true) {
+          state.admin.totalRevenue = 0;
+          state.admin.totalTx = 0;
+          state.admin.transactions = [];
+          state.admin.statsResetV1 = true;
+        }
         syncDisabledFlagsToLayouts();
       } catch (e) {}
     }
@@ -2240,7 +2242,10 @@
         kioskEl.classList.add("hidden");
         adminEl.classList.remove("hidden");
         adminEl.classList.add("flex");
-        setAdminPage("dashboard");
+        const isBoothRole = window.__snaperaAuthSession?.role === "booth";
+        setAdminPage(isBoothRole ? "settings" : "dashboard");
+        if (isBoothRole) setSettingDeviceTab("general");
+        if (window.__snaperaSyncMobileHeaderHeight) window.__snaperaSyncMobileHeaderHeight();
       } else {
         adminEl.classList.add("hidden");
         adminEl.classList.remove("flex");
@@ -7762,6 +7767,9 @@ if (t === "ed_moments2") {
           clearInterval(state.review.printInterval);
           state.review.printInterval = null;
           state.admin.paperStock = Math.max(0, state.admin.paperStock - state.payment.printQty);
+          if (window.__snaperaUpdateActiveBoothPaper) {
+            window.__snaperaUpdateActiveBoothPaper(-state.payment.printQty, false);
+          }
           savePersistentState();
           title.textContent = `Selesai Dicetak (${state.payment.printQty} Lembar) ✓`;
           sub.textContent = "Silakan ambil hasil cetak fotomu di slot bawah booth";
@@ -7936,6 +7944,9 @@ Terima kasih sudah berfoto di ${brandName}!`;
        13. FULL ADMIN SUITE (ZERO DUPLICATES, TEMPLATE MANAGER & BUILDER)
        ================================================================ */
     function setAdminPage(page) {
+      if (window.__snaperaAuthSession?.role === "booth" && page !== "settings") {
+        page = "settings";
+      }
       const titles = {
         dashboard: "Dashboard",
         template: "Manajemen Template",
@@ -7977,7 +7988,11 @@ Terima kasih sudah berfoto di ${brandName}!`;
         renderPricingPreview();
       }
       if (page === "gallery") renderAdminGallery();
-      if (page === "settings") populateSettingsForm();
+      if (page === "settings") {
+        populateSettingsForm();
+        const tp = document.getElementById("adminTopPaperPill");
+        if (tp && window.__snaperaGetActiveBoothPaper) tp.textContent = `Kertas: ${window.__snaperaGetActiveBoothPaper()} lbr`;
+      }
     }
 
     function refreshAdminDashboard() {
@@ -7992,15 +8007,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
         cfg.provider === "webhook" && cfg.webhookUrl ? "Webhook Aktif"
           : cfg.provider === "emailjs" && cfg.emailjsService ? "EmailJS Aktif" : "Share / Mailto";
 
-      const alertBar = document.getElementById("adminPaperAlertBar");
-      const alertText = document.getElementById("adminPaperAlertText");
-      if (state.admin.paperStock <= state.admin.paperThreshold) {
-        alertBar.className = "p-3 rounded-2xl bg-rose-600 text-white text-xs font-extrabold flex items-center justify-between gap-2";
-        alertText.textContent = `⚠ Sisa Kertas: ${state.admin.paperStock} Lembar (Segera Isi Ulang!)`;
-      } else {
-        alertBar.className = "p-3 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-between gap-2";
-        alertText.textContent = `Sisa Kertas: ${state.admin.paperStock} Lembar (Kondisi Aman)`;
-      }
+      if (window.__snaperaRenderAdminNotifications) window.__snaperaRenderAdminNotifications();
       renderRevenueChart();
     }
 
@@ -8009,17 +8016,41 @@ Terima kasih sudah berfoto di ${brandName}!`;
       if (!ctx || typeof Chart === "undefined") return;
       if (revenueChartInstance) revenueChartInstance.destroy();
 
+      const dayNames = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+      const labels = [];
+      const dayKeys = [];
+      const totals = [0, 0, 0, 0, 0, 0, 0];
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        labels.push(dayNames[d.getDay()]);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        dayKeys.push(key);
+      }
+      (state.admin.transactions || []).forEach((tx) => {
+        const amt = Number(tx?.amount) || 0;
+        if (amt <= 0) return;
+        const dt = tx.timestamp ? new Date(tx.timestamp) : null;
+        if (dt && !isNaN(dt.getTime())) {
+          const k = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+          const idx = dayKeys.indexOf(k);
+          if (idx !== -1) totals[idx] += amt;
+        } else {
+          totals[6] += amt;
+        }
+      });
+
       revenueChartInstance = new Chart(ctx, {
         type: "line",
         data: {
-          labels: ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"],
+          labels,
           datasets: [{
             label: "Pendapatan (Rp)",
-            data: [1850000, 2100000, 1950000, 2450000, 3200000, 4650000, 4120000 + Math.max(0, state.admin.totalRevenue - 207515000)],
-            borderColor: "#0024c3",
-            backgroundColor: "rgba(0, 36, 195, 0.12)",
+            data: totals,
+            borderColor: "#4c35f5",
+            backgroundColor: "rgba(76, 53, 245, 0.12)",
             borderWidth: 3,
-            tension: 0.4,
+            tension: 0.35,
             fill: true,
             pointBackgroundColor: "#12121a",
             pointRadius: 4
@@ -8031,8 +8062,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
           plugins: { legend: { display: false } },
           scales: {
             y: {
+              beginAtZero: true,
+              suggestedMax: Math.max(100000, ...totals),
               grid: { color: "rgba(0,0,0,0.05)" },
-              ticks: { callback: (v) => "Rp " + (v / 1000000).toFixed(1) + "jt", font: { size: 10 } }
+              ticks: {
+                callback: (v) => v >= 1000000 ? "Rp " + (v / 1000000).toFixed(1) + "jt" : v >= 1000 ? "Rp " + Math.round(v / 1000) + "rb" : "Rp " + v,
+                font: { size: 10 }
+              }
             },
             x: { grid: { display: false }, ticks: { font: { size: 11, weight: "bold" } } }
           }
@@ -8047,7 +8083,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
       document.getElementById("tplSubList").classList.toggle("hidden", !isList);
       document.getElementById("tplSubBuilder").classList.toggle("hidden", isList);
       document.getElementById("tplSubBuilder").classList.toggle("grid", !isList);
-      document.getElementById("tplFilterWrap").classList.toggle("hidden", !isList);
+      const stickyCat = document.getElementById("tplStickyCategoryBar"); if (stickyCat) stickyCat.classList.toggle("hidden", !isList);
 
       document.getElementById("btnTplModeList").className = `px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 transition flex items-center gap-1.5 ${
         isList ? "bg-[#12121a] text-white shadow" : "bg-white/80 text-zinc-700 hover:bg-white border border-zinc-200/80"
@@ -8833,18 +8869,59 @@ Terima kasih sudah berfoto di ${brandName}!`;
       `).join("");
     }
 
+    let activeAdminGalleryBooth = "ALL";
     function renderAdminGallery() {
       const grid = document.getElementById("adminGalleryGrid");
+      const filterBar = document.getElementById("adminGalleryBoothFilterBar");
       grid.innerHTML = "";
-      if (!state.admin.gallery.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-zinc-500">Belum ada sesi foto baru. Selesaikan 1 sesi di Kiosk untuk melihat arsip IMG &amp; GIF di sini.</div>`;
+
+      const getBoothName = (item) => (item.booth || state.admin.boothName || "Booth 1").trim();
+      const baseBooths = ["Booth 1", "Booth 2", "Booth 3"];
+      const extraBooths = [...new Set(state.admin.gallery.map(getBoothName))].filter(b => !baseBooths.includes(b));
+      const allBoothCats = [...baseBooths, ...extraBooths];
+
+      if (filterBar) {
+        filterBar.innerHTML = "";
+        const pills = [{ id: "ALL", label: `Semua Booth (${state.admin.gallery.length})` }].concat(
+          allBoothCats.map(b => ({
+            id: b,
+            label: `${b} (${state.admin.gallery.filter(item => getBoothName(item) === b).length})`
+          }))
+        );
+        pills.forEach(p => {
+          const active = activeAdminGalleryBooth === p.id;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition ${
+            active
+              ? "bg-[#4c35f5] text-white shadow-sm"
+              : "bg-zinc-100 hover:bg-zinc-200 text-zinc-700"
+          }`;
+          btn.textContent = p.label;
+          btn.addEventListener("click", () => {
+            activeAdminGalleryBooth = p.id;
+            renderAdminGallery();
+          });
+          filterBar.appendChild(btn);
+        });
+      }
+
+      const filtered = activeAdminGalleryBooth === "ALL"
+        ? state.admin.gallery
+        : state.admin.gallery.filter(item => getBoothName(item) === activeAdminGalleryBooth);
+
+      if (!filtered.length) {
+        grid.innerHTML = state.admin.gallery.length === 0
+          ? `<div class="col-span-full text-center py-10 text-xs text-zinc-500">Belum ada sesi foto baru. Selesaikan 1 sesi di Kiosk untuk melihat arsip IMG &amp; GIF di sini.</div>`
+          : `<div class="col-span-full text-center py-10 text-xs text-zinc-500">Belum ada foto dari <strong>${activeAdminGalleryBooth}</strong>.</div>`;
         return;
       }
+
       const openGalleryPreview = (item) => {
         const modal = document.getElementById("modalAdminGalleryPreview");
         if (!modal) return;
         const fmtDate = item.date || (item.createdAt ? new Date(item.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "");
-        const boothLabel = item.booth || state.admin.boothName || "Booth 1";
+        const boothLabel = getBoothName(item);
         document.getElementById("galPrevTitle").textContent = item.label || "Snapera Strip";
         document.getElementById("galPrevMeta").textContent = [fmtDate, item.time, boothLabel, item.device].filter(Boolean).join(" • ");
         document.getElementById("galPrevPngImg").src = item.pngUrl || "";
@@ -8856,9 +8933,9 @@ Terima kasih sudah berfoto di ${brandName}!`;
         modal.classList.remove("hidden");
       };
 
-      state.admin.gallery.forEach((item, idx) => {
+      filtered.forEach((item, idx) => {
         const fmtDate = item.date || (item.createdAt ? new Date(item.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "");
-        const boothLabel = item.booth || state.admin.boothName || "Booth 1";
+        const boothLabel = getBoothName(item);
         const card = document.createElement("div");
         card.className = "rounded-2xl overflow-hidden bg-white shadow-md p-2.5 flex flex-col gap-2";
         card.innerHTML = `
@@ -8882,7 +8959,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
         card.querySelector(`[data-gal-prev="${idx}"]`).addEventListener("click", () => openGalleryPreview(item));
         card.querySelector(`[data-gal-prev-btn="${idx}"]`).addEventListener("click", () => openGalleryPreview(item));
         card.querySelector(`[data-gal-del="${idx}"]`).addEventListener("click", () => {
-          const removed = state.admin.gallery.splice(idx, 1)[0];
+          const realIdx = state.admin.gallery.indexOf(item);
+          const removed = realIdx !== -1 ? state.admin.gallery.splice(realIdx, 1)[0] : null;
           renderAdminGallery();
           if (removed && removed.id && window.SnaperaCloud) {
             window.SnaperaCloud.deleteSessionFromCloud(removed.id).catch(() => {});
@@ -8904,6 +8982,9 @@ Terima kasih sudah berfoto di ${brandName}!`;
     }
 
     function setSettingDeviceTab(tabId) {
+      if (window.__snaperaAuthSession?.role === "booth" && (tabId === "branding" || tabId === "email")) {
+        tabId = "general";
+      }
       document.querySelectorAll(".sd-tab").forEach(t => {
         const active = t.dataset.sdTab === tabId;
         t.className = `sd-tab px-3.5 py-3 border-b-2 whitespace-nowrap ${
@@ -8935,7 +9016,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
       document.getElementById("sdEditorTime").value = state.admin.editorTimer;
       document.getElementById("sdEndScreenTime").value = state.admin.endScreenTime;
 
-      document.getElementById("sdPaperStock").value = state.admin.paperStock;
+      document.getElementById("sdPaperStock").value = (window.__snaperaGetActiveBoothPaper ? window.__snaperaGetActiveBoothPaper() : state.admin.paperStock);
       document.getElementById("sdPaperThreshold").value = state.admin.paperThreshold;
 
       document.getElementById("sdBrandName").value = state.admin.brandName;
@@ -9085,9 +9166,16 @@ Terima kasih sudah berfoto di ${brandName}!`;
       };
 
       document.getElementById("btnAdminLock").addEventListener("click", () => {
-        if (window.__snaperaAuthSession?.role === "booth") return;
+        const role = window.__snaperaAuthSession?.role;
+        if (role === "booth") {
+          if (window.__snaperaBoothLocked) return;
+          playTone(540, 0.06);
+          switchAppMode("admin");
+          showToast("Mode Pengaturan Perangkat Booth (akses terbatas).", "info");
+          return;
+        }
         playTone(540, 0.06);
-        if (window.__snaperaAuthSession?.role === "admin") {
+        if (role === "admin") {
           switchAppMode("admin");
           if (window.__snaperaRefreshBoothControl) window.__snaperaRefreshBoothControl();
         } else {
@@ -9502,12 +9590,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
 
 
-      document.getElementById("btnRefillPaper").addEventListener("click", () => {
-        state.admin.paperStock = 50;
-        savePersistentState();
-        refreshAdminDashboard();
-        showToast("Stok kertas printer diisi ulang ke 50 lembar.", "success");
-      });
+
 
       const openCreateVoucherModal = () => {
         document.getElementById("newVoucherCode").value = "";
@@ -10070,24 +10153,30 @@ Terima kasih sudah berfoto di ${brandName}!`;
         state.admin.editorTimer = Math.max(30, parseInt(document.getElementById("sdEditorTime").value, 10) || 240);
         state.admin.endScreenTime = Math.max(30, parseInt(document.getElementById("sdEndScreenTime").value, 10) || 180);
 
-        state.admin.paperStock = Math.max(0, parseInt(document.getElementById("sdPaperStock").value, 10) || 0);
+        const newPaperVal = Math.max(0, parseInt(document.getElementById("sdPaperStock").value, 10) || 0);
+        state.admin.paperStock = newPaperVal;
         state.admin.paperThreshold = Math.max(1, parseInt(document.getElementById("sdPaperThreshold").value, 10) || 10);
+        if (window.__snaperaUpdateActiveBoothPaper) {
+          window.__snaperaUpdateActiveBoothPaper(newPaperVal, true);
+        }
 
-        state.admin.brandName = document.getElementById("sdBrandName").value.trim() || "snapera";
-        state.admin.startBtnText = document.getElementById("sdStartBtnText").value.trim() || "Mulai";
-        state.admin.startBtnPos = pendingStartBtnPos;
-        state.admin.primaryColor = document.getElementById("sdColorPrimary").value;
-        state.admin.secondaryColor = document.getElementById("sdColorSecondary").value;
-        state.admin.buttonColor = document.getElementById("sdColorButton").value;
-        state.admin.borderColor = document.getElementById("sdColorBorder").value;
+        if (window.__snaperaAuthSession?.role !== "booth") {
+          state.admin.brandName = document.getElementById("sdBrandName").value.trim() || "snapera";
+          state.admin.startBtnText = document.getElementById("sdStartBtnText").value.trim() || "Mulai";
+          state.admin.startBtnPos = pendingStartBtnPos;
+          state.admin.primaryColor = document.getElementById("sdColorPrimary").value;
+          state.admin.secondaryColor = document.getElementById("sdColorSecondary").value;
+          state.admin.buttonColor = document.getElementById("sdColorButton").value;
+          state.admin.borderColor = document.getElementById("sdColorBorder").value;
 
-        state.admin.emailConfig = {
-          provider: document.getElementById("sdEmailProvider").value,
-          webhookUrl: document.getElementById("sdWebhookUrl").value.trim(),
-          emailjsService: document.getElementById("sdEmailJsService").value.trim(),
-          emailjsTemplate: document.getElementById("sdEmailJsTemplate").value.trim(),
-          emailjsPublicKey: document.getElementById("sdEmailJsKey").value.trim()
-        };
+          state.admin.emailConfig = {
+            provider: document.getElementById("sdEmailProvider").value,
+            webhookUrl: document.getElementById("sdWebhookUrl").value.trim(),
+            emailjsService: document.getElementById("sdEmailJsService").value.trim(),
+            emailjsTemplate: document.getElementById("sdEmailJsTemplate").value.trim(),
+            emailjsPublicKey: document.getElementById("sdEmailJsKey").value.trim()
+          };
+        }
 
         savePersistentState(true);
         applyBrandingToUI();
@@ -10183,6 +10272,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
                 state.admin.disabledLayoutIds = remote.admin.disabledLayoutIds.filter(id => !REMOVED_DUPLICATE_FRAME_IDS.has(id));
               }
               if (remote.admin.emailConfig) Object.assign(state.admin.emailConfig, remote.admin.emailConfig);
+              if (remote.admin.statsResetV1 !== true) {
+                state.admin.totalRevenue = 0;
+                state.admin.totalTx = 0;
+                state.admin.transactions = [];
+                state.admin.statsResetV1 = true;
+                setTimeout(() => savePersistentState(true), 250);
+              }
             }
             if (remote.payment) {
               if (typeof remote.payment.basePrice === "number") state.payment.basePrice = remote.payment.basePrice;
@@ -10432,6 +10528,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
             username: bid,
             locked: true,
             online: false,
+            paperStock: 50,
             updatedAt: 0,
             updatedBy: "system"
           };
@@ -10485,6 +10582,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
             username: f.username?.stringValue || bid,
             locked: typeof f.locked?.booleanValue === "boolean" ? f.locked.booleanValue : true,
             online: typeof f.online?.booleanValue === "boolean" ? f.online.booleanValue : false,
+            paperStock: f.paperStock ? Number(f.paperStock.integerValue ?? f.paperStock.doubleValue ?? 50) : 50,
             updatedAt: Number(f.updatedAt?.integerValue || f.updatedAt?.doubleValue || 0),
             updatedBy: f.updatedBy?.stringValue || "cloud"
           };
@@ -10574,6 +10672,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
               username: { stringValue: String(st.username) },
               locked: { booleanValue: Boolean(st.locked) },
               online: { booleanValue: Boolean(st.online) },
+              paperStock: { integerValue: String(Math.max(0, Number.isFinite(Number(st.paperStock)) ? Math.round(Number(st.paperStock)) : 50)) },
               updatedAt: { integerValue: String(st.updatedAt) },
               updatedBy: { stringValue: String(st.updatedBy) }
             }
@@ -10596,63 +10695,197 @@ Terima kasih sudah berfoto di ${brandName}!`;
           await Promise.allSettled(tasks);
         };
 
+        const renderAdminNotifications = () => {
+          const listEl = document.getElementById("adminNotificationList");
+          const badgeEl = document.getElementById("adminNotifCountBadge");
+          if (!listEl) return;
+
+          const threshold = Number(state?.admin?.paperThreshold) || 10;
+          const activeBooths = BOOTH_IDS.map((bid) => ({ bid, ...boothStates[bid] })).filter((b) => b.online);
+          const notifs = [];
+
+          // 1. Peringatan kertas menipis per booth yang aktif
+          const lowPaperBooths = activeBooths.filter((b) => (Number.isFinite(Number(b.paperStock)) ? Number(b.paperStock) : 50) <= threshold);
+          if (lowPaperBooths.length > 0) {
+            lowPaperBooths.forEach((b) => {
+              const rem = Number.isFinite(Number(b.paperStock)) ? Number(b.paperStock) : 50;
+              notifs.push({
+                tone: "danger",
+                icon: "alert-triangle",
+                text: `Peringatan Kertas (${b.name}): sisa ${rem} lembar (batas minimal ${threshold} lbr). Segera isi ulang kertas!`
+              });
+            });
+          } else if (activeBooths.length > 0) {
+            notifs.push({
+              tone: "success",
+              icon: "printer",
+              text: `Stok kertas ${activeBooths.length} booth aktif dalam kondisi aman (di atas batas minimal ${threshold} lbr).`
+            });
+          } else if (Number(state?.admin?.paperStock) <= threshold) {
+            notifs.push({
+              tone: "danger",
+              icon: "alert-triangle",
+              text: `Peringatan Kertas: sisa ${state.admin.paperStock} lembar mencapai batas minimal (${threshold} lbr).`
+            });
+          }
+
+          // 2. Peringatan keamanan jika ada booth online yang sedang terbuka (unlocked)
+          const unlockedOnline = activeBooths.filter((b) => !b.locked);
+          if (unlockedOnline.length > 0) {
+            const names = unlockedOnline.map((b) => b.name).join(", ");
+            notifs.push({
+              tone: "warn",
+              icon: "unlock",
+              text: `${names} sedang TERBUKA (Unlocked). Jangan lupa kunci kembali setelah selesai pengaturan.`
+            });
+          }
+
+          // 3. Status perangkat booth online
+          if (activeBooths.length === 0) {
+            notifs.push({
+              tone: "neutral",
+              icon: "monitor-off",
+              text: "Belum ada perangkat booth yang online. Kartu kendali kunci muncul otomatis saat booth login."
+            });
+          } else {
+            notifs.push({
+              tone: "info",
+              icon: "radio",
+              text: `${activeBooths.length} perangkat aktif terhubung realtime: ${activeBooths.map((b) => b.name).join(", ")}.`
+            });
+          }
+
+          // 4. Status integrasi email relay
+          const cfg = state?.admin?.emailConfig || {};
+          const emailReady = (cfg.provider === "webhook" && cfg.webhookUrl) || (cfg.provider === "emailjs" && cfg.emailjsService);
+          notifs.push(
+            emailReady
+              ? { tone: "success", icon: "mail-check", text: "Email Relay otomatis aktif untuk pengiriman foto & GIF dari seluruh booth." }
+              : { tone: "warn", icon: "mail-warning", text: "Email Relay otomatis belum dikonfigurasi. Atur Webhook / EmailJS di Pengaturan Device." }
+          );
+
+          // 5. Status transaksi & voucher aktif
+          const txCount = Number(state?.admin?.totalTx) || 0;
+          const vCount = (state?.admin?.vouchers || []).length;
+          notifs.push({
+            tone: "info",
+            icon: "sparkles",
+            text: txCount > 0
+              ? `Tercatat ${txCount.toLocaleString("id-ID")} transaksi (${formatRp(state.admin.totalRevenue)}) • ${vCount} kode voucher aktif.`
+              : `Belum ada transaksi tercatat (Rp 0) • ${vCount} kode voucher siap digunakan.`
+          });
+
+          const toneCls = {
+            danger: "bg-rose-50 border-rose-200 text-rose-800",
+            warn: "bg-amber-50 border-amber-200 text-amber-900",
+            success: "bg-emerald-50 border-emerald-200 text-emerald-800",
+            info: "bg-indigo-50/80 border-indigo-200/80 text-indigo-900",
+            neutral: "bg-zinc-50 border-zinc-200 text-zinc-600"
+          };
+
+          listEl.innerHTML = notifs.map((n) => `
+            <div class="px-3 py-2 rounded-xl border text-[11.5px] font-semibold flex items-start gap-2 ${toneCls[n.tone] || toneCls.neutral}">
+              <i data-lucide="${n.icon}" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+              <span class="leading-snug">${n.text}</span>
+            </div>
+          `).join("");
+
+          if (badgeEl) {
+            const warnCount = notifs.filter((n) => n.tone === "danger" || n.tone === "warn").length;
+            badgeEl.textContent = warnCount > 0 ? `${warnCount} Peringatan` : `${notifs.length} Pemberitahuan`;
+            badgeEl.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+              warnCount > 0 ? "bg-rose-100 text-rose-700" : "bg-indigo-50 text-[#4c35f5]"
+            }`;
+          }
+          if (window.lucide) lucide.createIcons();
+        };
+        window.__snaperaRenderAdminNotifications = renderAdminNotifications;
+
         const renderAdminBoothCards = () => {
           const grid = document.getElementById("adminBoothControlGrid");
           if (!grid) return;
           grid.innerHTML = "";
-          BOOTH_IDS.forEach((bid) => {
-            const st = boothStates[bid];
-            const lastStr = st.updatedAt
-              ? new Date(st.updatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-              : "-";
-            const card = document.createElement("div");
-            card.className = "p-4 rounded-2xl bg-white/95 border border-zinc-200/80 flex flex-col justify-between gap-3 shadow-sm";
-            card.innerHTML = `
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-9 h-9 rounded-xl ${st.locked ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"} flex items-center justify-center shrink-0">
-                    <i data-lucide="${st.locked ? "lock" : "unlock"}" class="w-4 h-4"></i>
-                  </div>
-                  <div>
-                    <div class="font-display font-extrabold text-sm text-[#12121a] leading-tight">${st.name}</div>
-                    <div class="text-[10px] text-zinc-500 font-semibold mt-0.5">Akun: <code class="font-mono font-bold text-zinc-700">${bid}</code> • ${lastStr}</div>
-                  </div>
+          const threshold = Number(state?.admin?.paperThreshold) || 10;
+          const onlineIds = BOOTH_IDS.filter((bid) => boothStates[bid]?.online);
+
+          if (onlineIds.length === 0) {
+            grid.className = "grid grid-cols-1 gap-3";
+            grid.innerHTML = `
+              <div class="p-6 rounded-2xl border border-dashed border-zinc-300/90 bg-white/60 flex flex-col items-center justify-center text-center gap-2">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-[#4c35f5] flex items-center justify-center">
+                  <i data-lucide="monitor-off" class="w-5 h-5"></i>
                 </div>
-                <div class="flex flex-col items-end gap-1">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.online ? "bg-emerald-100 text-emerald-700" : "bg-zinc-100 text-zinc-500"}">
-                    ${st.online ? "● Online" : "○ Offline"}
-                  </span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.locked ? "bg-rose-100 text-rose-700" : "bg-indigo-100 text-indigo-700"}">
-                    ${st.locked ? "Terkunci" : "Terbuka"}
-                  </span>
-                </div>
+                <div class="text-xs font-extrabold text-zinc-700">Belum ada perangkat booth yang online</div>
+                <div class="text-[11px] text-zinc-500 max-w-md">Kendali kunci perangkat akan muncul otomatis di sini begitu Booth 1, Booth 2, atau Booth 3 login.</div>
               </div>
-              <button type="button" data-toggle-booth-lock="${bid}" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white shadow-sm transition active:scale-95 ${
-                st.locked ? "bg-emerald-600 hover:bg-emerald-700" : "bg-[#4c35f5] hover:bg-[#3f29e0]"
-              }">
-                ${st.locked ? `🔓 Buka Kunci ${st.name}` : `🔒 Kunci Kembali ${st.name}`}
-              </button>
             `;
-            const btn = card.querySelector(`[data-toggle-booth-lock="${bid}"]`);
-            btn.addEventListener("click", async () => {
-              btn.disabled = true;
-              btn.textContent = "Menyinkronkan Cloud...";
-              const nextLocked = !boothStates[bid].locked;
-              await persistBoothCloud(bid, { locked: nextLocked });
-              renderAdminBoothCards();
-              showToast(nextLocked ? `${st.name} berhasil DIKUNCI via Cloud.` : `Kunci ${st.name} berhasil DIBUKA via Cloud!`, "success");
+          } else {
+            grid.className = onlineIds.length === 1
+              ? "grid grid-cols-1 gap-3"
+              : onlineIds.length === 2
+                ? "grid grid-cols-1 md:grid-cols-2 gap-3"
+                : "grid grid-cols-1 md:grid-cols-3 gap-3";
+
+            onlineIds.forEach((bid) => {
+              const st = boothStates[bid];
+              const remPaper = Number.isFinite(Number(st.paperStock)) ? Number(st.paperStock) : 50;
+              const isLowPaper = remPaper <= threshold;
+              const lastStr = st.updatedAt
+                ? new Date(st.updatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+                : "-";
+              const card = document.createElement("div");
+              card.className = "p-4 rounded-2xl bg-white/95 border border-zinc-200/80 flex flex-col justify-between gap-3 shadow-sm";
+              card.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl ${st.locked ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"} flex items-center justify-center shrink-0">
+                      <i data-lucide="${st.locked ? "lock" : "unlock"}" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                      <div class="font-display font-extrabold text-sm text-[#12121a] leading-tight">${st.name}</div>
+                      <div class="text-[10px] text-zinc-500 font-semibold mt-0.5">Akun: <code class="font-mono font-bold text-zinc-700">${bid}</code> • ${lastStr}</div>
+                    </div>
+                  </div>
+                  <div class="flex flex-col items-end gap-1">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">● Online</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.locked ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"}">
+                      ${st.locked ? "Terkunci" : "Terbuka"}
+                    </span>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${
+                  isLowPaper
+                    ? "bg-rose-50 border border-rose-200 text-rose-700"
+                    : "bg-zinc-50 border border-zinc-200/80 text-zinc-700"
+                }">
+                  <span class="flex items-center gap-1.5 text-[11px] font-bold">
+                    <i data-lucide="${isLowPaper ? "alert-triangle" : "printer"}" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Sisa Kertas: <strong class="font-extrabold">${remPaper} lbr</strong></span>
+                  </span>
+                  ${isLowPaper ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold animate-pulse">Kertas Menipis!</span>` : `<span class="text-[10px] font-bold text-emerald-600">Aman</span>`}
+                </div>
+                <button type="button" data-toggle-booth-lock="${bid}" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white shadow-sm transition active:scale-95 ${
+                  st.locked ? "bg-emerald-600 hover:bg-emerald-700" : "bg-[#4c35f5] hover:bg-[#3f29e0]"
+                }">
+                  ${st.locked ? `🔓 Buka Kunci ${st.name}` : `🔒 Kunci Kembali ${st.name}`}
+                </button>
+              `;
+              const btn = card.querySelector(`[data-toggle-booth-lock="${bid}"]`);
+              btn.addEventListener("click", async () => {
+                btn.disabled = true;
+                btn.textContent = "Menyinkronkan Cloud...";
+                const nextLocked = !boothStates[bid].locked;
+                await persistBoothCloud(bid, { locked: nextLocked });
+                renderAdminBoothCards();
+                showToast(nextLocked ? `${st.name} berhasil DIKUNCI via Cloud.` : `Kunci ${st.name} berhasil DIBUKA via Cloud!`, "success");
+              });
+              grid.appendChild(card);
             });
-            grid.appendChild(card);
-          });
+          }
+          renderAdminNotifications();
 
           const activeBooths = BOOTH_IDS.map((bid) => ({ bid, ...boothStates[bid] })).filter((b) => b.online);
-          const summaryEl = document.getElementById("adminBoothOnlineSummary");
-          if (summaryEl) {
-            summaryEl.textContent = `${activeBooths.length} / ${BOOTH_IDS.length} Booth Online`;
-            summaryEl.className = `px-3 py-1 rounded-full text-[11px] font-extrabold ${
-              activeBooths.length > 0 ? "bg-emerald-50 text-emerald-700" : "bg-indigo-50 text-[#4c35f5]"
-            }`;
-          }
+
 
           const topBarEl = document.getElementById("adminTopActiveBooths");
           if (topBarEl) {
@@ -10685,7 +10918,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                     <div class="min-w-0">
                       <div class="text-xs font-extrabold text-emerald-950 truncate">${b.name}</div>
-                      <div class="text-[10px] font-semibold text-emerald-700/80 truncate">${b.bid} • ${t}</div>
+                      <div class="text-[10px] font-semibold text-emerald-700/80 truncate">${b.bid} • ${Number.isFinite(Number(b.paperStock)) ? b.paperStock : 50} lbr • ${t}</div>
                     </div>
                   </div>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${b.locked ? "bg-rose-100 text-rose-700" : "bg-indigo-100 text-indigo-700"}">${b.locked ? "Terkunci" : "Terbuka"}</span>
@@ -10815,6 +11048,59 @@ Terima kasih sudah berfoto di ${brandName}!`;
         if (adminSignOutBtn) adminSignOutBtn.addEventListener("click", performSignOut);
         const adminSignOutMobileBtn = document.getElementById("btnAdminSignOutMobile");
         if (adminSignOutMobileBtn) adminSignOutMobileBtn.addEventListener("click", performSignOut);
+
+        // Per-booth paper helpers exposed to print & settings handlers
+        window.__snaperaGetActiveBoothPaper = () => {
+          const b = getActiveBoothState();
+          return b ? (Number.isFinite(Number(b.paperStock)) ? b.paperStock : 50) : state.admin.paperStock;
+        };
+        window.__snaperaUpdateActiveBoothPaper = (val, isAbsolute = false) => {
+          const bid = window.__snaperaAuthSession?.boothId;
+          if (!bid || !boothStates[bid]) return;
+          const cur = Number.isFinite(Number(boothStates[bid].paperStock)) ? Number(boothStates[bid].paperStock) : 50;
+          const next = Math.max(0, isAbsolute ? Math.round(Number(val) || 0) : cur + Math.round(Number(val) || 0));
+          persistBoothCloud(bid, { paperStock: next }).then(() => {
+            renderAdminBoothCards();
+            const topPaper = document.getElementById("adminTopPaperPill");
+            if (topPaper && window.__snaperaAuthSession?.role === "booth") {
+              topPaper.textContent = `Kertas: ${next} lbr`;
+            }
+          });
+        };
+
+        // Desktop Collapsible Sidebar Toggle (Icons-Only + Square 'sn' Logo)
+        const adminSidebarEl = document.getElementById("adminSidebar");
+        const btnToggleSidebar = document.getElementById("btnToggleAdminSidebar");
+        const applySidebarCollapseState = (collapsed) => {
+          if (!adminSidebarEl) return;
+          adminSidebarEl.classList.toggle("sidebar-collapsed", collapsed);
+          if (btnToggleSidebar) {
+            btnToggleSidebar.innerHTML = `<i data-lucide="${collapsed ? "panel-left-open" : "panel-left-close"}" class="w-4 h-4"></i>`;
+            if (window.lucide) lucide.createIcons();
+          }
+          try { localStorage.setItem("snapera_admin_sidebar_collapsed", collapsed ? "1" : "0"); } catch (_) {}
+        };
+        if (btnToggleSidebar) {
+          try {
+            if (localStorage.getItem("snapera_admin_sidebar_collapsed") === "1") applySidebarCollapseState(true);
+          } catch (_) {}
+          btnToggleSidebar.addEventListener("click", () => {
+            applySidebarCollapseState(!adminSidebarEl.classList.contains("sidebar-collapsed"));
+          });
+        }
+
+        // Keep mobile sticky template category bar pinned pixel-accurately below mobile top menu
+        const syncMobileHeaderHeight = () => {
+          if (!adminSidebarEl) return;
+          const h = window.innerWidth < 1024 ? Math.ceil(adminSidebarEl.getBoundingClientRect().height) : 0;
+          document.documentElement.style.setProperty("--admin-mobile-header-h", `${h}px`);
+        };
+        window.__snaperaSyncMobileHeaderHeight = syncMobileHeaderHeight;
+        if (adminSidebarEl && typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(syncMobileHeaderHeight).observe(adminSidebarEl);
+        }
+        window.addEventListener("resize", syncMobileHeaderHeight);
+        syncMobileHeaderHeight();
 
         window.addEventListener("contextmenu", (e) => {
           if (isBoothLockedNow()) e.preventDefault();

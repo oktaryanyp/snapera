@@ -100,12 +100,50 @@
     body.auth-unauthenticated #kioskAppWrapper,
     body.auth-unauthenticated #adminAppWrapper { display: none !important; }
     body.auth-authenticated #authLoginGate { display: none !important; }
-    body.role-booth #btnAdminLock { display: none !important; }
+    body.role-booth.booth-locked #btnAdminLock { display: none !important; }
+    body.role-booth.booth-unlocked #btnAdminLock { display: inline-flex !important; }
     body.role-booth.booth-locked #btnKioskLogout { display: none !important; }
     body.role-booth.booth-locked #toastContainer { display: none !important; visibility: hidden !important; pointer-events: none !important; }
     body.role-booth.booth-locked { user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
     body.role-booth.booth-unlocked #btnKioskLogout { display: inline-flex !important; }
     body.role-admin #btnKioskLogout { display: inline-flex !important; }
+
+    /* Booth Account Restricted Access: Device Settings Only (No Finance/Security/Admin) */
+    body.role-booth .admin-nav-btn:not([data-admin-page="settings"]) { display: none !important; }
+    body.role-booth #adminSidebar nav { display: flex; }
+    body.role-booth .sd-tab[data-sd-tab="branding"],
+    body.role-booth .sd-tab[data-sd-tab="email"],
+    body.role-booth #btnResetAllSettings,
+    body.role-booth #adminTopActiveBooths { display: none !important; }
+
+    /* Desktop Collapsible Sidebar (Normal = Ribbon Logo, Minimized = Square 'sn' Logo + Icons Only) */
+    @media (min-width: 1024px) {
+      #adminSidebar { transition: width 0.22s ease; }
+      #adminSidebar.sidebar-collapsed { width: 78px !important; padding-left: 0.65rem; padding-right: 0.65rem; }
+      #adminSidebar.sidebar-collapsed .sidebar-expanded-logo { display: none !important; }
+      #adminSidebar.sidebar-collapsed .sidebar-mini-logo { display: flex !important; }
+      #adminSidebar.sidebar-collapsed .sidebar-header-row { flex-direction: column; gap: 0.65rem; padding-left: 0; padding-right: 0; align-items: center; }
+      #adminSidebar.sidebar-collapsed .sidebar-label { display: none !important; }
+      #adminSidebar.sidebar-collapsed .admin-nav-btn { justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; }
+      #adminSidebar.sidebar-collapsed .sidebar-footer-btn { padding-left: 0 !important; padding-right: 0 !important; justify-content: center !important; }
+    }
+
+    /* Sticky Mobile Template Category Bar right under top mobile menu */
+    #tplStickyCategoryBar {
+      position: sticky;
+      top: var(--admin-mobile-header-h, 88px);
+      z-index: 30;
+    }
+    @media (min-width: 1024px) {
+      #tplStickyCategoryBar {
+        top: 0;
+      }
+    }
+
+    /* Prevent iOS Safari zoom on mobile login inputs */
+    @media (max-width: 767px) {
+      .auth-clean-input { font-size: 16px !important; padding: 11px 14px; }
+    }
     html.qr-session-mode #boothFullscreenGuard { display: none !important; }
 
     /* Split-Card Login UI */

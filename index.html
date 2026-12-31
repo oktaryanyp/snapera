@@ -49,30 +49,30 @@
   <!-- ========================================================= -->
   <!-- INITIAL DEVICE LOGIN GATE (REAL AUTH + CLOUD LOCK SYNC)   -->
   <!-- ========================================================= -->
-  <section id="authLoginGate" class="fixed inset-0 z-[65] flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto">
-    <div id="authLoginCard" class="auth-login-shell w-full max-w-[920px] p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-0 min-h-[540px]">
-      <!-- LEFT PANEL: Dreamy Gradient Showcase -->
-      <div class="auth-mesh-panel md:col-span-6 p-7 sm:p-9 flex flex-col justify-between min-h-[220px] md:min-h-[520px] text-white">
+  <section id="authLoginGate" class="fixed inset-0 z-[65] flex flex-col items-center justify-start md:justify-center p-3.5 sm:p-6 md:p-8 overflow-y-auto">
+    <div id="authLoginCard" class="auth-login-shell w-full max-w-[430px] md:max-w-[920px] my-auto p-2.5 sm:p-3.5 md:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-0 md:min-h-[540px]">
+      <!-- LEFT PANEL: Dreamy Gradient Showcase (Compact Banner on Mobile, Tall Showcase on Desktop) -->
+      <div class="auth-mesh-panel md:col-span-6 px-5 py-4 sm:p-7 md:p-9 flex flex-col justify-between min-h-[128px] sm:min-h-[156px] md:min-h-[520px] text-white">
         <div class="flex items-start gap-1" aria-hidden="true">
-          <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-sm">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 md:w-11 md:h-11 drop-shadow-sm">
             <path d="M32 2C34.2 21.5 42.5 29.8 62 32C42.5 34.2 34.2 42.5 32 62C29.8 42.5 21.5 34.2 2 32C21.5 29.8 29.8 21.5 32 2Z" fill="#FFFFFF"/>
           </svg>
-          <svg width="16" height="16" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="mt-0.5 opacity-90">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 md:w-4 md:h-4 mt-0.5 opacity-90">
             <path d="M32 2C34.8 22 42 29.2 62 32C42 34.8 34.8 42 32 62C29.2 42 22 34.8 2 32C22 29.2 29.2 22 32 2Z" fill="#FFFFFF"/>
           </svg>
         </div>
-        <div class="mt-8 md:mt-0 max-w-[290px]">
-          <p class="text-[13px] font-medium text-white/85 mb-2.5 tracking-wide">Self-Photo Studio</p>
-          <h2 class="font-display font-bold text-[24px] sm:text-[27px] leading-[1.22] text-white">
+        <div class="mt-3 md:mt-0 max-w-[290px]">
+          <p class="text-[11px] md:text-[13px] font-medium text-white/85 mb-1 md:mb-2.5 tracking-wide">Self-Photo Studio</p>
+          <h2 class="font-display font-bold text-[18px] sm:text-[21px] md:text-[27px] leading-[1.24] text-white">
             Akses perangkat photobooth snapera dengan mudah &amp; aman
           </h2>
         </div>
       </div>
 
       <!-- RIGHT PANEL: Clean White Login Form -->
-      <div class="md:col-span-6 px-5 py-6 sm:px-11 sm:py-10 flex flex-col justify-center">
+      <div class="md:col-span-6 px-3.5 py-4 sm:px-8 sm:py-7 md:px-11 md:py-10 flex flex-col justify-center">
         <div class="w-full max-w-[330px] mx-auto flex flex-col">
-          <div class="auth-ribbon-form mb-4" aria-label="snapera">
+          <div class="auth-ribbon-form max-w-[220px] md:max-w-full mx-auto w-full mb-3 md:mb-4" aria-label="snapera">
             <svg viewBox="-56 28 1456 254" preserveAspectRatio="xMidYMid meet" class="w-full h-auto block overflow-visible" role="img" aria-label="snapera">
               <path class="auth-ribbon-path-indigo" d="M -40.0 149.0 C -35.9 148.9 -23.5 148.3 -15.2 148.2 C -7.0 148.2 1.2 148.4 9.4 148.6 C 17.6 148.8 25.8 149.1 34.0 149.3 C 42.2 149.6 50.4 149.8 58.6 149.8 C 66.8 149.8 75.1 149.7 83.4 149.4 C 91.6 149.1 99.9 148.3 108.2 148.1 C 116.4 147.9 124.7 147.6 132.8 148.4 C 140.9 149.1 148.9 151.2 157.0 152.7 C 165.0 154.2 172.9 156.8 181.0 157.4 C 189.1 158.0 197.4 157.4 205.4 156.0 C 213.5 154.6 221.6 152.1 229.3 149.1 C 237.0 146.0 244.7 142.1 251.7 137.7 C 258.7 133.3 265.4 128.3 271.5 122.9 C 277.5 117.6 282.6 111.8 288.0 105.8 C 293.3 99.7 298.5 93.3 303.5 86.5 C 308.6 79.7 318.4 71.0 318.4 64.8 C 318.3 58.6 308.0 48.4 303.4 49.2 C 298.8 50.1 291.9 62.6 290.8 69.9 C 289.7 77.2 293.5 85.6 296.9 93.2 C 300.2 100.7 306.5 108.0 311.0 115.1 C 315.5 122.3 320.5 128.5 323.9 135.8 C 327.3 143.1 330.9 151.2 331.4 159.2 C 331.9 167.2 331.0 177.0 326.9 183.6 C 322.7 190.1 314.3 196.8 306.7 198.4 C 299.2 200.0 287.2 197.3 281.6 193.0 C 276.0 188.7 271.8 179.1 273.2 172.6 C 274.5 166.1 282.8 157.8 289.7 153.9 C 296.5 150.0 306.3 151.0 314.4 149.0 C 322.6 146.9 331.2 144.8 338.8 141.7 C 346.3 138.7 353.3 135.1 359.7 130.7 C 366.2 126.2 371.5 122.2 377.2 115.3 C 382.9 108.4 389.7 95.4 393.9 89.3 C 398.1 83.3 401.9 76.1 402.3 79.0 C 402.6 82.0 398.1 98.3 396.0 107.0 C 393.9 115.7 391.8 123.3 389.9 131.3 C 388.0 139.2 386.4 146.1 384.5 154.6 C 382.6 163.1 379.2 179.1 378.5 182.4 C 377.9 185.6 378.8 181.0 380.7 174.2 C 382.5 167.5 386.4 151.4 389.5 142.1 C 392.7 132.8 395.7 125.5 399.4 118.5 C 403.2 111.4 406.7 105.7 411.9 99.8 C 417.0 93.9 423.1 86.5 430.3 83.0 C 437.5 79.4 449.4 75.5 455.0 78.5 C 460.7 81.5 463.2 93.2 464.1 101.0 C 465.0 108.8 462.4 117.0 460.4 125.1 C 458.4 133.2 453.3 141.2 451.8 149.4 C 450.3 157.5 447.8 168.0 451.3 174.0 C 454.8 179.9 466.0 185.3 473.0 184.9 C 480.1 184.5 487.8 177.3 493.6 171.6 C 499.3 165.8 503.6 157.6 507.7 150.4 C 511.9 143.2 514.9 135.6 518.6 128.3 C 522.4 121.1 525.6 113.7 530.3 107.0 C 534.9 100.3 539.9 93.0 546.6 88.2 C 553.3 83.4 563.0 78.0 570.2 78.4 C 577.5 78.8 589.5 90.5 589.9 90.7 C 590.4 91.0 579.8 80.9 572.9 79.6 C 566.0 78.4 555.3 79.3 548.3 83.2 C 541.3 87.0 535.7 95.8 531.0 102.6 C 526.3 109.5 523.0 116.6 519.9 124.2 C 516.8 131.9 513.0 140.5 512.5 148.5 C 512.0 156.6 512.7 166.5 516.8 172.7 C 521.0 178.9 529.9 185.2 537.2 185.8 C 544.5 186.4 554.2 181.3 560.7 176.4 C 567.3 171.6 572.2 163.6 576.5 156.7 C 580.8 149.8 583.5 142.3 586.5 135.0 C 589.5 127.7 591.9 121.2 594.3 112.9 C 596.8 104.6 600.2 88.6 601.1 85.0 C 602.1 81.5 601.4 84.9 599.8 91.5 C 598.3 98.0 594.3 115.0 592.1 124.4 C 589.9 133.7 587.3 139.4 586.6 147.5 C 585.9 155.6 584.6 167.1 587.8 173.1 C 590.9 179.1 598.7 184.4 605.2 183.5 C 611.7 182.6 621.4 174.0 626.7 167.8 C 632.1 161.5 634.0 153.2 637.2 146.0 C 640.4 138.8 643.0 132.7 645.9 124.6 C 648.9 116.5 652.5 105.1 654.9 97.5 C 657.2 89.8 660.0 78.7 660.1 78.6 C 660.2 78.5 657.6 88.3 655.6 96.9 C 653.5 105.6 649.8 120.7 647.6 130.7 C 645.5 140.7 644.1 149.0 642.5 156.8 C 640.9 164.7 640.0 170.4 637.8 178.0 C 635.7 185.6 632.9 193.1 629.5 202.3 C 626.0 211.5 619.7 224.0 616.9 233.2 C 614.1 242.5 610.8 253.4 612.5 258.0 C 614.2 262.6 623.4 263.8 627.0 260.8 C 630.6 257.7 632.7 248.4 633.9 239.6 C 635.0 230.9 633.5 218.2 633.9 208.2 C 634.3 198.3 634.8 188.5 636.2 179.9 C 637.7 171.2 640.1 164.0 642.5 156.6 C 645.0 149.1 647.8 142.2 650.8 134.9 C 653.8 127.6 656.4 120.0 660.4 112.7 C 664.4 105.5 668.8 97.0 674.7 91.3 C 680.7 85.6 688.6 79.3 696.1 78.5 C 703.6 77.7 713.9 81.8 719.8 86.5 C 725.7 91.1 729.7 99.0 731.5 106.5 C 733.2 114.0 732.0 123.1 730.3 131.4 C 728.7 139.7 725.4 148.9 721.6 156.4 C 717.8 163.8 714.0 171.8 707.4 176.0 C 700.8 180.1 686.9 184.0 681.9 181.3 C 676.9 178.6 674.5 165.2 677.4 159.9 C 680.2 154.6 691.0 151.6 699.0 149.6 C 707.0 147.7 716.9 149.0 725.3 148.2 C 733.8 147.4 741.8 146.3 749.8 144.7 C 757.7 143.1 765.3 141.1 772.9 138.6 C 780.5 136.0 788.0 133.1 795.4 129.5 C 802.9 125.9 811.5 122.5 817.6 117.0 C 823.8 111.5 830.9 103.6 832.3 96.4 C 833.7 89.2 831.2 77.0 826.0 74.0 C 820.8 71.1 807.8 75.1 800.9 78.8 C 794.0 82.5 788.4 89.2 784.6 96.0 C 780.8 102.9 779.1 111.5 778.2 119.9 C 777.2 128.4 777.4 138.3 778.7 146.8 C 780.0 155.3 781.6 164.9 786.2 170.9 C 790.7 176.9 798.5 181.2 806.0 182.7 C 813.5 184.2 823.6 182.7 831.2 180.1 C 838.8 177.5 845.7 172.4 851.7 166.8 C 857.8 161.3 862.9 154.0 867.6 147.0 C 872.3 140.0 876.2 131.9 879.9 124.7 C 883.6 117.5 886.7 110.9 889.7 103.6 C 892.7 96.3 895.7 89.4 897.7 81.0 C 899.6 72.6 904.2 57.9 901.3 53.2 C 898.3 48.5 882.7 48.8 880.0 52.8 C 877.3 56.8 880.6 71.4 884.8 77.0 C 889.0 82.7 897.6 84.7 905.5 86.8 C 913.3 88.8 924.9 87.1 932.2 89.3 C 939.5 91.5 948.0 94.1 949.3 100.1 C 950.5 106.2 943.2 117.6 939.7 125.6 C 936.2 133.7 930.1 140.2 928.1 148.2 C 926.1 156.1 924.9 167.8 927.7 173.5 C 930.6 179.3 938.8 183.8 945.4 182.5 C 952.0 181.3 961.5 172.2 967.4 166.1 C 973.3 160.0 976.8 153.0 980.6 146.0 C 984.4 139.0 986.5 131.6 990.1 124.1 C 993.6 116.6 996.9 108.1 1001.7 101.2 C 1006.6 94.3 1012.3 86.4 1019.1 82.6 C 1025.9 78.8 1035.6 77.6 1042.7 78.5 C 1049.8 79.4 1062.7 88.1 1061.6 88.1 C 1060.5 88.1 1044.1 78.2 1036.1 78.3 C 1028.2 78.5 1020.1 84.0 1013.9 89.1 C 1007.6 94.1 1002.9 101.5 998.6 108.5 C 994.3 115.5 990.5 123.2 988.0 131.1 C 985.4 139.0 982.3 148.2 983.1 156.1 C 983.9 164.0 987.4 173.8 992.9 178.6 C 998.4 183.4 1008.4 186.1 1015.9 185.0 C 1023.4 183.8 1031.9 177.4 1037.8 171.7 C 1043.8 166.0 1047.8 157.9 1051.6 150.8 C 1055.4 143.8 1058.1 136.8 1060.6 129.2 C 1063.2 121.6 1065.4 113.4 1067.0 105.3 C 1068.5 97.2 1070.2 81.4 1070.0 80.7 C 1069.7 80.1 1067.5 92.8 1065.5 101.4 C 1063.4 110.0 1059.7 123.6 1057.7 132.6 C 1055.8 141.5 1053.3 147.1 1053.7 154.9 C 1054.2 162.6 1055.8 174.3 1060.5 179.0 C 1065.2 183.7 1074.2 184.4 1081.9 183.3 C 1089.5 182.2 1098.8 176.3 1106.4 172.3 C 1114.1 168.3 1120.7 163.2 1127.8 159.3 C 1134.9 155.3 1141.5 151.1 1149.0 148.6 C 1156.6 146.2 1164.9 144.5 1173.0 144.5 C 1181.1 144.4 1189.5 146.9 1197.6 148.3 C 1205.7 149.7 1213.5 151.8 1221.5 152.8 C 1229.5 153.7 1237.7 154.0 1245.9 154.0 C 1254.1 154.0 1262.4 153.5 1270.7 152.9 C 1279.0 152.4 1287.3 151.5 1295.6 150.8 C 1304.0 150.1 1312.3 149.2 1320.6 148.6 C 1328.9 148.1 1337.2 147.6 1345.4 147.6 C 1353.7 147.7 1363.5 148.3 1369.9 148.8 C 1376.4 149.4 1381.6 150.7 1384.0 151.0" />
             </svg>
@@ -816,17 +816,30 @@
   <!-- FULL ADMIN CONSOLE (SNAPERA — CLEAN, ZERO DUPLICATES)     -->
   <!-- ========================================================= -->
   <div id="adminAppWrapper" class="hidden min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden w-full flex-col lg:flex-row">
-    <!-- Left Sidebar (Desktop) / Slim Minimalist Icon Bar (Mobile) -->
-    <aside class="sticky top-0 z-40 w-full lg:static lg:w-64 bg-gradient-to-b from-[#1a1252] via-[#150f42] to-[#110c36] backdrop-blur-xl text-white flex flex-col justify-between px-3 py-2 lg:p-4 shrink-0 lg:h-[100dvh] lg:overflow-y-auto shadow-xl lg:shadow-2xl">
+    <!-- Left Sidebar (Desktop Collapsible) / Slim Minimalist Icon Bar (Mobile) -->
+    <aside id="adminSidebar" class="sticky top-0 z-40 w-full lg:static lg:w-64 bg-gradient-to-b from-[#1a1252] via-[#150f42] to-[#110c36] backdrop-blur-xl text-white flex flex-col justify-between px-3 py-2 lg:p-4 shrink-0 lg:h-[100dvh] lg:overflow-y-auto shadow-xl lg:shadow-2xl">
       <div>
-        <div class="flex items-center justify-between px-1 pb-2 lg:px-2 lg:pt-2 lg:pb-5">
-          <div class="flex items-center gap-2 lg:gap-2.5">
-            <div class="w-7 h-7 lg:w-9 lg:h-9 rounded-xl lg:rounded-2xl bg-gradient-to-br from-[#4b33f5] to-[#7c5cff] flex items-center justify-center font-display font-extrabold text-xs lg:text-sm text-white shadow-lg shadow-indigo-500/30">sn</div>
-            <div>
-              <div id="adminSidebarBrand" class="font-display font-extrabold text-base lg:text-lg tracking-tight leading-none lowercase">snapera</div>
-              <div class="hidden lg:block text-[10px] text-indigo-200/75 font-semibold mt-0.5">Cloud Admin Console</div>
+        <div class="sidebar-header-row flex items-center justify-between px-1 pb-2 lg:px-1.5 lg:pt-1.5 lg:pb-5">
+          <!-- Expanded / Mobile Brand: Front-Page Ribbon Logo Only (Zero Double Logo) -->
+          <div class="sidebar-expanded-logo flex flex-col items-start min-w-0">
+            <div class="w-[104px] lg:w-[132px] leading-none" aria-label="snapera">
+              <svg viewBox="220 35 900 238" preserveAspectRatio="xMinYMid meet" class="w-full h-auto block overflow-visible" role="img" aria-label="snapera">
+                <path fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M -40.0 149.0 C -35.9 148.9 -23.5 148.3 -15.2 148.2 C -7.0 148.2 1.2 148.4 9.4 148.6 C 17.6 148.8 25.8 149.1 34.0 149.3 C 42.2 149.6 50.4 149.8 58.6 149.8 C 66.8 149.8 75.1 149.7 83.4 149.4 C 91.6 149.1 99.9 148.3 108.2 148.1 C 116.4 147.9 124.7 147.6 132.8 148.4 C 140.9 149.1 148.9 151.2 157.0 152.7 C 165.0 154.2 172.9 156.8 181.0 157.4 C 189.1 158.0 197.4 157.4 205.4 156.0 C 213.5 154.6 221.6 152.1 229.3 149.1 C 237.0 146.0 244.7 142.1 251.7 137.7 C 258.7 133.3 265.4 128.3 271.5 122.9 C 277.5 117.6 282.6 111.8 288.0 105.8 C 293.3 99.7 298.5 93.3 303.5 86.5 C 308.6 79.7 318.4 71.0 318.4 64.8 C 318.3 58.6 308.0 48.4 303.4 49.2 C 298.8 50.1 291.9 62.6 290.8 69.9 C 289.7 77.2 293.5 85.6 296.9 93.2 C 300.2 100.7 306.5 108.0 311.0 115.1 C 315.5 122.3 320.5 128.5 323.9 135.8 C 327.3 143.1 330.9 151.2 331.4 159.2 C 331.9 167.2 331.0 177.0 326.9 183.6 C 322.7 190.1 314.3 196.8 306.7 198.4 C 299.2 200.0 287.2 197.3 281.6 193.0 C 276.0 188.7 271.8 179.1 273.2 172.6 C 274.5 166.1 282.8 157.8 289.7 153.9 C 296.5 150.0 306.3 151.0 314.4 149.0 C 322.6 146.9 331.2 144.8 338.8 141.7 C 346.3 138.7 353.3 135.1 359.7 130.7 C 366.2 126.2 371.5 122.2 377.2 115.3 C 382.9 108.4 389.7 95.4 393.9 89.3 C 398.1 83.3 401.9 76.1 402.3 79.0 C 402.6 82.0 398.1 98.3 396.0 107.0 C 393.9 115.7 391.8 123.3 389.9 131.3 C 388.0 139.2 386.4 146.1 384.5 154.6 C 382.6 163.1 379.2 179.1 378.5 182.4 C 377.9 185.6 378.8 181.0 380.7 174.2 C 382.5 167.5 386.4 151.4 389.5 142.1 C 392.7 132.8 395.7 125.5 399.4 118.5 C 403.2 111.4 406.7 105.7 411.9 99.8 C 417.0 93.9 423.1 86.5 430.3 83.0 C 437.5 79.4 449.4 75.5 455.0 78.5 C 460.7 81.5 463.2 93.2 464.1 101.0 C 465.0 108.8 462.4 117.0 460.4 125.1 C 458.4 133.2 453.3 141.2 451.8 149.4 C 450.3 157.5 447.8 168.0 451.3 174.0 C 454.8 179.9 466.0 185.3 473.0 184.9 C 480.1 184.5 487.8 177.3 493.6 171.6 C 499.3 165.8 503.6 157.6 507.7 150.4 C 511.9 143.2 514.9 135.6 518.6 128.3 C 522.4 121.1 525.6 113.7 530.3 107.0 C 534.9 100.3 539.9 93.0 546.6 88.2 C 553.3 83.4 563.0 78.0 570.2 78.4 C 577.5 78.8 589.5 90.5 589.9 90.7 C 590.4 91.0 579.8 80.9 572.9 79.6 C 566.0 78.4 555.3 79.3 548.3 83.2 C 541.3 87.0 535.7 95.8 531.0 102.6 C 526.3 109.5 523.0 116.6 519.9 124.2 C 516.8 131.9 513.0 140.5 512.5 148.5 C 512.0 156.6 512.7 166.5 516.8 172.7 C 521.0 178.9 529.9 185.2 537.2 185.8 C 544.5 186.4 554.2 181.3 560.7 176.4 C 567.3 171.6 572.2 163.6 576.5 156.7 C 580.8 149.8 583.5 142.3 586.5 135.0 C 589.5 127.7 591.9 121.2 594.3 112.9 C 596.8 104.6 600.2 88.6 601.1 85.0 C 602.1 81.5 601.4 84.9 599.8 91.5 C 598.3 98.0 594.3 115.0 592.1 124.4 C 589.9 133.7 587.3 139.4 586.6 147.5 C 585.9 155.6 584.6 167.1 587.8 173.1 C 590.9 179.1 598.7 184.4 605.2 183.5 C 611.7 182.6 621.4 174.0 626.7 167.8 C 632.1 161.5 634.0 153.2 637.2 146.0 C 640.4 138.8 643.0 132.7 645.9 124.6 C 648.9 116.5 652.5 105.1 654.9 97.5 C 657.2 89.8 660.0 78.7 660.1 78.6 C 660.2 78.5 657.6 88.3 655.6 96.9 C 653.5 105.6 649.8 120.7 647.6 130.7 C 645.5 140.7 644.1 149.0 642.5 156.8 C 640.9 164.7 640.0 170.4 637.8 178.0 C 635.7 185.6 632.9 193.1 629.5 202.3 C 626.0 211.5 619.7 224.0 616.9 233.2 C 614.1 242.5 610.8 253.4 612.5 258.0 C 614.2 262.6 623.4 263.8 627.0 260.8 C 630.6 257.7 632.7 248.4 633.9 239.6 C 635.0 230.9 633.5 218.2 633.9 208.2 C 634.3 198.3 634.8 188.5 636.2 179.9 C 637.7 171.2 640.1 164.0 642.5 156.6 C 645.0 149.1 647.8 142.2 650.8 134.9 C 653.8 127.6 656.4 120.0 660.4 112.7 C 664.4 105.5 668.8 97.0 674.7 91.3 C 680.7 85.6 688.6 79.3 696.1 78.5 C 703.6 77.7 713.9 81.8 719.8 86.5 C 725.7 91.1 729.7 99.0 731.5 106.5 C 733.2 114.0 732.0 123.1 730.3 131.4 C 728.7 139.7 725.4 148.9 721.6 156.4 C 717.8 163.8 714.0 171.8 707.4 176.0 C 700.8 180.1 686.9 184.0 681.9 181.3 C 676.9 178.6 674.5 165.2 677.4 159.9 C 680.2 154.6 691.0 151.6 699.0 149.6 C 707.0 147.7 716.9 149.0 725.3 148.2 C 733.8 147.4 741.8 146.3 749.8 144.7 C 757.7 143.1 765.3 141.1 772.9 138.6 C 780.5 136.0 788.0 133.1 795.4 129.5 C 802.9 125.9 811.5 122.5 817.6 117.0 C 823.8 111.5 830.9 103.6 832.3 96.4 C 833.7 89.2 831.2 77.0 826.0 74.0 C 820.8 71.1 807.8 75.1 800.9 78.8 C 794.0 82.5 788.4 89.2 784.6 96.0 C 780.8 102.9 779.1 111.5 778.2 119.9 C 777.2 128.4 777.4 138.3 778.7 146.8 C 780.0 155.3 781.6 164.9 786.2 170.9 C 790.7 176.9 798.5 181.2 806.0 182.7 C 813.5 184.2 823.6 182.7 831.2 180.1 C 838.8 177.5 845.7 172.4 851.7 166.8 C 857.8 161.3 862.9 154.0 867.6 147.0 C 872.3 140.0 876.2 131.9 879.9 124.7 C 883.6 117.5 886.7 110.9 889.7 103.6 C 892.7 96.3 895.7 89.4 897.7 81.0 C 899.6 72.6 904.2 57.9 901.3 53.2 C 898.3 48.5 882.7 48.8 880.0 52.8 C 877.3 56.8 880.6 71.4 884.8 77.0 C 889.0 82.7 897.6 84.7 905.5 86.8 C 913.3 88.8 924.9 87.1 932.2 89.3 C 939.5 91.5 948.0 94.1 949.3 100.1 C 950.5 106.2 943.2 117.6 939.7 125.6 C 936.2 133.7 930.1 140.2 928.1 148.2 C 926.1 156.1 924.9 167.8 927.7 173.5 C 930.6 179.3 938.8 183.8 945.4 182.5 C 952.0 181.3 961.5 172.2 967.4 166.1 C 973.3 160.0 976.8 153.0 980.6 146.0 C 984.4 139.0 986.5 131.6 990.1 124.1 C 993.6 116.6 996.9 108.1 1001.7 101.2 C 1006.6 94.3 1012.3 86.4 1019.1 82.6 C 1025.9 78.8 1035.6 77.6 1042.7 78.5 C 1049.8 79.4 1062.7 88.1 1061.6 88.1 C 1060.5 88.1 1044.1 78.2 1036.1 78.3 C 1028.2 78.5 1020.1 84.0 1013.9 89.1 C 1007.6 94.1 1002.9 101.5 998.6 108.5 C 994.3 115.5 990.5 123.2 988.0 131.1 C 985.4 139.0 982.3 148.2 983.1 156.1 C 983.9 164.0 987.4 173.8 992.9 178.6 C 998.4 183.4 1008.4 186.1 1015.9 185.0 C 1023.4 183.8 1031.9 177.4 1037.8 171.7 C 1043.8 166.0 1047.8 157.9 1051.6 150.8 C 1055.4 143.8 1058.1 136.8 1060.6 129.2 C 1063.2 121.6 1065.4 113.4 1067.0 105.3 C 1068.5 97.2 1070.2 81.4 1070.0 80.7 C 1069.7 80.1 1067.5 92.8 1065.5 101.4 C 1063.4 110.0 1059.7 123.6 1057.7 132.6 C 1055.8 141.5 1053.3 147.1 1053.7 154.9 C 1054.2 162.6 1055.8 174.3 1060.5 179.0 C 1065.2 183.7 1074.2 184.4 1081.9 183.3 C 1089.5 182.2 1098.8 176.3 1106.4 172.3 C 1114.1 168.3 1120.7 163.2 1127.8 159.3 C 1134.9 155.3 1141.5 151.1 1149.0 148.6 C 1156.6 146.2 1164.9 144.5 1173.0 144.5 C 1181.1 144.4 1189.5 146.9 1197.6 148.3 C 1205.7 149.7 1213.5 151.8 1221.5 152.8 C 1229.5 153.7 1237.7 154.0 1245.9 154.0 C 1254.1 154.0 1262.4 153.5 1270.7 152.9 C 1279.0 152.4 1287.3 151.5 1295.6 150.8 C 1304.0 150.1 1312.3 149.2 1320.6 148.6 C 1328.9 148.1 1337.2 147.6 1345.4 147.6 C 1353.7 147.7 1363.5 148.3 1369.9 148.8 C 1376.4 149.4 1381.6 150.7 1384.0 151.0" />
+              </svg>
             </div>
+            <span id="adminSidebarBrand" class="sr-only">snapera</span>
+            <div class="hidden lg:block text-[10px] text-indigo-200/70 font-semibold mt-0.5 pl-0.5 tracking-wide">Cloud Admin Console</div>
           </div>
+
+          <!-- Minimized Desktop Brand: Square 'sn' Logo Only -->
+          <div class="sidebar-mini-logo hidden w-10 h-10 rounded-2xl bg-gradient-to-br from-[#4b33f5] to-[#7c5cff] items-center justify-center font-display font-extrabold text-sm text-white shadow-lg shadow-indigo-500/30 shrink-0" title="snapera">sn</div>
+
+          <!-- Desktop Collapse / Expand Button -->
+          <button id="btnToggleAdminSidebar" type="button" title="Perkecil / Perluas Menu" aria-label="Perkecil atau Perluas Menu" class="hidden lg:flex w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-indigo-100 items-center justify-center transition active:scale-95 shrink-0">
+            <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Mobile Compact Action Icons -->
           <div class="flex lg:hidden items-center gap-1.5">
             <button id="btnAdminExitMobile" title="Kembali ke Layar Depan (Kiosk)" aria-label="Kembali ke Layar Depan" class="w-8 h-8 rounded-xl bg-gradient-to-r from-[#4b33f5] to-[#6d4aff] text-white flex items-center justify-center shadow-sm active:scale-95 transition">
               <i data-lucide="monitor" class="w-4 h-4"></i>
@@ -838,36 +851,36 @@
         </div>
 
         <nav class="grid grid-cols-6 lg:grid-cols-1 gap-1 lg:gap-1.5 text-xs font-semibold">
-          <button data-admin-page="dashboard" title="Dashboard" aria-label="Dashboard" class="admin-nav-btn flex items-center justify-center lg:justify-start gap-2.5 px-2 py-2 lg:px-3.5 lg:py-2.5 rounded-xl lg:rounded-2xl bg-white/15 text-white transition">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span class="hidden lg:inline">Dashboard</span>
+          <button data-admin-page="dashboard" title="Dashboard" aria-label="Dashboard" class="admin-nav-btn flex items-center justify-center lg:justify-start gap-2.5 px-2 py-2 lg:px-3.5 lg:py-2.5 rounded-xl lg:rounded-2xl bg-white/20 text-white transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span class="sidebar-label hidden lg:inline truncate">Dashboard</span>
           </button>
           <button data-admin-page="template" title="Template" aria-label="Template" class="admin-nav-btn flex items-center justify-center lg:justify-start gap-2.5 px-2 py-2 lg:px-3.5 lg:py-2.5 rounded-xl lg:rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="frame" class="w-4 h-4 shrink-0"></i><span class="hidden lg:inline">Template</span>
+            <i data-lucide="frame" class="w-4 h-4 shrink-0"></i><span class="sidebar-label hidden lg:inline truncate">Template</span>
           </button>
           <button data-admin-page="transactions" title="Transaksi &amp; Voucher" aria-label="Transaksi dan Voucher" class="admin-nav-btn flex items-center justify-center lg:justify-start gap-2.5 px-2 py-2 lg:px-3.5 lg:py-2.5 rounded-xl lg:rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i><span class="hidden lg:inline">Transaksi &amp; Voucher</span>
+            <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i><span class="sidebar-label hidden lg:inline truncate">Transaksi &amp; Voucher</span>
           </button>
           <button data-admin-page="pricing" title="Harga Bundle" aria-label="Harga Bundle" class="admin-nav-btn flex items-center justify-center lg:justify-start gap-2.5 px-2 py-2 lg:px-3.5 lg:py-2.5 rounded-xl lg:rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="tags" class="w-4 h-4 shrink-0"></i><span class="hidden lg:inline">Harga Bundle</span>
+            <i data-lucide="tags" class="w-4 h-4 shrink-0"></i><span class="sidebar-label hidden lg:inline truncate">Harga Bundle</span>
           </button>
           <button data-admin-page="gallery" title="Galeri Sesi" aria-label="Galeri Sesi" class="admin-nav-btn flex items-center justify-center lg:justify-start gap-2.5 px-2 py-2 lg:px-3.5 lg:py-2.5 rounded-xl lg:rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="images" class="w-4 h-4 shrink-0"></i><span class="hidden lg:inline">Galeri Sesi</span>
+            <i data-lucide="images" class="w-4 h-4 shrink-0"></i><span class="sidebar-label hidden lg:inline truncate">Galeri Sesi</span>
           </button>
           <button data-admin-page="settings" title="Pengaturan Device" aria-label="Pengaturan Device" class="admin-nav-btn flex items-center justify-center lg:justify-start gap-2.5 px-2 py-2 lg:px-3.5 lg:py-2.5 rounded-xl lg:rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i><span class="hidden lg:inline">Pengaturan Device</span>
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i><span class="sidebar-label hidden lg:inline truncate">Pengaturan Device</span>
           </button>
         </nav>
       </div>
 
       <!-- Desktop Return-to-Kiosk & Sign Out -->
       <div class="hidden lg:flex flex-col gap-2 pt-5 border-t border-white/10 mt-6">
-        <button id="btnAdminLogout" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#4b33f5] to-[#6d4aff] hover:brightness-110 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
-          <i data-lucide="monitor" class="w-4 h-4"></i>
-          <span>Kembali ke Layar Depan</span>
+        <button id="btnAdminLogout" title="Kembali ke Layar Depan" class="sidebar-footer-btn w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#4b33f5] to-[#6d4aff] hover:brightness-110 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
+          <i data-lucide="monitor" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">Kembali ke Layar Depan</span>
         </button>
-        <button id="btnAdminSignOut" class="w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-rose-500/25 text-rose-200 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
-          <span>Keluar Akun</span>
+        <button id="btnAdminSignOut" title="Keluar Akun" class="sidebar-footer-btn w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-rose-500/25 text-rose-200 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">Keluar Akun</span>
         </button>
       </div>
     </aside>
@@ -903,7 +916,7 @@
               <h3 class="font-display font-extrabold text-base text-[#12121a]">Kendali Kunci Perangkat Booth (Cloud Realtime)</h3>
               <p class="text-xs text-zinc-500 font-medium mt-0.5">Pantau status online dan buka/kunci layar tiap booth secara independen lewat Firebase Cloud.</p>
             </div>
-            <span id="adminBoothOnlineSummary" class="px-3 py-1 rounded-full bg-indigo-50 text-[#4c35f5] text-[11px] font-extrabold">0 / 3 Booth Online</span>
+            
           </div>
           <div id="adminBoothControlGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
         </div>
@@ -916,7 +929,7 @@
             </div>
             <div class="min-w-0">
               <div class="text-xs font-bold text-zinc-500">Total Pendapatan</div>
-              <div id="kpiTotalNominal" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5 truncate">Rp 207.515.000</div>
+              <div id="kpiTotalNominal" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5 truncate">Rp 0</div>
             </div>
           </div>
           <div class="glass-card p-5 flex items-center gap-4">
@@ -925,7 +938,7 @@
             </div>
             <div>
               <div class="text-xs font-bold text-zinc-500">Total Transaksi</div>
-              <div id="kpiTotalTx" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5">6.125</div>
+              <div id="kpiTotalTx" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5">0</div>
             </div>
           </div>
           <div class="glass-card p-5 flex items-center gap-4">
@@ -975,10 +988,15 @@
               </div>
             </div>
 
-            <!-- Single Paper Status Alert Bar (Only 1 Paper Refill Button!) -->
-            <div id="adminPaperAlertBar" class="p-3 rounded-2xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-between gap-2">
-              <span class="flex items-center gap-2"><i data-lucide="printer" class="w-4 h-4 shrink-0"></i> <span id="adminPaperAlertText">Sisa Kertas: 48 Lembar (Kondisi Aman)</span></span>
-              <button id="btnRefillPaper" class="px-3 py-1 rounded-full bg-white/20 hover:bg-white/30 text-[11px] font-bold shrink-0">+ Isi ke 50</button>
+            <!-- Rich Live Notifications & System Alerts (No +Isi 50 Button) -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                  <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-[#4c35f5]"></i> Pemberitahuan &amp; Peringatan
+                </span>
+                <span id="adminNotifCountBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-[#4c35f5] text-[10px] font-extrabold">0 Info</span>
+              </div>
+              <div id="adminNotificationList" class="flex flex-col gap-1.5"></div>
             </div>
 
             <!-- 3 Distinct Quick Action Tiles (Zero Overlap with Sidebar!) -->
@@ -1018,17 +1036,19 @@
       <!-- ADMIN VIEW 2: TEMPLATE MANAGER & BUILDER  -->
       <!-- ========================================= -->
       <div id="admin-view-template" class="admin-view hidden flex-col gap-4">
-        <!-- Sub-Tab Header + Category Menu Bar (Sticky on Desktop Only) -->
-        <div class="lg:sticky lg:top-0 z-20 rounded-2xl lg:rounded-3xl bg-white/90 backdrop-blur-xl border border-white shadow-sm lg:shadow-md p-2.5 sm:p-3.5 flex flex-col gap-2">
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <button id="btnTplModeList" class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 bg-[#12121a] text-white transition flex items-center gap-1.5">
-              <i data-lucide="layout-grid" class="w-3.5 h-3.5 shrink-0"></i><span>Daftar Template (<span id="tplTotalBadge">6</span>)</span>
-            </button>
-            <button id="btnTplModeCreate" class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 bg-white/80 text-zinc-700 hover:bg-white border border-zinc-200/80 transition flex items-center gap-1.5">
-              <i data-lucide="plus-circle" class="w-3.5 h-3.5 shrink-0"></i><span>Buat Template Baru</span>
-            </button>
-          </div>
-          <div id="tplFilterWrap" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pt-1.5 border-t border-zinc-200/70">
+        <!-- Sub-Tab Mode Buttons -->
+        <div class="rounded-2xl lg:rounded-3xl bg-white/85 backdrop-blur-xl border border-white shadow-sm p-2.5 sm:p-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button id="btnTplModeList" class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 bg-[#12121a] text-white transition flex items-center gap-1.5">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5 shrink-0"></i><span>Daftar Template (<span id="tplTotalBadge">6</span>)</span>
+          </button>
+          <button id="btnTplModeCreate" class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-extrabold whitespace-nowrap shrink-0 bg-white/80 text-zinc-700 hover:bg-white border border-zinc-200/80 transition flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5 shrink-0"></i><span>Buat Template Baru</span>
+          </button>
+        </div>
+
+        <!-- Sticky Category Filter Bar (Pins Directly Below Top Menu on Mobile & Top on Desktop) -->
+        <div id="tplStickyCategoryBar" class="rounded-2xl bg-white/95 backdrop-blur-xl border border-zinc-200/80 shadow-md px-2.5 py-2 sm:px-3.5 sm:py-2.5">
+          <div id="tplFilterWrap" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
             <div id="tplCategoryBar" class="flex items-center gap-1.5 flex-nowrap lg:flex-wrap"></div>
           </div>
         </div>
@@ -1396,6 +1416,9 @@
               <span id="adminGalleryCloudStatus" class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">☁️ Menghubungkan Firebase...</span>
               <button id="btnClearAdminGallery" class="btn-glass px-3.5 py-2 rounded-full text-xs font-bold text-rose-600">Kosongkan Galeri</button>
             </div>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 mb-4 border-b border-zinc-200/70">
+            <div id="adminGalleryBoothFilterBar" class="flex items-center gap-1.5 flex-nowrap sm:flex-wrap"></div>
           </div>
           <div id="adminGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </div>
