@@ -19,6 +19,9 @@
     html.qr-session-mode #adminAppWrapper { display: none !important; visibility: hidden !important; }
     html.qr-session-mode #modalPublicSession { display: flex !important; }
   </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/500.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/600.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/700.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/800.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.1.1/500.css" />
@@ -1663,6 +1666,27 @@
   </div>
 
   <!-- Success Setting Device Modal (Ref Image 3) -->
+  <!-- Modal: Confirm Delete Template -->
+  <div id="modalConfirmDeleteTemplate" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-[62] flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-sm p-6 text-center shadow-2xl border border-white/80">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-display text-lg font-extrabold text-[#12121a]">Hapus Template?</h3>
+      <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">
+        Template <strong id="delTplConfirmName" class="text-[#12121a]"></strong> akan dihapus permanen dari daftar template.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5">
+        <button id="btnCancelDeleteTpl" type="button" class="py-2.5 px-4 rounded-2xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-xs transition active:scale-95">
+          Batal
+        </button>
+        <button id="btnConfirmDeleteTpl" type="button" class="py-2.5 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-md transition active:scale-95">
+          Ya, Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="modalSettingSuccess" class="hidden fixed inset-0 bg-black/45 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
     <div class="bg-white rounded-[28px] max-w-xs w-full p-7 text-center shadow-2xl animate-[springEnter_0.25s_ease]">
       <div class="w-16 h-16 rounded-full border-4 border-emerald-100 bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto mb-3">

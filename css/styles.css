@@ -1,6 +1,6 @@
 :root {
       --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', -apple-system, sans-serif;
-      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Bricolage Grotesque', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       --ink: #12121a;
       --accent: #ff4d8d;
       --brand-primary: #1d1654;
@@ -16,6 +16,10 @@
 
     html {
       -webkit-overflow-scrolling: touch;
+    }
+
+    body, button, input, select, textarea {
+      font-family: var(--font-body);
     }
 
     body {

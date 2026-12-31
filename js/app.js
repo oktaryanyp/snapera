@@ -2337,15 +2337,14 @@
       const headerBrand = document.getElementById("headerBrand");
       const soundBtn = document.getElementById("btnToggleSound");
 
+      headerBrand.classList.add("opacity-0", "pointer-events-none");
       if (pure) {
         notice.classList.add("standby-hidden");
         sub.classList.add("standby-hidden");
-        headerBrand.classList.add("opacity-0", "pointer-events-none");
         soundBtn.classList.add("opacity-0", "pointer-events-none");
       } else {
         notice.classList.remove("standby-hidden");
         sub.classList.remove("standby-hidden");
-        headerBrand.classList.remove("opacity-0", "pointer-events-none");
         soundBtn.classList.remove("opacity-0", "pointer-events-none");
       }
     }
@@ -2513,6 +2512,7 @@
       state.capturedPhotos = [];
       state.editor.overlays = [];
       state.editor.filterId = "none";
+      state.editor.bgId = "frameDefault";
       state.editor.selectedOverlayId = null;
       state.editor.selectedType = "slot";
       state.editor.selectedSlotIdx = 0;
@@ -6745,6 +6745,7 @@ if (t === "ed_moments2") {
       state.editor.selectedType = "slot";
       state.editor.selectedSlotIdx = 0;
       state.editor.selectedOverlayId = null;
+      state.editor.bgId = "frameDefault";
       state.editor.activeWizTab = "photos";
       setScreen(nextScreen);
     }
@@ -8232,19 +8233,35 @@ Terima kasih sudah berfoto di ${brandName}!`;
             showToast("Tidak bisa menghapus template terakhir.", "warn");
             return;
           }
-          LAYOUTS = LAYOUTS.filter(x => x.id !== tpl.id);
-          if (Array.isArray(state.admin.disabledLayoutIds)) {
-            state.admin.disabledLayoutIds = state.admin.disabledLayoutIds.filter(id => id !== tpl.id);
-          }
-          lastLocalLayoutMutationAt = Date.now();
-          if (state.selectedLayoutId === tpl.id) {
-            const fallback = getActiveLayouts()[0];
-            if (fallback) state.selectedLayoutId = fallback.id;
-          }
-          savePersistentState(true);
-          renderAdminTemplateList();
-          showToast(`Template "${tpl.name}" dihapus.`, "info");
+          const modal = document.getElementById("modalConfirmDeleteTemplate");
+          const nameEl = document.getElementById("delTplConfirmName");
+          const btnCancel = document.getElementById("btnCancelDeleteTpl");
+          const btnConfirm = document.getElementById("btnConfirmDeleteTpl");
+          if (!modal || !btnConfirm) return;
+          if (nameEl) nameEl.textContent = `"${tpl.name}"`;
+          const closeDelModal = () => modal.classList.add("hidden");
+          if (btnCancel) btnCancel.onclick = closeDelModal;
+          btnConfirm.onclick = () => {
+            closeDelModal();
+            LAYOUTS = LAYOUTS.filter(x => x.id !== tpl.id);
+            if (Array.isArray(state.admin.disabledLayoutIds)) {
+              state.admin.disabledLayoutIds = state.admin.disabledLayoutIds.filter(id => id !== tpl.id);
+            }
+            lastLocalLayoutMutationAt = Date.now();
+            if (state.selectedLayoutId === tpl.id) {
+              const fallback = getActiveLayouts()[0];
+              if (fallback) state.selectedLayoutId = fallback.id;
+            }
+            savePersistentState(true);
+            renderAdminTemplateList();
+            const kpiEl = document.getElementById("kpiTemplateCount");
+            if (kpiEl) kpiEl.textContent = `${getActiveLayouts().length} / ${LAYOUTS.length} Frame`;
+            showToast(`Template "${tpl.name}" telah dihapus.`, "info");
+          };
+          modal.classList.remove("hidden");
+          if (window.lucide) lucide.createIcons();
         });
+
 
         actions.append(btnEdit, btnToggle, btnDup, btnDel);
         card.append(previewWrap, meta, actions);
