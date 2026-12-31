@@ -140,7 +140,7 @@ import { initializeApp } from "firebase/app";
       ready: true,
       projectId: firebaseConfig.projectId,
 
-      async uploadSessionFiles({ id, label, time, createdAt, device = "Web", pngBlob, gifBlob, pngDataUrl, gifDataUrl, singlePhotos = [] }) {
+      async uploadSessionFiles({ id, label, date = "", time, booth = "Booth 1", createdAt, device = "Web", pngBlob, gifBlob, pngDataUrl, gifDataUrl, singlePhotos = [] }) {
         // Keep FULL 900x2400 HD strip inside main doc (up to ~780KB safely under 1MB Firestore limit)
         let hdStrip = pngDataUrl || "";
         if (hdStrip.length > 780000) {
@@ -153,7 +153,7 @@ import { initializeApp } from "firebase/app";
         // Keep FULL 360x960 HD Live GIF in its own dedicated doc `{id}__gif`
         const hasSeparateGif = Boolean(gifDataUrl && gifDataUrl.length > 0 && gifDataUrl.length <= 820000);
         const docData = {
-          id, label, time, createdAt, device,
+          id, label, date, time, booth, createdAt, device,
           pngUrl: hdStrip,
           gifUrl: hasSeparateGif ? "" : hdStrip,
           hasSeparateGif,

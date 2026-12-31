@@ -1306,13 +1306,13 @@
 
     const FILTERS = [
       { id: "none", name: "Asli", css: "none" },
-      { id: "bw", name: "B&W Classic", css: "grayscale(100%) contrast(1.12)" },
-      { id: "pink", name: "Soft Pink", css: "saturate(1.18) brightness(1.04) hue-rotate(-8deg)" },
-      { id: "vintage", name: "Old Times", css: "sepia(0.35) contrast(1.06) brightness(0.98)" },
-      { id: "warm", name: "Warm Sun", css: "sepia(0.2) saturate(1.3) brightness(1.05)" },
-      { id: "cool", name: "Cool Cyan", css: "hue-rotate(14deg) saturate(1.1) brightness(1.03)" },
-      { id: "dreamy", name: "Dreamy", css: "brightness(1.08) contrast(0.92) saturate(1.15)" },
-      { id: "sepium", name: "Sepium", css: "sepia(0.65) contrast(1.08)" }
+      { id: "glow_milk", name: "Glow Milk", css: "brightness(1.10) contrast(0.95) saturate(1.06)" },
+      { id: "clean_girl", name: "Clean Girl", css: "brightness(1.05) contrast(1.04) saturate(1.08) sepia(0.06)" },
+      { id: "peach_bloom", name: "Peach Bloom", css: "brightness(1.06) saturate(1.22) sepia(0.14) hue-rotate(-10deg)" },
+      { id: "y2k_digicam", name: "Y2K Digicam", css: "brightness(1.07) contrast(1.12) saturate(0.90) hue-rotate(8deg)" },
+      { id: "vintage_film", name: "Vintage Film", css: "sepia(0.30) contrast(1.08) brightness(1.01) saturate(1.12)" },
+      { id: "cool_seoul", name: "Cool Seoul", css: "brightness(1.06) contrast(1.05) saturate(0.88) hue-rotate(12deg)" },
+      { id: "bw", name: "B&W Classic", css: "grayscale(100%) contrast(1.18) brightness(1.03)" }
     ];
 
     const BACKGROUNDS = [
@@ -1551,8 +1551,8 @@
         methodUsed: "QRIS",
         paid: false
       },
-      selectedCategory: "Editorial Minimal",
-      selectedLayoutId: "ed_moments2",
+      selectedCategory: "Trendy Tema",
+      selectedLayoutId: "tr_scallop_best3",
       camera: {
         stream: null,
         ready: false,
@@ -2641,14 +2641,38 @@
         state.selectedLayoutId = activeList[0].id;
         state.selectedCategory = activeList[0].category;
       }
-      const categories = [...new Set(activeList.map(l => l.category))];
+      const CATEGORY_ORDER = ["Trendy Tema", "Editorial Minimal", "Film & Cinema", "Tiket & Sosial", "Strip Klasik"];
+      const PRIORITY_FRAME_IDS = [
+        // Trendy Tema best picks first
+        "tr_scallop_best3", "tr_cream_dots3", "tr_chrome_liquid2", "tr_pearl_heart3",
+        "tr_mspaint3", "tr_digicam_cat3", "tr_ruby_polka_circle3", "tr_circle_pop3",
+        "tr_blob_num4", "tr_doodle_eyes3", "tr_queen_hearts2",
+        // Editorial Minimal
+        "ed_grid_terracotta3", "ed_orange_side3", "ed_magazine_cover2", "ed_wedding_post2", "ed_moments2", "ed_collage4",
+        // Film & Cinema
+        "film_grid_double6",
+        // Tiket & Sosial
+        "tkt_lace_oval3", "tkt_train3", "tkt_menes_be4", "tkt_snack_pack3", "tkt_hello_receipt2", "social_spotify_dark3",
+        // Strip Klasik
+        "cl_stamp_clip3"
+      ];
+      const priorityRank = (id) => {
+        const idx = PRIORITY_FRAME_IDS.indexOf(id);
+        return idx === -1 ? 999 : idx;
+      };
+      const sortBestFirst = (arr) => [...arr].sort((a, b) => priorityRank(a.id) - priorityRank(b.id));
+
+      const categories = [...new Set(activeList.map(l => l.category))].sort((a, b) => {
+        const ia = CATEGORY_ORDER.indexOf(a);
+        const ib = CATEGORY_ORDER.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
       if (!categories.includes(state.selectedCategory)) state.selectedCategory = categories[0];
 
       const catEl = document.getElementById("layoutCategoryList");
       catEl.innerHTML = "";
       categories.forEach(cat => {
         const isActive = state.selectedCategory === cat;
-        const sample = activeList.find(l => l.category === cat);
         const btn = document.createElement("button");
         btn.className = `p-3.5 rounded-2xl text-left flex items-center justify-between transition ${
           isActive ? "bg-[#12121a] text-white shadow-md" : "bg-white/75 hover:bg-white text-zinc-800 border border-white"
@@ -2656,21 +2680,20 @@
         btn.innerHTML = `
           <div>
             <div class="font-display font-bold text-sm">${cat}</div>
-            <div class="text-[11px] ${isActive ? "text-emerald-300" : "text-emerald-600"} font-semibold">Gratis • Semua Frame</div>
           </div>
           ${isActive ? '<span class="w-5 h-5 rounded-full bg-emerald-400 text-zinc-950 flex items-center justify-center text-[11px] font-black">✓</span>' : ''}
         `;
         btn.addEventListener("click", () => {
           playTone(440, 0.05);
           state.selectedCategory = cat;
-          const first = activeList.find(l => l.category === cat);
+          const first = sortBestFirst(activeList.filter(l => l.category === cat))[0];
           if (first) state.selectedLayoutId = first.id;
           renderLayoutPicker();
         });
         catEl.appendChild(btn);
       });
 
-      const filtered = activeList.filter(l => l.category === state.selectedCategory);
+      const filtered = sortBestFirst(activeList.filter(l => l.category === state.selectedCategory));
       const gridEl = document.getElementById("layoutGridList");
       gridEl.innerHTML = "";
       document.getElementById("activeCategorySubtitle").textContent = state.selectedCategory;
@@ -7143,6 +7166,128 @@ if (t === "ed_moments2") {
       });
     }
 
+    function applyPixelFilterToCtx(ctx, w, h, filterId) {
+      if (!filterId || filterId === "none" || w <= 0 || h <= 0) return;
+      let imgData;
+      try {
+        imgData = ctx.getImageData(0, 0, w, h);
+      } catch (_) {
+        return;
+      }
+      const d = imgData.data;
+      const clamp = (v) => v < 0 ? 0 : (v > 255 ? 255 : v);
+      for (let i = 0; i < d.length; i += 4) {
+        let r = d[i], g = d[i + 1], b = d[i + 2];
+        if (filterId === "bw") {
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const c = (lum - 128) * 1.18 + 128 + 6;
+          r = g = b = c;
+        } else if (filterId === "glow_milk") {
+          // Viral TikTok bright creamy skin glow
+          r = (r - 128) * 0.94 + 128 + 19;
+          g = (g - 128) * 0.94 + 128 + 17;
+          b = (b - 128) * 0.94 + 128 + 18;
+        } else if (filterId === "clean_girl") {
+          // Natural radiant editorial balance
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = lum + (r - lum) * 1.09;
+          g = lum + (g - lum) * 1.06;
+          b = lum + (b - lum) * 1.03;
+          r = (r - 128) * 1.04 + 128 + 10;
+          g = (g - 128) * 1.04 + 128 + 8;
+          b = (b - 128) * 1.04 + 128 + 5;
+        } else if (filterId === "peach_bloom") {
+          // Soft rosy Korean/Douyin peach blush
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = lum + (r - lum) * 1.22 + 16;
+          g = lum + (g - lum) * 1.08 + 5;
+          b = lum + (b - lum) * 1.05 + 9;
+        } else if (filterId === "y2k_digicam") {
+          // Trendy cool-flash retro digicam nostalgia
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = lum + (r - lum) * 0.92;
+          g = lum + (g - lum) * 0.94;
+          b = lum + (b - lum) * 1.02;
+          r = (r - 128) * 1.12 + 128 + 8;
+          g = (g - 128) * 1.12 + 128 + 11;
+          b = (b - 128) * 1.12 + 128 + 17;
+        } else if (filterId === "vintage_film") {
+          // Warm Kodak/Fuji film look
+          const sr = r * 0.96 + g * 0.10 + b * 0.04;
+          const sg = r * 0.05 + g * 0.93 + b * 0.04;
+          const sb = r * 0.04 + g * 0.09 + b * 0.78;
+          r = (sr - 128) * 1.06 + 128 + 8;
+          g = (sg - 128) * 1.06 + 128 + 4;
+          b = (sb - 128) * 1.06 + 128 - 4;
+        } else if (filterId === "cool_seoul") {
+          // Clean cool-toned Korean booth aesthetic
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          r = lum + (r - lum) * 0.88;
+          g = lum + (g - lum) * 0.90;
+          b = lum + (b - lum) * 0.96;
+          r = (r - 128) * 1.05 + 128 + 7;
+          g = (g - 128) * 1.05 + 128 + 11;
+          b = (b - 128) * 1.05 + 128 + 19;
+        }
+        d[i] = clamp(r);
+        d[i + 1] = clamp(g);
+        d[i + 2] = clamp(b);
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function createThemeBackdropTintCtx(realCtx, bgObj, layout, w, h) {
+      const targetInk = parseCssColorRgba(bgObj.textCol || "#12121a") || { r: 18, g: 18, b: 26, a: 1 };
+      const targetLum = (0.299 * targetInk.r + 0.587 * targetInk.g + 0.114 * targetInk.b) / 255;
+      const isDarkBg = targetLum > 0.55;
+      const isDarkTheme = isThemeBackdropDark(layout);
+      const areaThreshold = w * h * 0.72;
+
+      const adaptBackdropColor = (val) => {
+        if (typeof val !== "string") return val;
+        const c = parseCssColorRgba(val);
+        if (!c) return val;
+        const sat = Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b);
+        if (sat >= 42) return val; // Preserve vivid accent shapes (hearts, dots, ribbons, borders)
+        if (isDarkTheme === isDarkBg) return val;
+        const lum = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+        const inv = 1 - lum;
+        if (!isDarkBg) {
+          const r = Math.round(targetInk.r + (244 - targetInk.r) * inv);
+          const g = Math.round(targetInk.g + (244 - targetInk.g) * inv);
+          const b = Math.round(targetInk.b + (247 - targetInk.b) * inv);
+          return `rgba(${r}, ${g}, ${b}, ${c.a.toFixed(3)})`;
+        } else {
+          const r = Math.round(24 + (targetInk.r - 24) * inv);
+          const g = Math.round(24 + (targetInk.g - 24) * inv);
+          const b = Math.round(30 + (targetInk.b - 30) * inv);
+          return `rgba(${r}, ${g}, ${b}, ${c.a.toFixed(3)})`;
+        }
+      };
+
+      return new Proxy(realCtx, {
+        get(target, prop) {
+          if (prop === "fillRect") {
+            return function (x, y, rw, rh) {
+              // Skip opaque full-canvas background fills so chosen frame color stays visible underneath!
+              if (Math.abs(rw * rh) >= areaThreshold) return;
+              return target.fillRect(x, y, rw, rh);
+            };
+          }
+          const v = Reflect.get(target, prop);
+          return typeof v === "function" ? v.bind(target) : v;
+        },
+        set(target, prop, value) {
+          if (prop === "fillStyle" || prop === "strokeStyle") {
+            target[prop] = adaptBackdropColor(value);
+            return true;
+          }
+          target[prop] = value;
+          return true;
+        }
+      });
+    }
+
     function renderCompositeCanvas(canvas, opts = {}) {
       const { showSelection = false, liveFrameIdx = -1, liveFrameTotal = 6 } = opts;
       const layout = getCurrentLayout();
@@ -7155,7 +7300,10 @@ if (t === "ed_moments2") {
       if (bg.type === "theme") {
         drawThemeBackdrop(ctx, layout, canvas.width, canvas.height);
       } else {
+        // Draw chosen background color/pattern FIRST, then layer theme elements/borders on top without erasing them!
         drawFrameBackground(ctx, bg, canvas.width, canvas.height, layout.customBg);
+        const tintedBgCtx = createThemeBackdropTintCtx(ctx, bg, layout, canvas.width, canvas.height);
+        drawThemeBackdrop(tintedBgCtx, layout, canvas.width, canvas.height);
       }
 
       layout.slots.forEach((slot, i) => {
@@ -7183,11 +7331,24 @@ if (t === "ed_moments2") {
               extraScale = 1 + 0.035 * Math.sin((liveFrameIdx / Math.max(1, liveFrameTotal)) * Math.PI);
             }
           }
-          ctx.filter = filterObj.css;
-          drawCoverImage(ctx, drawImg, slot.x * sx, slot.y * sy, slot.w * sx, slot.h * sy, {
-            ...tf, scale: (tf.scale || 1) * extraScale, offsetX: tf.offsetX * sx, offsetY: tf.offsetY * sy
-          });
-          ctx.filter = "none";
+          if (filterObj.id && filterObj.id !== "none") {
+            // Render photo to isolated offscreen canvas & apply pure-JS pixel filter (works 100% on iOS Safari!)
+            const sw = Math.max(1, Math.round(slot.w * sx));
+            const sh = Math.max(1, Math.round(slot.h * sy));
+            const off = document.createElement("canvas");
+            off.width = sw;
+            off.height = sh;
+            const octx = off.getContext("2d");
+            drawCoverImage(octx, drawImg, 0, 0, sw, sh, {
+              ...tf, scale: (tf.scale || 1) * extraScale, offsetX: tf.offsetX * sx, offsetY: tf.offsetY * sy
+            });
+            applyPixelFilterToCtx(octx, sw, sh, filterObj.id);
+            ctx.drawImage(off, slot.x * sx, slot.y * sy, slot.w * sx, slot.h * sy);
+          } else {
+            drawCoverImage(ctx, drawImg, slot.x * sx, slot.y * sy, slot.w * sx, slot.h * sy, {
+              ...tf, scale: (tf.scale || 1) * extraScale, offsetX: tf.offsetX * sx, offsetY: tf.offsetY * sy
+            });
+          }
         } else {
           ctx.fillStyle = "#f4f4f5";
           ctx.fill();
@@ -7461,13 +7622,18 @@ if (t === "ed_moments2") {
         const singlePhotosDataUrls = [];
 
         // Save locally & upload silently to Firebase Cloud (snapera-b25e3)
+        const nowTs = new Date();
+        const sessionDateStr = nowTs.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+        const sessionBoothName = state.admin.boothName || "Booth 1";
         const sessionItem = {
           id: sessionId,
           pngUrl: cloudHdStripDataUrl || state.review.pngDataUrl,
           gifUrl: state.review.gifDataUrl,
           photos: singlePhotosDataUrls,
           label: getCurrentLayout().name,
-          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+          date: sessionDateStr,
+          time: nowTs.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+          booth: sessionBoothName,
           createdAt: Date.now(),
           cloudSaved: false
         };
@@ -7478,7 +7644,9 @@ if (t === "ed_moments2") {
         const uploadPayload = {
           id: sessionId,
           label: sessionItem.label,
+          date: sessionItem.date,
           time: sessionItem.time,
+          booth: sessionItem.booth,
           createdAt: sessionItem.createdAt,
           device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "HP" : "PC",
           pngBlob: state.review.pngBlob,
@@ -8553,28 +8721,49 @@ Terima kasih sudah berfoto di ${brandName}!`;
         grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-zinc-500">Belum ada sesi foto baru. Selesaikan 1 sesi di Kiosk untuk melihat arsip IMG &amp; GIF di sini.</div>`;
         return;
       }
+      const openGalleryPreview = (item) => {
+        const modal = document.getElementById("modalAdminGalleryPreview");
+        if (!modal) return;
+        const fmtDate = item.date || (item.createdAt ? new Date(item.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "");
+        const boothLabel = item.booth || state.admin.boothName || "Booth 1";
+        document.getElementById("galPrevTitle").textContent = item.label || "Snapera Strip";
+        document.getElementById("galPrevMeta").textContent = [fmtDate, item.time, boothLabel, item.device].filter(Boolean).join(" • ");
+        document.getElementById("galPrevPngImg").src = item.pngUrl || "";
+        document.getElementById("galPrevGifImg").src = item.gifUrl || item.pngUrl || "";
+        document.getElementById("btnGalPrevDlPng").onclick = () => triggerRealDownload(item.pngUrl, `snapera-${item.id}.jpg`);
+        document.getElementById("btnGalPrevDlGif").onclick = () => {
+          if (item.gifUrl) triggerRealDownload(item.gifUrl, `snapera-${item.id}.gif`);
+        };
+        modal.classList.remove("hidden");
+      };
+
       state.admin.gallery.forEach((item, idx) => {
+        const fmtDate = item.date || (item.createdAt ? new Date(item.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "");
+        const boothLabel = item.booth || state.admin.boothName || "Booth 1";
         const card = document.createElement("div");
         card.className = "rounded-2xl overflow-hidden bg-white shadow-md p-2.5 flex flex-col gap-2";
         card.innerHTML = `
-          <img src="${item.pngUrl}" alt="${item.label}" class="w-full rounded-xl" />
+          <button type="button" data-gal-prev="${idx}" class="w-full rounded-xl overflow-hidden focus:outline-none group relative">
+            <img src="${item.pngUrl}" alt="${item.label}" class="w-full rounded-xl transition group-hover:scale-[1.02]" />
+            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-black/65 text-white text-[9px] font-bold">Preview</span>
+          </button>
           <div class="flex items-start justify-between gap-1">
             <div class="min-w-0">
               <div class="text-xs font-extrabold truncate">${item.label}</div>
-              <div class="text-[10px] text-zinc-400">${item.time}${item.device ? " • " + item.device : ""}</div>
+              <div class="text-[10px] text-zinc-500 font-semibold">${fmtDate ? fmtDate + " • " : ""}${item.time || ""}</div>
+              <div class="text-[10px] text-indigo-600 font-bold">${boothLabel}${item.device ? " (" + item.device + ")" : ""}</div>
             </div>
             ${item.cloudSaved ? '<span class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">☁️ Cloud</span>' : ''}
           </div>
           <div class="grid grid-cols-3 gap-1">
-            <button data-gal-png="${idx}" class="py-1.5 rounded-lg bg-[#12121a] text-white text-[10px] font-bold">PNG</button>
+            <button data-gal-prev-btn="${idx}" class="py-1.5 rounded-lg bg-[#12121a] text-white text-[10px] font-bold">Preview</button>
             <button data-gal-gif="${idx}" class="py-1.5 rounded-lg bg-pink-600 text-white text-[10px] font-bold">GIF</button>
             <button data-gal-del="${idx}" class="py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
           </div>
         `;
-        card.querySelector(`[data-gal-png="${idx}"]`).addEventListener("click", () => triggerRealDownload(item.pngUrl, `snapera-${item.id}.png`));
-        card.querySelector(`[data-gal-gif="${idx}"]`).addEventListener("click", () => {
-          if (item.gifUrl) triggerRealDownload(item.gifUrl, `snapera-${item.id}.gif`);
-        });
+        card.querySelector(`[data-gal-prev="${idx}"]`).addEventListener("click", () => openGalleryPreview(item));
+        card.querySelector(`[data-gal-prev-btn="${idx}"]`).addEventListener("click", () => openGalleryPreview(item));
+        card.querySelector(`[data-gal-gif="${idx}"]`).addEventListener("click", () => openGalleryPreview(item));
         card.querySelector(`[data-gal-del="${idx}"]`).addEventListener("click", () => {
           const removed = state.admin.gallery.splice(idx, 1)[0];
           renderAdminGallery();
@@ -9219,25 +9408,10 @@ Terima kasih sudah berfoto di ${brandName}!`;
             : "px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold";
       };
 
-      const btnSyncGal = document.getElementById("btnSyncAdminGallery");
-      if (btnSyncGal) {
-        btnSyncGal.addEventListener("click", async () => {
-          if (!window.SnaperaCloud || !window.SnaperaCloud.fetchAllSessions) {
-            showToast("Firebase Cloud sedang memuat...", "info");
-            return;
-          }
-          updateGalleryCloudStatus("☁️ Menyinkronkan...", "warn");
-          try {
-            const fresh = await window.SnaperaCloud.fetchAllSessions();
-            state.admin.gallery = fresh;
-            renderAdminGallery();
-            updateGalleryCloudStatus(`🟢 Realtime Aktif (${fresh.length} sesi)`, "ok");
-            showToast(`Galeri tersinkron: ${fresh.length} sesi dari Firebase.`, "success");
-          } catch (err) {
-            const msg = err?.code || err?.message || "Akses ditolak";
-            updateGalleryCloudStatus(`🔴 Gagal Sync (${msg})`, "err");
-            showToast("Gagal sinkron Firestore. Periksa Rules di Firebase Console.", "warn");
-          }
+      const closeGalPrevBtn = document.getElementById("btnCloseGalPreview");
+      if (closeGalPrevBtn) {
+        closeGalPrevBtn.addEventListener("click", () => {
+          document.getElementById("modalAdminGalleryPreview").classList.add("hidden");
         });
       }
 
@@ -9794,6 +9968,22 @@ Terima kasih sudah berfoto di ${brandName}!`;
       const closePubBtn = document.getElementById("btnClosePublicSession");
       if (closePubBtn) {
         closePubBtn.addEventListener("click", () => {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get("session")) {
+            const bodyEl = document.getElementById("pubSessionBody");
+            const metaEl = document.getElementById("pubSessionMeta");
+            if (metaEl) metaEl.textContent = "Selesai";
+            if (bodyEl) {
+              bodyEl.innerHTML = `
+                <div class="py-6 flex flex-col items-center gap-3 text-center">
+                  <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-black">✓</div>
+                  <div class="font-display font-extrabold text-base text-zinc-900">Terima Kasih!</div>
+                  <p class="text-xs text-zinc-500 max-w-xs leading-relaxed">Silakan tutup tab atau jendela ini untuk kembali ke kamera.</p>
+                </div>`;
+            }
+            try { window.close(); } catch (_) {}
+            return;
+          }
           document.getElementById("modalPublicSession").classList.add("hidden");
         });
       }
@@ -9863,6 +10053,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
             const modal = document.getElementById("modalPublicSession");
             const metaEl = document.getElementById("pubSessionMeta");
             const bodyEl = document.getElementById("pubSessionBody");
+            const kioskWrap = document.getElementById("kioskAppWrapper");
+            if (kioskWrap) kioskWrap.classList.add("hidden");
             modal.classList.remove("hidden");
             const triggerCloudFileDownload = async (fileUrl, filename) => {
               if (!fileUrl) return;
@@ -9931,6 +10123,30 @@ Terima kasih sudah berfoto di ${brandName}!`;
                 const totalFileCount = (doc.pngUrl ? 1 : 0) + (doc.gifUrl ? 1 : 0);
                 metaEl.textContent = `${doc.label || "Snapera Strip"} • ${doc.time || ""}`;
 
+                const showQrDoneScreen = () => {
+                  metaEl.textContent = "Unduhan Selesai";
+                  bodyEl.innerHTML = `
+                    <div class="py-5 flex flex-col items-center gap-3 text-center">
+                      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-black">✓</div>
+                      <div class="font-display font-extrabold text-base text-zinc-900">File Berhasil Diunduh!</div>
+                      <p class="text-xs text-zinc-500 max-w-xs leading-relaxed">Photostrip JPG &amp; Live GIF sudah tersimpan. Silakan tutup halaman ini untuk keluar.</p>
+                      <button type="button" id="btnQrCloseNow" class="w-full py-3 rounded-full bg-[#12121a] hover:bg-zinc-800 text-white text-xs font-extrabold active:scale-95 transition">Tutup Halaman</button>
+                    </div>
+                  `;
+                  const closeNow = document.getElementById("btnQrCloseNow");
+                  if (closeNow) {
+                    closeNow.addEventListener("click", () => {
+                      try { window.close(); } catch (_) {}
+                      bodyEl.innerHTML = `
+                        <div class="py-6 flex flex-col items-center gap-2 text-center">
+                          <div class="text-lg font-display font-extrabold text-zinc-900">Selesai!</div>
+                          <p class="text-xs text-zinc-500">Kamu bisa menutup tab browser ini sekarang.</p>
+                        </div>`;
+                    });
+                  }
+                  try { window.close(); } catch (_) {}
+                };
+
                 const downloadAllSessionFiles = async () => {
                   const statusBanner = document.getElementById("pubAutoDlStatus");
                   if (statusBanner) statusBanner.textContent = `Mengunduh ${totalFileCount} file (JPG & Live GIF)...`;
@@ -9943,7 +10159,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
                     await triggerCloudFileDownload(doc.gifUrl, `snapera-${sid}-live.gif`);
                     await new Promise(r => setTimeout(r, 450));
                   }
-                  if (statusBanner) statusBanner.textContent = `✓ Selesai! Semua ${totalFileCount} file (JPG & Live GIF) sudah diunduh.`;
+                  setTimeout(showQrDoneScreen, 700);
                 };
 
                 bodyEl.innerHTML = `
@@ -9972,9 +10188,15 @@ Terima kasih sudah berfoto di ${brandName}!`;
                 const dlAllEverythingBtn = document.getElementById("btnPubDlAllEverything");
                 if (dlAllEverythingBtn) dlAllEverythingBtn.addEventListener("click", downloadAllSessionFiles);
                 const dlPngBtn = document.getElementById("btnPubDlPng");
-                if (dlPngBtn) dlPngBtn.addEventListener("click", async () => triggerCloudFileDownload(await ensureJpgDataUrl(doc.pngUrl), `snapera-${sid}-strip.jpg`));
+                if (dlPngBtn) dlPngBtn.addEventListener("click", async () => {
+                  await triggerCloudFileDownload(await ensureJpgDataUrl(doc.pngUrl), `snapera-${sid}-strip.jpg`);
+                  setTimeout(showQrDoneScreen, 700);
+                });
                 const dlGifBtn = document.getElementById("btnPubDlGif");
-                if (dlGifBtn) dlGifBtn.addEventListener("click", () => triggerCloudFileDownload(doc.gifUrl || doc.pngUrl, `snapera-${sid}-live.gif`));
+                if (dlGifBtn) dlGifBtn.addEventListener("click", async () => {
+                  await triggerCloudFileDownload(doc.gifUrl || doc.pngUrl, `snapera-${sid}-live.gif`);
+                  setTimeout(showQrDoneScreen, 700);
+                });
 
                 // Manual download only: do not auto-download until user taps a button
               } catch (_) {
