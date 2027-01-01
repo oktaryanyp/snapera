@@ -1477,7 +1477,7 @@
       isPureStandby: true,
       soundOn: true,
       admin: {
-        brandName: "snapera",
+        brandName: "Snapera",
         startBtnText: "Mulai",
         startBtnPos: "bottom-center",
         animatedLogo: true,
@@ -1792,16 +1792,29 @@
     const standbySvgAnim = {
       rafId: null, elapsed: 0, lastTs: null, lastPhase: -1,
       totalLen: 0, lLeft: 0, lWord: 0,
-      baseD: null, baseBody: null, origLen: 0, resizeBound: false
+      baseD: null, baseBody: null, baseLeftLead: 0, baseWordLen: 0,
+      crossings: [], resizeBound: false
     };
+
+    function measureSvgPathLength(d) {
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", d);
+      return p.getTotalLength();
+    }
 
     function syncStandbySvgBounds() {
       const path = document.getElementById("snaperaStandbyPath");
       if (!path) return;
       if (!standbySvgAnim.baseD) {
         standbySvgAnim.baseD = path.getAttribute("d");
-        standbySvgAnim.baseBody = standbySvgAnim.baseD.replace(/^M\s*-40\.0\s+149\.0\s*/, "");
-        standbySvgAnim.origLen = path.getTotalLength();
+        standbySvgAnim.baseBody = standbySvgAnim.baseD.replace(/^M\s*-40\.0\s+157\.0\s*/, "");
+        standbySvgAnim.baseLeftLead = measureSvgPathLength("M -40.0 157.0 C 20.0 157.0 95.0 156.6 155.0 157.0");
+        standbySvgAnim.baseWordLen = measureSvgPathLength("M 155.0 157.0 C 188.0 158.0 218.0 148.0 246.0 124.0 C 278.0 96.0 306.0 54.0 326.0 26.0 C 336.0 12.0 330.0 2.0 312.0 4.0 C 288.0 7.0 266.0 26.0 266.0 48.0 C 266.0 74.0 294.0 92.0 318.0 112.0 C 340.0 130.0 348.0 156.0 336.0 178.0 C 324.0 198.0 294.0 204.0 270.0 196.0 C 246.0 188.0 238.0 170.0 248.0 156.0 C 260.0 140.0 298.0 146.0 328.0 141.0 C 342.0 138.6 351.0 136.6 359.7 130.7 C 366.2 126.2 371.5 122.2 377.2 115.3 C 382.9 108.4 389.7 95.4 393.9 89.3 C 398.1 83.3 401.9 76.1 402.3 79.0 C 402.6 82.0 398.1 98.3 396.0 107.0 C 393.9 115.7 391.8 123.3 389.9 131.3 C 388.0 139.2 386.4 146.1 384.5 154.6 C 382.6 163.1 379.2 179.1 378.5 182.4 C 377.9 185.6 378.8 181.0 380.7 174.2 C 382.5 167.5 386.4 151.4 389.5 142.1 C 392.7 132.8 395.7 125.5 399.4 118.5 C 403.2 111.4 406.7 105.7 411.9 99.8 C 417.0 93.9 423.1 86.5 430.3 83.0 C 437.5 79.4 449.4 75.5 455.0 78.5 C 460.7 81.5 463.2 93.2 464.1 101.0 C 465.0 108.8 462.4 117.0 460.4 125.1 C 458.4 133.2 453.3 141.2 451.8 149.4 C 450.3 157.5 447.8 168.0 451.3 174.0 C 454.8 179.9 466.0 185.3 473.0 184.9 C 480.1 184.5 487.8 177.3 493.6 171.6 C 499.3 165.8 503.6 157.6 507.7 150.4 C 511.9 143.2 514.9 135.6 518.6 128.3 C 522.4 121.1 525.6 113.7 530.3 107.0 C 534.9 100.3 539.9 93.0 546.6 88.2 C 553.3 83.4 563.0 78.0 570.2 78.4 C 577.5 78.8 589.5 90.5 589.9 90.7 C 590.4 91.0 579.8 80.9 572.9 79.6 C 566.0 78.4 555.3 79.3 548.3 83.2 C 541.3 87.0 535.7 95.8 531.0 102.6 C 526.3 109.5 523.0 116.6 519.9 124.2 C 516.8 131.9 513.0 140.5 512.5 148.5 C 512.0 156.6 512.7 166.5 516.8 172.7 C 521.0 178.9 529.9 185.2 537.2 185.8 C 544.5 186.4 554.2 181.3 560.7 176.4 C 567.3 171.6 572.2 163.6 576.5 156.7 C 580.8 149.8 583.5 142.3 586.5 135.0 C 589.5 127.7 591.9 121.2 594.3 112.9 C 596.8 104.6 600.2 88.6 601.1 85.0 C 602.1 81.5 601.4 84.9 599.8 91.5 C 598.3 98.0 594.3 115.0 592.1 124.4 C 589.9 133.7 587.3 139.4 586.6 147.5 C 585.9 155.6 584.6 167.1 587.8 173.1 C 590.9 179.1 598.7 184.4 605.2 183.5 C 611.7 182.6 621.4 174.0 626.7 167.8 C 632.1 161.5 634.0 153.2 637.2 146.0 C 640.4 138.8 643.0 132.7 645.9 124.6 C 648.9 116.5 652.5 105.1 654.9 97.5 C 657.2 89.8 660.0 78.7 660.1 78.6 C 660.2 78.5 657.6 88.3 655.6 96.9 C 653.5 105.6 649.8 120.7 647.6 130.7 C 645.5 140.7 644.1 149.0 642.5 156.8 C 640.9 164.7 640.0 170.4 637.8 178.0 C 635.7 185.6 632.9 193.1 629.5 202.3 C 626.0 211.5 619.7 224.0 616.9 233.2 C 614.1 242.5 610.8 253.4 612.5 258.0 C 614.2 262.6 623.4 263.8 627.0 260.8 C 630.6 257.7 632.7 248.4 633.9 239.6 C 635.0 230.9 633.5 218.2 633.9 208.2 C 634.3 198.3 634.8 188.5 636.2 179.9 C 637.7 171.2 640.1 164.0 642.5 156.6 C 645.0 149.1 647.8 142.2 650.8 134.9 C 653.8 127.6 656.4 120.0 660.4 112.7 C 664.4 105.5 668.8 97.0 674.7 91.3 C 680.7 85.6 688.6 79.3 696.1 78.5 C 703.6 77.7 713.9 81.8 719.8 86.5 C 725.7 91.1 729.7 99.0 731.5 106.5 C 733.2 114.0 732.0 123.1 730.3 131.4 C 728.7 139.7 725.4 148.9 721.6 156.4 C 717.8 163.8 714.0 171.8 707.4 176.0 C 700.8 180.1 686.9 184.0 681.9 181.3 C 676.9 178.6 674.5 165.2 677.4 159.9 C 680.2 154.6 691.0 151.6 699.0 149.6 C 707.0 147.7 716.9 149.0 725.3 148.2 C 733.8 147.4 741.8 146.3 749.8 144.7 C 757.7 143.1 765.3 141.1 772.9 138.6 C 780.5 136.0 788.0 133.1 795.4 129.5 C 802.9 125.9 811.5 122.5 817.6 117.0 C 823.8 111.5 830.9 103.6 832.3 96.4 C 833.7 89.2 831.2 77.0 826.0 74.0 C 820.8 71.1 807.8 75.1 800.9 78.8 C 794.0 82.5 788.4 89.2 784.6 96.0 C 780.8 102.9 779.1 111.5 778.2 119.9 C 777.2 128.4 777.4 138.3 778.7 146.8 C 780.0 155.3 781.6 164.9 786.2 170.9 C 790.7 176.9 798.5 181.2 806.0 182.7 C 813.5 184.2 823.6 182.7 831.2 180.1 C 838.8 177.5 845.7 172.4 851.7 166.8 C 857.8 161.3 862.9 154.0 867.6 147.0 C 872.3 140.0 876.2 131.9 879.9 124.7 C 883.6 117.5 886.7 110.9 889.7 103.6 C 892.7 96.3 895.7 89.4 897.7 81.0 C 899.6 72.6 904.2 57.9 901.3 53.2 C 898.3 48.5 882.7 48.8 880.0 52.8 C 877.3 56.8 880.6 71.4 884.8 77.0 C 889.0 82.7 897.6 84.7 905.5 86.8 C 913.3 88.8 924.9 87.1 932.2 89.3 C 939.5 91.5 948.0 94.1 949.3 100.1 C 950.5 106.2 943.2 117.6 939.7 125.6 C 936.2 133.7 930.1 140.2 928.1 148.2 C 926.1 156.1 924.9 167.8 927.7 173.5 C 930.6 179.3 938.8 183.8 945.4 182.5 C 952.0 181.3 961.5 172.2 967.4 166.1 C 973.3 160.0 976.8 153.0 980.6 146.0 C 984.4 139.0 986.5 131.6 990.1 124.1 C 993.6 116.6 996.9 108.1 1001.7 101.2 C 1006.6 94.3 1012.3 86.4 1019.1 82.6 C 1025.9 78.8 1035.6 77.6 1042.7 78.5 C 1049.8 79.4 1062.7 88.1 1061.6 88.1 C 1060.5 88.1 1044.1 78.2 1036.1 78.3 C 1028.2 78.5 1020.1 84.0 1013.9 89.1 C 1007.6 94.1 1002.9 101.5 998.6 108.5 C 994.3 115.5 990.5 123.2 988.0 131.1 C 985.4 139.0 982.3 148.2 983.1 156.1 C 983.9 164.0 987.4 173.8 992.9 178.6 C 998.4 183.4 1008.4 186.1 1015.9 185.0 C 1023.4 183.8 1031.9 177.4 1037.8 171.7 C 1043.8 166.0 1047.8 157.9 1051.6 150.8 C 1055.4 143.8 1058.1 136.8 1060.6 129.2 C 1063.2 121.6 1065.4 113.4 1067.0 105.3 C 1068.5 97.2 1070.2 81.4 1070.0 80.7 C 1069.7 80.1 1067.5 92.8 1065.5 101.4 C 1063.4 110.0 1059.7 123.6 1057.7 132.6 C 1055.8 141.5 1053.3 147.1 1053.7 154.9 C 1054.2 162.6 1055.8 174.3 1060.5 179.0 C 1065.2 183.7 1074.2 184.4 1081.9 183.3 C 1089.5 182.2 1098.8 176.3 1106.4 172.3 C 1114.1 168.3 1120.7 163.2 1127.8 159.3 C 1134.9 155.3 1141.5 151.1 1149.0 148.6 C 1156.6 146.2 1164.9 144.5 1173.0 144.5");
+        standbySvgAnim.crossings = Array.from(document.querySelectorAll("#standbySnaperaSvg .crossing-grp")).map((el) => ({
+          el,
+          su: parseFloat(el.dataset.su),
+          so: parseFloat(el.dataset.so)
+        }));
       }
       const svg = path.ownerSVGElement;
       const rect = svg ? svg.getBoundingClientRect() : null;
@@ -1809,19 +1822,19 @@
       let xRight = 2744;
       if (rect && rect.width > 10) {
         const pxPerUnit = rect.width / 1344;
-        const leftUnits = Math.ceil(Math.max(40, rect.left / pxPerUnit + 60));
+        const leftUnits = Math.ceil(Math.max(40, Math.max(0, rect.left) / pxPerUnit + 60));
         const rightPx = Math.max(0, window.innerWidth - rect.right);
         const rightUnits = Math.ceil(Math.max(40, rightPx / pxPerUnit + 60));
         xLeft = -leftUnits;
         xRight = 1344 + rightUnits;
       }
-      const fullD = `M ${xLeft.toFixed(1)} 149.0 L -40.0 149.0 ${standbySvgAnim.baseBody} C 1398.0 151.4 1412.0 151.0 1430.0 151.0 L ${xRight.toFixed(1)} 151.0`;
+      const fullD = `M ${xLeft.toFixed(1)} 157.0 L -40.0 157.0 ${standbySvgAnim.baseBody} C 1398.0 151.4 1412.0 151.0 1430.0 151.0 L ${xRight.toFixed(1)} 151.0`;
       path.setAttribute("d", fullD);
 
       const extraLeft = Math.max(0, -40 - xLeft);
       standbySvgAnim.totalLen = path.getTotalLength();
-      standbySvgAnim.lLeft = extraLeft + standbySvgAnim.origLen * 0.044781;
-      standbySvgAnim.lWord = standbySvgAnim.origLen * 0.911370;
+      standbySvgAnim.lLeft = extraLeft + standbySvgAnim.baseLeftLead;
+      standbySvgAnim.lWord = standbySvgAnim.baseWordLen;
       path.style.strokeDasharray = `${standbySvgAnim.lWord} ${standbySvgAnim.totalLen + 400}`;
     }
 
@@ -1839,8 +1852,9 @@
       }
       stopStandbySvgAnim();
       standbySvgAnim.lastTs = null;
+      standbySvgAnim.lastPhase = -1;
 
-      const DURATION = 13500;
+      const DURATION = 20400;
       const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
       const frame = (ts) => {
@@ -1854,7 +1868,7 @@
         standbySvgAnim.elapsed = (standbySvgAnim.elapsed + dt) % DURATION;
 
         const t = standbySvgAnim.elapsed;
-        const { totalLen, lLeft, lWord } = standbySvgAnim;
+        const { totalLen, lLeft, lWord, crossings } = standbySvgAnim;
         let offset = lWord;
         let phase = 0;
 
@@ -1864,10 +1878,10 @@
           const p = ease((t - 500) / 4800);
           offset = lWord - (lWord + lLeft) * p;
           phase = 1;
-        } else if (t < 8400) {
+        } else if (t < 15300) {
           offset = -lLeft; phase = 2;
-        } else if (t < 12900) {
-          const p = ease((t - 8400) / 4500);
+        } else if (t < 19800) {
+          const p = ease((t - 15300) / 4500);
           offset = -lLeft - (totalLen - lLeft) * p;
           phase = 3;
         } else {
@@ -1875,6 +1889,8 @@
         }
 
         if (phase !== standbySvgAnim.lastPhase) {
+          const wrapEl = document.getElementById("standbyAnimatedSvgWrap");
+          if (wrapEl) wrapEl.classList.toggle("is-logo-centered", phase === 2);
           if (phase === 1) playLogoWhoosh("in");
           else if (phase === 2) playTone(783.99, 0.35, "sine", 0.035);
           else if (phase === 3) playLogoWhoosh("out");
@@ -1882,6 +1898,14 @@
         }
 
         path.style.strokeDashoffset = `${offset}`;
+        const wStart = -offset - lLeft;
+        const wEnd = wStart + lWord;
+        for (let i = 0; i < crossings.length; i++) {
+          const c = crossings[i];
+          const m = Math.min(c.su - wStart, wEnd - c.su, c.so - wStart, wEnd - c.so);
+          const op = m <= 8 ? 0 : (m >= 38 ? 1 : (m - 8) / 30);
+          c.el.style.opacity = op.toFixed(3);
+        }
         standbySvgAnim.rafId = requestAnimationFrame(frame);
       };
       standbySvgAnim.rafId = requestAnimationFrame(frame);
@@ -1892,6 +1916,8 @@
         cancelAnimationFrame(standbySvgAnim.rafId);
         standbySvgAnim.rafId = null;
       }
+      const wrapEl = document.getElementById("standbyAnimatedSvgWrap");
+      if (wrapEl) wrapEl.classList.remove("is-logo-centered");
     }
 
     /* ================================================================
@@ -2264,7 +2290,8 @@
       root.style.setProperty("--brand-btn", state.admin.buttonColor);
       root.style.setProperty("--brand-border", state.admin.borderColor);
 
-      const bName = state.admin.brandName || "snapera";
+      const rawBName = state.admin.brandName || "Snapera";
+      const bName = rawBName === "snapera" ? "Snapera" : rawBName;
       document.getElementById("standbyBrandWordmark").textContent = bName;
       document.getElementById("headerBrandTitle").textContent = bName;
       document.getElementById("adminSidebarBrand").textContent = bName;
@@ -3867,7 +3894,7 @@ if (t.startsWith("ed_")) {
         }
       });
 
-                  const brand = (typeof state !== "undefined" && state.admin && state.admin.brandName) ? state.admin.brandName : "snapera";
+                  const brand = (typeof state !== "undefined" && state.admin && state.admin.brandName) ? (state.admin.brandName === "snapera" ? "Snapera" : state.admin.brandName) : "Snapera";
       const stampDate = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" }).replace(/\//g, ".");
             // ---- BATCH 5: 12 New Reference Templates Foregrounds ----
       if (t === "tr_chrome_liquid2") {
@@ -7930,7 +7957,7 @@ if (t === "ed_moments2") {
     }
 
     function exportHighResPNG() {
-      const name = `${(state.admin.brandName || "snapera").toLowerCase()}-foto-${Date.now()}.png`;
+      const name = `${(state.admin.brandName && state.admin.brandName !== "snapera" ? state.admin.brandName : "Snapera").toLowerCase()}-foto-${Date.now()}.png`;
       if (state.review.pngBlob) {
         triggerRealDownload(state.review.pngBlob, name);
       } else {
@@ -7947,7 +7974,7 @@ if (t === "ed_moments2") {
         showToast("Sedang memproses Live GIF, tunggu sebentar...", "info");
         return;
       }
-      const name = `${(state.admin.brandName || "snapera").toLowerCase()}-live-${Date.now()}.gif`;
+      const name = `${(state.admin.brandName && state.admin.brandName !== "snapera" ? state.admin.brandName : "Snapera").toLowerCase()}-live-${Date.now()}.gif`;
       triggerRealDownload(state.review.gifBlob, name);
       showToast("Animasi Live GIF (.gif) berhasil diunduh!", "success");
     }
@@ -7967,7 +7994,7 @@ if (t === "ed_moments2") {
 
       const shareUrl = state.review.shareUrl || `${window.location.origin}${window.location.pathname}`;
       const layoutName = getCurrentLayout().name;
-      const brandName = state.admin.brandName || "snapera";
+      const brandName = (state.admin.brandName && state.admin.brandName !== "snapera") ? state.admin.brandName : "Snapera";
       const emailSubject = `Hasil Foto HD & Live GIF — ${brandName}`;
       const emailMessage = `Halo!
 
@@ -9723,7 +9750,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
   MailApp.sendEmail({
     to: data.to,
     subject: data.subject || "Hasil Foto HD — snapera",
-    htmlBody: "<p>Halo! Hasil Photostrip HD (JPG) &amp; Live GIF kamu dari <b>" + (data.brandName || "snapera") + "</b> sudah terlampir di email ini.</p>",
+    htmlBody: "<p>Halo! Hasil Photostrip HD (JPG) &amp; Live GIF kamu dari <b>" + (data.brandName && data.brandName !== "snapera" ? data.brandName : "Snapera") + "</b> sudah terlampir di email ini.</p>",
     attachments: attachments
   });
   return ContentService.createTextOutput(JSON.stringify({ ok: true, count: attachments.length })).setMimeType(ContentService.MimeType.JSON);
@@ -9757,7 +9784,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify({
                 to: target.trim(),
-                subject: "Tes Email Otomatis — " + (state.admin.brandName || "snapera"),
+                subject: "Tes Email Otomatis — " + (state.admin.brandName && state.admin.brandName !== "snapera" ? state.admin.brandName : "Snapera"),
                 brandName: state.admin.brandName || "snapera",
                 downloadLink: window.location.origin + window.location.pathname
               })
@@ -10334,7 +10361,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
       document.getElementById("btnResetAllSettings").addEventListener("click", () => {
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         LAYOUTS = JSON.parse(JSON.stringify(DEFAULT_LAYOUTS));
-        state.admin.brandName = "snapera";
+        state.admin.brandName = "Snapera";
         state.admin.animatedLogo = true;
         state.admin.customLogoUrl = null;
         state.admin.customBgUrl = null;
@@ -10674,7 +10701,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
             locked: true,
             online: false,
             paperStock: 50,
-            welcomeTheme: "classic",
+            welcomeTheme: "cobalt",
             printerMode: "browser",
             printerName: "Printer Default OS",
             paperSize: "4R",
@@ -10734,7 +10761,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
             locked: typeof f.locked?.booleanValue === "boolean" ? f.locked.booleanValue : true,
             online: typeof f.online?.booleanValue === "boolean" ? f.online.booleanValue : false,
             paperStock: f.paperStock ? Number(f.paperStock.integerValue ?? f.paperStock.doubleValue ?? 50) : 50,
-            welcomeTheme: ["korean", "cobalt"].includes(f.welcomeTheme?.stringValue) ? f.welcomeTheme.stringValue : "classic",
+            welcomeTheme: f.welcomeTheme?.stringValue === "korean" ? "korean" : "cobalt",
             printerMode: ["browser", "bridge", "simulate"].includes(f.printerMode?.stringValue) ? f.printerMode.stringValue : "browser",
             printerName: f.printerName?.stringValue || "Printer Default OS",
             paperSize: ["4R", "2x6", "A6"].includes(f.paperSize?.stringValue) ? f.paperSize.stringValue : "4R",
@@ -10830,7 +10857,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
               locked: { booleanValue: Boolean(st.locked) },
               online: { booleanValue: Boolean(st.online) },
               paperStock: { integerValue: String(Math.max(0, Number.isFinite(Number(st.paperStock)) ? Math.round(Number(st.paperStock)) : 50)) },
-              welcomeTheme: { stringValue: String(["korean", "cobalt"].includes(st.welcomeTheme) ? st.welcomeTheme : "classic") },
+              welcomeTheme: { stringValue: String(st.welcomeTheme === "korean" ? "korean" : "cobalt") },
               printerMode: { stringValue: String(["browser", "bridge", "simulate"].includes(st.printerMode) ? st.printerMode : "browser") },
               printerName: { stringValue: String(st.printerName || "Printer Default OS") },
               paperSize: { stringValue: String(["4R", "2x6", "A6"].includes(st.paperSize) ? st.paperSize : "4R") },
@@ -10966,11 +10993,11 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
         const WELCOME_THEMES = [
           {
-            id: "classic",
-            name: "Klasik Snapera",
-            desc: "Aura pastel lembut & tombol mulai fleksibel",
-            swatch: "linear-gradient(135deg, #f6f4ef 0%, #e0e7ff 50%, #fce7f3 100%)",
-            dot: "#4c35f5"
+            id: "cobalt",
+            name: "Cobalt",
+            desc: "Kertas zine off-white, tinta biru kobalt & doodle tangan",
+            swatch: "linear-gradient(135deg, #f1f0ea 0%, #e4e8ff 52%, #1238d6 100%)",
+            dot: "#1238d6"
           },
           {
             id: "korean",
@@ -10978,17 +11005,10 @@ Terima kasih sudah berfoto di ${brandName}!`;
             desc: "Cream editorial, orbit 4-titik modern, stiker & ticker",
             swatch: "linear-gradient(135deg, #fffdf6 0%, #ffe57a 45%, #ff9ed2 100%)",
             dot: "#18114d"
-          },
-          {
-            id: "cobalt",
-            name: "Cobalt",
-            desc: "Kertas zine off-white, tinta biru kobalt & doodle tangan",
-            swatch: "linear-gradient(135deg, #f1f0ea 0%, #e4e8ff 52%, #1238d6 100%)",
-            dot: "#1238d6"
           }
         ];
-        const normalizeThemeId = (v) => (v === "korean" || v === "cobalt") ? v : "classic";
-        const themeDisplayName = (v) => v === "korean" ? "Korean Style" : v === "cobalt" ? "Cobalt" : "Klasik Snapera";
+        const normalizeThemeId = (v) => (v === "korean" ? "korean" : "cobalt");
+        const themeDisplayName = (v) => (v === "korean" ? "Korean Style" : "Cobalt");
         const ADMIN_PREVIEW_THEME_KEY = "snapera_admin_preview_theme_v1";
 
         const getAdminPreviewTheme = () => {
@@ -10996,7 +11016,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
             const v = localStorage.getItem(ADMIN_PREVIEW_THEME_KEY);
             return normalizeThemeId(v);
           } catch (_) {
-            return "classic";
+            return "cobalt";
           }
         };
 
@@ -11025,7 +11045,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
           if (sess?.role === "admin") {
             return getAdminPreviewTheme();
           }
-          return "classic";
+          return getAdminPreviewTheme();
         };
         window.__snaperaGetActiveWelcomeTheme = getActiveWelcomeTheme;
 
@@ -11042,6 +11062,11 @@ Terima kasih sudah berfoto di ${brandName}!`;
           document.body.classList.toggle("is-welcome-cobalt", shouldCobaltWelcome);
           if (shouldKoreanWelcome || shouldCobaltWelcome) {
             updateKoreanStudioClock();
+            const svgWrapEl = document.getElementById("standbyAnimatedSvgWrap");
+            if (svgWrapEl) svgWrapEl.classList.remove("hidden");
+            if (typeof startStandbySvgAnim === "function" && !standbySvgAnim.rafId) {
+              startStandbySvgAnim();
+            }
             const lbl = (state?.admin?.startBtnText || "MULAI").toUpperCase();
             const kStartTxt = document.getElementById("btnStartTextKorean");
             if (kStartTxt) kStartTxt.textContent = lbl;
@@ -11371,11 +11396,9 @@ Terima kasih sudah berfoto di ${brandName}!`;
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                     st.welcomeTheme === "korean"
                       ? "bg-amber-100 text-[#18114d] border border-[#18114d]/20"
-                      : st.welcomeTheme === "cobalt"
-                        ? "bg-[#1238d6] text-[#faf9f5]"
-                        : "bg-indigo-50 text-[#4c35f5]"
+                      : "bg-[#1238d6] text-[#faf9f5]"
                   }">
-                    ${st.welcomeTheme === "korean" ? "Korean Style" : st.welcomeTheme === "cobalt" ? "Cobalt" : "Klasik"}
+                    ${st.welcomeTheme === "korean" ? "Korean Style" : "Cobalt"}
                   </span>
                 </div>
               </div>
@@ -11464,7 +11487,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
           const prevLocked = boothStates[bid].locked;
           const prevOnline = boothStates[bid].online;
-          const prevTheme = boothStates[bid].welcomeTheme || "classic";
+          const prevTheme = normalizeThemeId(boothStates[bid].welcomeTheme);
           boothStates[bid] = { ...boothStates[bid], ...incoming };
           boothStates[bid].welcomeTheme = normalizeThemeId(boothStates[bid].welcomeTheme);
           try { localStorage.setItem(BOOTH_STORAGE_PREFIX + bid, JSON.stringify(boothStates[bid])); } catch (_) {}
@@ -11475,7 +11498,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
           renderAdminBoothPrinterGrid();
           applyActiveWelcomeTheme();
 
-          const currTheme = boothStates[bid].welcomeTheme || "classic";
+          const currTheme = normalizeThemeId(boothStates[bid].welcomeTheme);
           if (window.__snaperaAuthSession?.role === "booth" && window.__snaperaAuthSession.boothId === bid && prevTheme !== currTheme) {
             showToast(`✨ Tema layar diubah ke ${themeDisplayName(currTheme)} oleh Admin.`, "info");
           }
@@ -11518,7 +11541,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
           window.__snaperaBoothLocked = false;
           try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
           releaseBoothFullscreen();
-          document.body.classList.remove("theme-korean", "is-welcome-korean", "theme-cobalt", "is-welcome-cobalt");
+          document.body.classList.remove("is-welcome-korean", "is-welcome-cobalt");
+          if (typeof applyActiveWelcomeTheme === "function") applyActiveWelcomeTheme();
           switchAppMode("kiosk");
           applyAuthBodyClasses();
           showToast("Berhasil keluar ke halaman login.", "info");

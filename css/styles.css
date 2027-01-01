@@ -391,17 +391,14 @@
     /* ============================================================
        WELCOME SCREEN THEME: KOREAN STYLE (CREAM EDITORIAL STUDIO)
        ============================================================ */
-    .korean-only { display: none !important; }
-    body.is-welcome-korean .korean-only { display: block !important; }
-    body.is-welcome-korean .korean-only-flex { display: flex !important; }
-    body.is-welcome-korean .korean-only-inline-flex { display: inline-flex !important; }
+    body:not(.is-welcome-korean) .korean-only { display: none !important; }
 
     body.is-welcome-korean .aura-backdrop { opacity: 0 !important; }
-    body.is-welcome-korean #appKiosk {
+    body.is-welcome-korean #kioskAppWrapper {
       background: #fffdf6;
       color: #18114d;
     }
-    body.is-welcome-korean #appKiosk > main {
+    body.is-welcome-korean #kioskAppWrapper > main {
       max-width: none !important;
       padding: 0 !important;
     }
@@ -432,8 +429,7 @@
     body.is-welcome-korean #snaperaStandbyPath {
       stroke: #18114d !important;
       stroke-width: 24 !important;
-      filter: drop-shadow(0 10px 22px rgba(75, 51, 245, 0.14));
-    }
+      }
 
     .korean-stage-bg {
       position: fixed;
@@ -657,11 +653,11 @@
         linear-gradient(90deg, rgba(24, 17, 77, 0.048) 1px, transparent 1px);
       background-size: 44px 44px;
     }
-    body.theme-korean #appKiosk,
-    body.theme-korean #appAdmin {
+    body.theme-korean #kioskAppWrapper,
+    body.theme-korean #adminAppWrapper {
       color: #18114d;
     }
-    body.theme-korean #appAdmin {
+    body.theme-korean #adminAppWrapper {
       background:
         radial-gradient(ellipse 55% 50% at 15% 10%, rgba(145, 224, 255, 0.32) 0%, transparent 62%),
         radial-gradient(ellipse 55% 50% at 90% 85%, rgba(255, 158, 210, 0.30) 0%, transparent 60%),
@@ -751,16 +747,16 @@
       box-shadow: 0 4px 0 #18114d !important;
       background: #ffffff !important;
     }
-    body.theme-korean #appAdmin input:not([type="checkbox"]):not([type="color"]):not([type="range"]),
-    body.theme-korean #appAdmin select,
-    body.theme-korean #appAdmin textarea {
+    body.theme-korean #adminAppWrapper input:not([type="checkbox"]):not([type="color"]):not([type="range"]),
+    body.theme-korean #adminAppWrapper select,
+    body.theme-korean #adminAppWrapper textarea {
       border: 1.5px solid rgba(24, 17, 77, 0.28) !important;
       background: #ffffff !important;
       color: #18114d !important;
     }
-    body.theme-korean #appAdmin input:focus,
-    body.theme-korean #appAdmin select:focus,
-    body.theme-korean #appAdmin textarea:focus {
+    body.theme-korean #adminAppWrapper input:focus,
+    body.theme-korean #adminAppWrapper select:focus,
+    body.theme-korean #adminAppWrapper textarea:focus {
       border-color: #4b33f5 !important;
       outline: none !important;
       box-shadow: 0 0 0 3px rgba(75, 51, 245, 0.16) !important;
@@ -770,10 +766,7 @@
     /* ============================================================
        WELCOME & FULL-APP THEME: COBALT (INDIE ZINE / RISOGRAPH)
        ============================================================ */
-    .cobalt-only { display: none !important; }
-    body.is-welcome-cobalt .cobalt-only { display: block !important; }
-    body.is-welcome-cobalt .cobalt-only-flex { display: flex !important; }
-    body.is-welcome-cobalt .cobalt-only-inline-flex { display: inline-flex !important; }
+    body:not(.is-welcome-cobalt) .cobalt-only { display: none !important; }
 
     .font-hand-cobalt { font-family: 'Shantell Sans', cursive, sans-serif; }
     .cobalt-tape-badge {
@@ -799,7 +792,7 @@
       background-size: 22px 22px, 100% 100% !important;
       animation: none !important;
     }
-    body.is-welcome-cobalt #appKiosk > main {
+    body.is-welcome-cobalt #kioskAppWrapper > main {
       max-width: none !important;
       padding: 0 !important;
     }
@@ -820,8 +813,7 @@
     body.is-welcome-cobalt #snaperaStandbyPath {
       stroke: #1238d6 !important;
       stroke-width: 26 !important;
-      filter: drop-shadow(0 6px 0 rgba(18, 56, 214, 0.14));
-    }
+      }
 
     /* Refined Soft-Vertical Shadows for Cobalt Buttons & Cards */
     .btn-cobalt-start {
@@ -846,7 +838,7 @@
       box-shadow: 0 2px 0 #0b269c, 0 6px 14px -6px rgba(18, 56, 214, 0.32);
     }
 
-    body.theme-cobalt #appAdmin {
+    body.theme-cobalt #adminAppWrapper {
       background-color: #f1f0ea !important;
       background-image:
         radial-gradient(rgba(18, 56, 214, 0.048) 1px, transparent 1px),
@@ -926,3 +918,421 @@
     }
     .cobalt-sketch-a { animation: cobaltFloatA 5.8s ease-in-out infinite; }
     .cobalt-sketch-b { animation: cobaltFloatB 6.6s ease-in-out infinite; }
+
+  
+    /* ============================================================
+       TRUE THEME BACKDROPS (ZERO RGB BLUR ON KOREAN & COBALT)
+       ============================================================ */
+    body.theme-korean .aura-backdrop::before,
+    body.theme-korean .aura-backdrop::after,
+    body.theme-cobalt .aura-backdrop::before,
+    body.theme-cobalt .aura-backdrop::after {
+      display: none !important;
+      content: none !important;
+      animation: none !important;
+    }
+    body.theme-cobalt .aura-backdrop {
+      opacity: 1 !important;
+      background-color: #f1f0ea !important;
+      background-image:
+        radial-gradient(rgba(18, 56, 214, 0.05) 1px, transparent 1px),
+        radial-gradient(ellipse 80% 70% at 50% 45%, rgba(255, 255, 255, 0.55) 0%, rgba(232, 230, 221, 0.45) 100%) !important;
+      background-size: 22px 22px, 100% 100% !important;
+      animation: none !important;
+    }
+    body.theme-cobalt .grain-overlay {
+      opacity: 0.30 !important;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E") !important;
+      background-size: 180px 180px !important;
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+    }
+    body.theme-korean .grain-overlay {
+      opacity: 0.0 !important;
+    }
+
+    /* Synced 3-line burst accents around Cobalt logo: appear when logo pauses in center, disappear on exit */
+    .cobalt-burst-accent {
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.2s ease-in, transform 0.22s ease-in;
+    }
+    .cobalt-burst-tl {
+      transform-origin: 85% 85%;
+      transform: scale(0.4) translate(8px, 8px) rotate(-10deg);
+    }
+    .cobalt-burst-br {
+      transform-origin: 15% 15%;
+      transform: scale(0.4) translate(-8px, -8px) rotate(10deg);
+    }
+    #standbyAnimatedSvgWrap.is-logo-centered .cobalt-burst-accent {
+      opacity: 1;
+      transform: scale(1) translate(0, 0) rotate(0deg);
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #standbyAnimatedSvgWrap.is-logo-centered .cobalt-burst-br {
+      transition-delay: 0.04s;
+    }
+
+    /* Guarantee snapera ribbon SVG is always crisp and visible on Mobile & Desktop */
+    #standbyAnimatedSvgWrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(92vw, 720px);
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 15;
+    }
+    #standbyAnimatedSvgWrap > svg:not(.korean-only):not(.cobalt-only) {
+      width: 100% !important;
+      height: auto !important;
+      display: block !important;
+      overflow: visible !important;
+    }
+    #snaperaStandbyPath {
+      stroke-opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    /* Outlined 's' logo when Admin Sidebar is collapsed (NO circle) */
+    .sidebar-mini-s-outline {
+      font-family: 'Shantell Sans', cursive, sans-serif;
+      font-weight: 800;
+      font-size: 36px;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 2px #ffffff;
+      letter-spacing: -0.04em;
+      user-select: none;
+    }
+
+    /* Mobile UI/UX Polish: Login, Welcome & Admin Sidebar */
+    @media (max-width: 639px) {
+      #authLoginGate {
+        padding: 16px !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      #authLoginCard {
+        border-radius: 22px !important;
+      }
+      .auth-mesh-panel {
+        border-radius: 16px !important;
+        min-height: 132px !important;
+      }
+      #screen-welcome {
+        padding-bottom: 64px !important;
+      }
+      body.is-welcome-korean #screen-welcome,
+      body.is-welcome-cobalt #screen-welcome {
+        padding: 16px 14px 68px 14px !important;
+      }
+      #adminSidebar {
+        padding: 10px 12px !important;
+      }
+      #adminSidebar .admin-nav-btn {
+        min-height: 38px;
+        border-radius: 12px !important;
+      }
+    }
+
+    /* Active Sidebar Nav Pill styling for Korean & Cobalt */
+    body.theme-korean #adminSidebar .admin-nav-btn.bg-white\/20 {
+      background: #ffe57a !important;
+      color: #18114d !important;
+      border: 1.5px solid #18114d !important;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.28) !important;
+    }
+    body.theme-cobalt #adminSidebar .admin-nav-btn.bg-white\/20 {
+      background: #faf9f5 !important;
+      color: #1238d6 !important;
+      border: 1.5px solid #0b269c !important;
+      box-shadow: 0 2px 0 rgba(11,38,156,0.25) !important;
+    }
+    body.theme-cobalt #adminSidebar .sidebar-mini-s-outline {
+      -webkit-text-stroke: 2px #faf9f5;
+    }
+    body.theme-korean #adminSidebar .sidebar-mini-s-outline {
+      -webkit-text-stroke: 2px #ffe57a;
+    }
+
+  
+    /* ============================================================
+       NO BLACK BUTTONS / STEPPER + FULL THEME ON LOGIN PAGE
+       ============================================================ */
+    body.theme-cobalt #headerBrandTitle { color: #1238d6 !important; }
+    body.theme-korean #headerBrandTitle { color: #18114d !important; }
+
+    /* Payment Method CTAs (Bayar Sekarang, Tukar Kode, Pindai Tiket) & '+' Qty Button & Active Stepper */
+    body.theme-cobalt #btnMethodQris span.w-full,
+    body.theme-cobalt #btnMethodVoucher span.w-full,
+    body.theme-cobalt #btnMethodTicket span.w-full,
+    body.theme-cobalt #btnPrintPlus,
+    body.theme-cobalt #progressStepper .step-pill.bg-\[\#12121a\] {
+      background: #1238d6 !important;
+      color: #faf9f5 !important;
+      border: 1.5px solid #0b269c !important;
+      box-shadow: 0 3px 0 #0b269c !important;
+    }
+    body.theme-cobalt #btnMethodQris:hover span.w-full,
+    body.theme-cobalt #btnMethodVoucher:hover span.w-full,
+    body.theme-cobalt #btnMethodTicket:hover span.w-full,
+    body.theme-cobalt #btnPrintPlus:hover {
+      background: #1741eb !important;
+    }
+
+    body.theme-korean #btnMethodQris span.w-full,
+    body.theme-korean #btnMethodVoucher span.w-full,
+    body.theme-korean #btnMethodTicket span.w-full,
+    body.theme-korean #btnPrintPlus,
+    body.theme-korean #progressStepper .step-pill.bg-\[\#12121a\] {
+      background: #4b33f5 !important;
+      color: #ffffff !important;
+      border: 1.5px solid #18114d !important;
+      box-shadow: 0 3px 0 #18114d !important;
+    }
+
+    /* Fallback inline styling if Tailwind class differs on step-pill */
+    body.theme-cobalt #progressStepper .step-pill[class*="bg-[#12121a]"],
+    body.theme-cobalt #progressStepper .step-pill[class*="bg-zinc-900"] {
+      background: #1238d6 !important;
+      color: #faf9f5 !important;
+    }
+    body.theme-korean #progressStepper .step-pill[class*="bg-[#12121a]"],
+    body.theme-korean #progressStepper .step-pill[class*="bg-zinc-900"] {
+      background: #4b33f5 !important;
+      color: #ffffff !important;
+    }
+
+    /* LOGIN PAGE: Cobalt Risograph Zine Stage (matches Welcome image_71d369) */
+    #authLoginGate {
+      background-color: #f1f0ea;
+      background-image:
+        radial-gradient(rgba(18, 56, 214, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(18, 56, 214, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(18, 56, 214, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px, 48px 48px, 48px 48px;
+    }
+    body.theme-korean #authLoginGate {
+      background-color: #fffdf6;
+      background-image:
+        linear-gradient(to right, rgba(24, 17, 77, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(24, 17, 77, 0.045) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    body.theme-korean .login-cobalt-only { display: none !important; }
+    body.theme-cobalt .login-korean-only { display: none !important; }
+    body:not(.theme-korean) .login-korean-only { display: none !important; }
+
+    .login-logo-burst-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(76vw, 340px);
+      margin: -14px auto 28px auto;
+    }
+    .login-burst-accent {
+      position: absolute;
+      pointer-events: none;
+      color: #1238d6;
+    }
+    body.theme-korean .login-burst-accent { color: #4b33f5; }
+    .login-burst-tl {
+      top: -22px;
+      left: -22px;
+      width: 44px;
+      height: 44px;
+    }
+    .login-burst-br {
+      bottom: -16px;
+      right: -22px;
+      width: 44px;
+      height: 44px;
+    }
+    @media (min-width: 640px) {
+      .login-logo-burst-wrap {
+        width: min(76vw, 360px);
+        margin: -24px auto 34px auto;
+      }
+      .login-burst-tl { top: -26px; left: -30px; width: 54px; height: 54px; }
+      .login-burst-br { bottom: -20px; right: -30px; width: 54px; height: 54px; }
+    }
+
+    body.theme-cobalt #authLoginCard,
+    #authLoginCard {
+      background: #faf9f5 !important;
+      border: 2.5px solid #1238d6 !important;
+      border-radius: 26px !important;
+      box-shadow: 0 7px 0 #0b269c, 0 26px 50px -20px rgba(18, 56, 214, 0.25) !important;
+    }
+    body.theme-cobalt .auth-ribbon-path-indigo,
+    .auth-ribbon-path-indigo {
+      stroke: #1238d6 !important;
+      stroke-width: 26 !important;
+    }
+    body.theme-cobalt .auth-clean-input,
+    .auth-clean-input {
+      background: #ffffff !important;
+      border: 2px solid rgba(18, 56, 214, 0.30) !important;
+      color: #1c1c20 !important;
+      border-radius: 12px !important;
+    }
+    body.theme-cobalt .auth-clean-input:focus,
+    .auth-clean-input:focus {
+      border-color: #1238d6 !important;
+      box-shadow: 0 0 0 4px rgba(18, 56, 214, 0.14) !important;
+    }
+    body.theme-cobalt #btnAuthSubmit,
+    #btnAuthSubmit {
+      background: #1238d6 !important;
+      color: #ffffff !important;
+      border: 2px solid #0b269c !important;
+      box-shadow: 0 4px 0 #0b269c !important;
+      border-radius: 999px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.01em;
+    }
+    body.theme-cobalt #btnAuthSubmit:hover,
+    #btnAuthSubmit:hover {
+      background: #1741eb !important;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 #0b269c !important;
+    }
+    body.theme-cobalt #btnAuthSubmit:active,
+    #btnAuthSubmit:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0b269c !important;
+    }
+
+    /* LOGIN PAGE THEME: KOREAN STYLE */
+    body.theme-korean #authLoginCard {
+      background: #fffdf6 !important;
+      border: 2.5px solid #18114d !important;
+      border-radius: 26px !important;
+      box-shadow: 0 7px 0 #18114d, 0 26px 50px -20px rgba(75, 51, 245, 0.22) !important;
+    }
+    body.theme-korean .auth-ribbon-path-indigo {
+      stroke: #18114d !important;
+      stroke-width: 24 !important;
+    }
+    body.theme-korean .auth-clean-input {
+      background: #ffffff !important;
+      border: 2px solid rgba(24, 17, 77, 0.22) !important;
+      color: #18114d !important;
+      border-radius: 12px !important;
+    }
+    body.theme-korean #btnAuthSubmit {
+      background: #4b33f5 !important;
+      color: #ffffff !important;
+      border: 2px solid #18114d !important;
+      box-shadow: 0 4px 0 #18114d !important;
+      border-radius: 999px !important;
+    }
+
+  
+    /* ============================================================
+       CONVERT ALL BLACK BUTTONS / BARS / MENUS TO THEME BLUE
+       ============================================================ */
+    body.theme-cobalt .bg-\[\#12121a\],
+    body.theme-cobalt button.bg-zinc-900,
+    body.theme-cobalt #printProgressBar,
+    body.theme-cobalt #btnReprintManual,
+    body.theme-cobalt #btnTestWebhookEmail,
+    body.theme-cobalt [data-pr-test] {
+      background-color: #1238d6 !important;
+      color: #faf9f5 !important;
+      border-color: #0b269c !important;
+    }
+    body.theme-cobalt .bg-\[\#12121a\]:hover,
+    body.theme-cobalt button.bg-zinc-900:hover,
+    body.theme-cobalt #btnReprintManual:hover,
+    body.theme-cobalt #btnTestWebhookEmail:hover,
+    body.theme-cobalt [data-pr-test]:hover {
+      background-color: #1741eb !important;
+    }
+    /* Keep QRIS 'Total Tagihan' label crisp white-blue inside blue bar */
+    body.theme-cobalt #paywallQrisView .bg-\[\#12121a\] .text-zinc-400,
+    body.theme-korean #paywallQrisView .bg-\[\#12121a\] .text-zinc-400 {
+      color: rgba(255, 255, 255, 0.78) !important;
+    }
+    /* Keep inactive tabs readable inside blue Editor/Review pill bars */
+    body.theme-cobalt .bg-\[\#12121a\] .text-zinc-300,
+    body.theme-korean .bg-\[\#12121a\] .text-zinc-300 {
+      color: rgba(255, 255, 255, 0.76) !important;
+    }
+    /* Active tab pill inside blue bar */
+    body.theme-cobalt .bg-\[\#12121a\] .bg-white,
+    body.theme-korean .bg-\[\#12121a\] .bg-white {
+      color: #1238d6 !important;
+    }
+
+    body.theme-korean .bg-\[\#12121a\],
+    body.theme-korean button.bg-zinc-900,
+    body.theme-korean #printProgressBar,
+    body.theme-korean #btnReprintManual,
+    body.theme-korean #btnTestWebhookEmail,
+    body.theme-korean [data-pr-test] {
+      background-color: #4b33f5 !important;
+      color: #ffffff !important;
+      border-color: #18114d !important;
+    }
+    body.theme-korean .bg-\[\#12121a\]:hover,
+    body.theme-korean button.bg-zinc-900:hover,
+    body.theme-korean #btnReprintManual:hover,
+    body.theme-korean #btnTestWebhookEmail:hover,
+    body.theme-korean [data-pr-test]:hover {
+      background-color: #3f28e0 !important;
+    }
+
+
+    /* ============================================================
+       CAPITAL S ('Snapera') 12-POINT 3D SELF-OVERLAP RIBBON SHADOWS
+       ============================================================ */
+    .ribbon-paper-shadow {
+      filter: drop-shadow(0 5px 9px rgba(18, 56, 214, 0.16));
+    }
+    body.is-welcome-korean #standbySnaperaSvg,
+    body.theme-korean #loginSnaperaSvg {
+      filter: drop-shadow(0 8px 16px rgba(75, 51, 245, 0.15));
+    }
+    .overlap-shadow-wide {
+      fill: none;
+      stroke: #091d7a;
+      stroke-width: 44;
+      stroke-opacity: 0.34;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+    .overlap-shadow-core {
+      fill: none;
+      stroke: #061459;
+      stroke-width: 34;
+      stroke-opacity: 0.42;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+    .overlap-top-stroke {
+      fill: none;
+      stroke: #1238d6;
+      stroke-width: 26.2;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+    body.is-welcome-korean .overlap-shadow-wide,
+    body.theme-korean #loginSnaperaSvg .overlap-shadow-wide {
+      stroke: #080424;
+      stroke-opacity: 0.38;
+    }
+    body.is-welcome-korean .overlap-shadow-core,
+    body.theme-korean #loginSnaperaSvg .overlap-shadow-core {
+      stroke: #050217;
+      stroke-opacity: 0.46;
+    }
+    body.is-welcome-korean .overlap-top-stroke,
+    body.theme-korean #loginSnaperaSvg .overlap-top-stroke {
+      stroke: #18114d;
+      stroke-width: 24.2;
+    }
