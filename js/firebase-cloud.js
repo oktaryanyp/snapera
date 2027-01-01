@@ -107,11 +107,14 @@ import { initializeApp } from "firebase/app";
           return {
             id: f.id?.stringValue || d.name.split("/").pop(),
             label: f.label?.stringValue || "Snapera Strip",
+            date: f.date?.stringValue || "",
             time: f.time?.stringValue || "",
+            booth: f.booth?.stringValue || "",
             device: f.device?.stringValue || "",
             createdAt: Number(f.createdAt?.integerValue || f.createdAt?.doubleValue || 0),
             pngUrl: f.pngUrl?.stringValue || "",
             gifUrl: f.gifUrl?.stringValue || "",
+            hasSeparateGif: Boolean(f.hasSeparateGif?.booleanValue),
             photoCount: Number(f.photoCount?.integerValue || 0),
             storageMode: f.storageMode?.stringValue || "firestore",
             cloudSaved: true

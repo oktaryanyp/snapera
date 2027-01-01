@@ -2365,3 +2365,93 @@
       border: 1px solid rgba(191, 219, 254, 0.45) !important;
       color: #ffffff !important;
     }
+
+
+    /* ============================================================
+       GALLERY PREVIEW MODAL THEMING + MOBILE PC-IDENTICAL ADMIN UX
+       ============================================================ */
+    /* Mobile Admin Drawer: Keep exact PC sidebar padding & nav ergonomics */
+    @media (max-width: 1023px) {
+      #adminSidebar {
+        padding: 16px !important;
+        width: 264px !important;
+      }
+      #adminSidebar .admin-nav-btn {
+        min-height: 42px;
+        border-radius: 1rem !important;
+      }
+    }
+
+    /* Mobile Drawer Trigger Button themed per active theme */
+    body.theme-cobalt #btnOpenAdminSidebarMobile {
+      background: #faf9f5 !important;
+      border: 1.5px solid #1238d6 !important;
+      color: #1238d6 !important;
+      box-shadow: 0 2px 0 rgba(18, 56, 214, 0.14);
+    }
+    body.theme-korean #btnOpenAdminSidebarMobile {
+      background: #fff7fc !important;
+      border: 1.5px solid #d946ef !important;
+      color: #6b21a8 !important;
+      box-shadow: 0 2px 0 rgba(107, 33, 168, 0.16);
+    }
+    body.theme-chrome #btnOpenAdminSidebarMobile {
+      background: linear-gradient(180deg, rgba(24, 34, 60, 0.94), rgba(11, 16, 30, 0.96)) !important;
+      border: 1px solid rgba(186, 212, 255, 0.28) !important;
+      color: #eef5ff !important;
+      box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.65);
+    }
+
+    /* Gallery Preview Modal: Dark Chrome / Y2K Theme */
+    body.theme-chrome #galPrevCard {
+      background: linear-gradient(180deg, rgba(13, 19, 36, 0.98), rgba(7, 10, 20, 0.99)) !important;
+      border: 1px solid rgba(186, 212, 255, 0.26) !important;
+      color: #f1f5ff !important;
+    }
+    body.theme-chrome #galPrevTitle { color: #f8fbff !important; }
+    body.theme-chrome #galPrevMeta { color: #9eb3d9 !important; }
+    body.theme-chrome #btnCloseGalPreview {
+      background: rgba(30, 41, 68, 0.9) !important;
+      color: #e2ecff !important;
+      border: 1px solid rgba(186, 212, 255, 0.24) !important;
+    }
+    body.theme-chrome #galPrevStage {
+      background: rgba(7, 11, 22, 0.85) !important;
+      border-color: rgba(186, 212, 255, 0.18) !important;
+    }
+    body.theme-chrome #galPrevStage .gal-prev-img-frame {
+      background: rgba(15, 22, 42, 0.82) !important;
+      border-color: rgba(186, 212, 255, 0.16) !important;
+    }
+    body.theme-chrome #galPrevGifStatus { color: #7dd3fc !important; }
+    body.theme-chrome #btnGalPrevDlGif {
+      background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%) !important;
+      border: 1px solid rgba(214, 232, 255, 0.45) !important;
+      color: #ffffff !important;
+    }
+
+    /* Gallery Preview Modal: Korean Style (Purple & Pink Only) */
+    body.theme-korean #galPrevCard {
+      background: linear-gradient(180deg, #fff8fd 0%, #fdf2f8 100%) !important;
+      border: 2px solid #d946ef !important;
+    }
+    body.theme-korean #galPrevStage {
+      background: #fae8ff !important;
+      border-color: #f0abfc !important;
+    }
+    body.theme-korean #btnGalPrevDlPng {
+      background: linear-gradient(135deg, #9333ea, #ec4899) !important;
+      color: #ffffff !important;
+    }
+    body.theme-korean #btnGalPrevDlGif {
+      background: linear-gradient(135deg, #db2777, #a855f7) !important;
+      color: #ffffff !important;
+    }
+
+    /* Gallery Card Quick Download Button in Dark Chrome */
+    body.theme-chrome [data-gal-dl-btn] {
+      background: rgba(56, 189, 248, 0.16) !important;
+      color: #7dd3fc !important;
+      border: 1px solid rgba(125, 211, 252, 0.34) !important;
+    }
+

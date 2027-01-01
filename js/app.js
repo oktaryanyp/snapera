@@ -2180,20 +2180,77 @@
       });
     }
 
-    function triggerRealDownload(blobOrUrl, filename) {
+    function dataUrlToBlob(dataUrl) {
+      const parts = String(dataUrl || "").split(",");
+      if (parts.length < 2) return null;
+      const mimeMatch = parts[0].match(/data:([^;]+);base64/i);
+      const mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+      const binary = atob(parts[1]);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+
+    function resolveDownloadFilename(src, baseName, fallbackExt) {
+      const cleanBase = String(baseName || "snapera-file").replace(/\.(png|jpe?g|gif|webp)$/i, "");
+      if (typeof src === "string") {
+        if (src.startsWith("data:image/gif")) return `${cleanBase}.gif`;
+        if (src.startsWith("data:image/png")) return `${cleanBase}.png`;
+        if (src.startsWith("data:image/jpeg") || src.startsWith("data:image/jpg")) return `${cleanBase}.jpg`;
+        if (src.startsWith("data:image/webp")) return `${cleanBase}.webp`;
+        if (/\.gif(\?|$)/i.test(src)) return `${cleanBase}.gif`;
+        if (/\.png(\?|$)/i.test(src)) return `${cleanBase}.png`;
+        if (/\.jpe?g(\?|$)/i.test(src)) return `${cleanBase}.jpg`;
+      }
+      return `${cleanBase}.${fallbackExt || "jpg"}`;
+    }
+
+    async function triggerRealDownload(blobOrUrl, filename) {
+      if (!blobOrUrl) return false;
       const a = document.createElement("a");
       let objUrl = null;
-      if (blobOrUrl instanceof Blob) {
-        objUrl = URL.createObjectURL(blobOrUrl);
-        a.href = objUrl;
-      } else {
-        a.href = blobOrUrl;
+      try {
+        if (blobOrUrl instanceof Blob) {
+          objUrl = URL.createObjectURL(blobOrUrl);
+          a.href = objUrl;
+        } else if (typeof blobOrUrl === "string" && blobOrUrl.startsWith("data:")) {
+          const blob = dataUrlToBlob(blobOrUrl);
+          if (blob) {
+            objUrl = URL.createObjectURL(blob);
+            a.href = objUrl;
+          } else {
+            a.href = blobOrUrl;
+          }
+        } else if (typeof blobOrUrl === "string" && /^https?:\/\//i.test(blobOrUrl)) {
+          try {
+            const resp = await fetch(blobOrUrl, { mode: "cors" });
+            if (resp.ok) {
+              const blob = await resp.blob();
+              objUrl = URL.createObjectURL(blob);
+              a.href = objUrl;
+            } else {
+              window.open(blobOrUrl, "_blank", "noopener");
+              return true;
+            }
+          } catch (_) {
+            window.open(blobOrUrl, "_blank", "noopener");
+            return true;
+          }
+        } else {
+          a.href = blobOrUrl;
+        }
+        a.download = filename || "snapera-download";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (objUrl) setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
+        return true;
+      } catch (err) {
+        console.error("triggerRealDownload error:", err);
+        return false;
       }
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      if (objUrl) setTimeout(() => URL.revokeObjectURL(objUrl), 4000);
     }
 
     /* ================================================================
@@ -8139,10 +8196,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
       document.querySelectorAll(".admin-nav-btn").forEach(btn => {
         const active = btn.dataset.adminPage === page;
-        btn.className = `admin-nav-btn flex items-center justify-center lg:justify-start gap-2.5 px-2 py-2 lg:px-3.5 lg:py-2.5 rounded-xl lg:rounded-2xl transition ${
+        btn.className = `admin-nav-btn flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl transition ${
           active ? "bg-white/20 text-white font-bold shadow-sm" : "text-indigo-100/75 hover:bg-white/10 hover:text-white"
         }`;
       });
+      if (window.innerWidth < 1024 && typeof window.__snaperaCloseAdminMobileDrawer === "function") {
+        window.__snaperaCloseAdminMobileDrawer();
+      }
       const mainScroll = document.getElementById("adminMainScroll");
       if (mainScroll) mainScroll.scrollTop = 0;
       if (window.innerWidth < 1024) window.scrollTo({ top: 0, behavior: "instant" });
@@ -9107,20 +9167,129 @@ Terima kasih sudah berfoto di ${brandName}!`;
         return;
       }
 
+      const isTrueGifSrc = (src) => {
+        if (!src || typeof src !== "string") return false;
+        return src.startsWith("data:image/gif") || src.startsWith("blob:") || /\.gif(\?|$)/i.test(src);
+      };
+
+      const openGalLightbox = (src, caption) => {
+        const lb = document.getElementById("modalGalLightbox");
+        const img = document.getElementById("galLightboxImg");
+        const cap = document.getElementById("galLightboxCaption");
+        if (!lb || !img || !src) return;
+        img.src = src;
+        if (cap) cap.textContent = caption || "Preview";
+        lb.classList.remove("hidden");
+      };
+
       const openGalleryPreview = (item) => {
         const modal = document.getElementById("modalAdminGalleryPreview");
         if (!modal) return;
+        const reqToken = (window.__snaperaGalPrevToken = (window.__snaperaGalPrevToken || 0) + 1);
         const fmtDate = item.date || (item.createdAt ? new Date(item.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "");
         const boothLabel = getBoothName(item);
+        const pngImg = document.getElementById("galPrevPngImg");
+        const gifImg = document.getElementById("galPrevGifImg");
+        const gifStatus = document.getElementById("galPrevGifStatus");
+        const gifSpinner = document.getElementById("galPrevGifSpinner");
+        const btnDlPng = document.getElementById("btnGalPrevDlPng");
+        const btnDlGif = document.getElementById("btnGalPrevDlGif");
+
         document.getElementById("galPrevTitle").textContent = item.label || "Snapera Strip";
         document.getElementById("galPrevMeta").textContent = [fmtDate, item.time, boothLabel === "Akun Admin" ? "Dari Akun Admin (Uji Coba)" : boothLabel, item.device].filter(Boolean).join(" • ");
-        document.getElementById("galPrevPngImg").src = item.pngUrl || "";
-        document.getElementById("galPrevGifImg").src = item.gifUrl || item.pngUrl || "";
-        document.getElementById("btnGalPrevDlPng").onclick = () => triggerRealDownload(item.pngUrl, `snapera-${item.id}.jpg`);
-        document.getElementById("btnGalPrevDlGif").onclick = () => {
-          if (item.gifUrl) triggerRealDownload(item.gifUrl, `snapera-${item.id}.gif`);
+
+        pngImg.src = item.pngUrl || "";
+        pngImg.onclick = () => openGalLightbox(pngImg.src, `${item.label || "Snapera"} — Photostrip HD`);
+
+        let resolvedGifUrl = isTrueGifSrc(item.gifUrl) ? item.gifUrl : "";
+        let gifLoadPromise = null;
+
+        const updateGifUI = (url, stateLabel, isReady) => {
+          if (window.__snaperaGalPrevToken !== reqToken) return;
+          if (gifSpinner) gifSpinner.classList.add("hidden");
+          if (isReady && url) {
+            gifImg.src = url;
+            gifImg.onclick = () => openGalLightbox(url, `${item.label || "Snapera"} — Live GIF`);
+            if (gifStatus) gifStatus.textContent = stateLabel || "● Live GIF Aktif";
+            if (btnDlGif) {
+              btnDlGif.disabled = false;
+              btnDlGif.classList.remove("opacity-50", "cursor-not-allowed");
+              btnDlGif.innerHTML = `<i data-lucide="film" class="w-4 h-4"></i><span>Unduh Live GIF</span>`;
+              if (window.lucide) lucide.createIcons();
+            }
+          } else {
+            gifImg.src = item.pngUrl || "";
+            gifImg.onclick = () => openGalLightbox(gifImg.src, `${item.label || "Snapera"} — Preview`);
+            if (gifStatus) gifStatus.textContent = stateLabel || "GIF tidak tersedia";
+            if (btnDlGif) {
+              btnDlGif.disabled = true;
+              btnDlGif.classList.add("opacity-50", "cursor-not-allowed");
+              btnDlGif.innerHTML = `<i data-lucide="film" class="w-4 h-4"></i><span>Live GIF Tidak Tersedia</span>`;
+              if (window.lucide) lucide.createIcons();
+            }
+          }
         };
+
+        if (resolvedGifUrl) {
+          updateGifUI(resolvedGifUrl, "● Live GIF Aktif", true);
+        } else if (window.SnaperaCloud && window.SnaperaCloud.getSessionFromCloud && item.id) {
+          gifImg.src = item.pngUrl || "";
+          if (gifStatus) gifStatus.textContent = "Memuat dari Cloud...";
+          if (gifSpinner) gifSpinner.classList.remove("hidden");
+          if (btnDlGif) {
+            btnDlGif.disabled = false;
+            btnDlGif.classList.remove("opacity-50", "cursor-not-allowed");
+            btnDlGif.innerHTML = `<i data-lucide="film" class="w-4 h-4"></i><span>Unduh Live GIF</span>`;
+          }
+          gifLoadPromise = window.SnaperaCloud.getSessionFromCloud(item.id)
+            .then((full) => {
+              const cloudGif = full && full.gifUrl && isTrueGifSrc(full.gifUrl) ? full.gifUrl : "";
+              if (cloudGif) {
+                item.gifUrl = cloudGif;
+                resolvedGifUrl = cloudGif;
+                updateGifUI(cloudGif, "● Live GIF Aktif", true);
+              } else {
+                updateGifUI("", "GIF tidak tersedia di sesi ini", false);
+              }
+              return resolvedGifUrl;
+            })
+            .catch(() => {
+              updateGifUI("", "Gagal memuat GIF", false);
+              return "";
+            });
+        } else {
+          updateGifUI("", "GIF tidak tersedia", false);
+        }
+
+        btnDlPng.onclick = async () => {
+          if (!item.pngUrl) {
+            showToast("File Foto HD tidak tersedia.", "warn");
+            return;
+          }
+          const fname = resolveDownloadFilename(item.pngUrl, `snapera-${item.id}`, "jpg");
+          const ok = await triggerRealDownload(item.pngUrl, fname);
+          if (ok) showToast("Foto HD berhasil diunduh!", "success");
+          else showToast("Gagal mengunduh Foto HD.", "error");
+        };
+
+        btnDlGif.onclick = async () => {
+          let gifSrc = resolvedGifUrl || (isTrueGifSrc(item.gifUrl) ? item.gifUrl : "");
+          if (!gifSrc && gifLoadPromise) {
+            btnDlGif.innerHTML = `<span>Menyiapkan GIF...</span>`;
+            gifSrc = await gifLoadPromise;
+          }
+          if (!gifSrc) {
+            showToast("Live GIF tidak tersedia untuk sesi ini.", "warn");
+            return;
+          }
+          const fname = resolveDownloadFilename(gifSrc, `snapera-${item.id}-live`, "gif");
+          const ok = await triggerRealDownload(gifSrc, fname);
+          if (ok) showToast("Live GIF berhasil diunduh!", "success");
+          else showToast("Gagal mengunduh Live GIF.", "error");
+        };
+
         modal.classList.remove("hidden");
+        if (window.lucide) lucide.createIcons();
       };
 
       filtered.forEach((item, idx) => {
@@ -9145,13 +9314,20 @@ Terima kasih sudah berfoto di ${brandName}!`;
             </div>
             ${item.cloudSaved ? '<span class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">☁️ Cloud</span>' : ''}
           </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button data-gal-prev-btn="${idx}" class="py-1.5 rounded-lg bg-[#12121a] text-white text-[10px] font-bold">Preview</button>
-            <button data-gal-del="${idx}" class="py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold">Hapus</button>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button data-gal-prev-btn="${idx}" class="py-1.5 rounded-lg bg-[#12121a] text-white text-[10px] font-bold transition active:scale-95">Preview</button>
+            <button data-gal-dl-btn="${idx}" class="py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[10px] font-bold transition active:scale-95">Unduh</button>
+            <button data-gal-del="${idx}" class="py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold transition active:scale-95">Hapus</button>
           </div>
         `;
         card.querySelector(`[data-gal-prev="${idx}"]`).addEventListener("click", () => openGalleryPreview(item));
         card.querySelector(`[data-gal-prev-btn="${idx}"]`).addEventListener("click", () => openGalleryPreview(item));
+        card.querySelector(`[data-gal-dl-btn="${idx}"]`).addEventListener("click", async () => {
+          if (!item.pngUrl) { showToast("Foto tidak tersedia.", "warn"); return; }
+          const fname = resolveDownloadFilename(item.pngUrl, `snapera-${item.id}`, "jpg");
+          const ok = await triggerRealDownload(item.pngUrl, fname);
+          if (ok) showToast("Foto HD berhasil diunduh!", "success");
+        });
         card.querySelector(`[data-gal-del="${idx}"]`).addEventListener("click", () => {
           const realIdx = state.admin.gallery.indexOf(item);
           const removed = realIdx !== -1 ? state.admin.gallery.splice(realIdx, 1)[0] : null;
@@ -9813,8 +9989,12 @@ Terima kasih sudah berfoto di ${brandName}!`;
       document.querySelectorAll(".admin-nav-btn").forEach(btn => {
         btn.addEventListener("click", () => setAdminPage(btn.dataset.adminPage));
       });
-      document.getElementById("btnAdminLogout").addEventListener("click", () => switchAppMode("kiosk"));
-      document.getElementById("btnAdminExitMobile").addEventListener("click", () => switchAppMode("kiosk"));
+      document.getElementById("btnAdminLogout").addEventListener("click", () => {
+        if (typeof window.__snaperaCloseAdminMobileDrawer === "function") window.__snaperaCloseAdminMobileDrawer();
+        switchAppMode("kiosk");
+      });
+      const btnAdminExitMobileEl = document.getElementById("btnAdminExitMobile");
+      if (btnAdminExitMobileEl) btnAdminExitMobileEl.addEventListener("click", () => switchAppMode("kiosk"));
 
 
 
@@ -9882,12 +10062,32 @@ Terima kasih sudah berfoto di ${brandName}!`;
             : "px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold";
       };
 
+      const galPrevModalEl = document.getElementById("modalAdminGalleryPreview");
       const closeGalPrevBtn = document.getElementById("btnCloseGalPreview");
-      if (closeGalPrevBtn) {
-        closeGalPrevBtn.addEventListener("click", () => {
-          document.getElementById("modalAdminGalleryPreview").classList.add("hidden");
+      const closeGalPreview = () => {
+        if (galPrevModalEl) galPrevModalEl.classList.add("hidden");
+      };
+      if (closeGalPrevBtn) closeGalPrevBtn.addEventListener("click", closeGalPreview);
+      if (galPrevModalEl) {
+        galPrevModalEl.addEventListener("click", (e) => {
+          if (e.target === galPrevModalEl) closeGalPreview();
         });
       }
+      const galLbModal = document.getElementById("modalGalLightbox");
+      const closeGalLbBtn = document.getElementById("btnCloseGalLightbox");
+      const closeGalLightbox = () => { if (galLbModal) galLbModal.classList.add("hidden"); };
+      if (closeGalLbBtn) closeGalLbBtn.addEventListener("click", closeGalLightbox);
+      if (galLbModal) {
+        galLbModal.addEventListener("click", (e) => {
+          if (e.target === galLbModal || e.target.id === "galLightboxImg") closeGalLightbox();
+        });
+      }
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (galLbModal && !galLbModal.classList.contains("hidden")) closeGalLightbox();
+          else if (galPrevModalEl && !galPrevModalEl.classList.contains("hidden")) closeGalPreview();
+        }
+      });
 
       document.getElementById("btnClearAdminGallery").addEventListener("click", () => {
         const toDelete = [...state.admin.gallery];
@@ -11741,9 +11941,29 @@ Terima kasih sudah berfoto di ${brandName}!`;
           });
         };
 
-        // Desktop Collapsible Sidebar Toggle (Icons-Only + Square 'sn' Logo)
+        // Unified Sidebar Toggle: Desktop Collapse/Expand + Mobile PC-Identical Slide-Over Drawer
         const adminSidebarEl = document.getElementById("adminSidebar");
+        const adminSidebarBackdrop = document.getElementById("adminSidebarBackdrop");
         const btnToggleSidebar = document.getElementById("btnToggleAdminSidebar");
+        const btnOpenSidebarMobile = document.getElementById("btnOpenAdminSidebarMobile");
+
+        const openAdminMobileDrawer = () => {
+          if (!adminSidebarEl) return;
+          adminSidebarEl.classList.remove("-translate-x-full");
+          adminSidebarEl.classList.add("translate-x-0");
+          if (adminSidebarBackdrop) adminSidebarBackdrop.classList.remove("hidden");
+        };
+        const closeAdminMobileDrawer = () => {
+          if (!adminSidebarEl) return;
+          adminSidebarEl.classList.add("-translate-x-full");
+          adminSidebarEl.classList.remove("translate-x-0");
+          if (adminSidebarBackdrop) adminSidebarBackdrop.classList.add("hidden");
+        };
+        window.__snaperaCloseAdminMobileDrawer = closeAdminMobileDrawer;
+
+        if (btnOpenSidebarMobile) btnOpenSidebarMobile.addEventListener("click", openAdminMobileDrawer);
+        if (adminSidebarBackdrop) adminSidebarBackdrop.addEventListener("click", closeAdminMobileDrawer);
+
         const applySidebarCollapseState = (collapsed) => {
           if (!adminSidebarEl) return;
           adminSidebarEl.classList.toggle("sidebar-collapsed", collapsed);
@@ -11758,15 +11978,17 @@ Terima kasih sudah berfoto di ${brandName}!`;
             if (localStorage.getItem("snapera_admin_sidebar_collapsed") === "1") applySidebarCollapseState(true);
           } catch (_) {}
           btnToggleSidebar.addEventListener("click", () => {
-            applySidebarCollapseState(!adminSidebarEl.classList.contains("sidebar-collapsed"));
+            if (window.innerWidth < 1024) {
+              closeAdminMobileDrawer();
+            } else {
+              applySidebarCollapseState(!adminSidebarEl.classList.contains("sidebar-collapsed"));
+            }
           });
         }
 
-        // Keep mobile sticky template category bar pinned pixel-accurately below mobile top menu
+        // Sticky template category bar now sits cleanly at top: 0 on both PC and HP
         const syncMobileHeaderHeight = () => {
-          if (!adminSidebarEl) return;
-          const h = window.innerWidth < 1024 ? Math.ceil(adminSidebarEl.getBoundingClientRect().height) : 0;
-          document.documentElement.style.setProperty("--admin-mobile-header-h", `${h}px`);
+          document.documentElement.style.setProperty("--admin-mobile-header-h", "0px");
         };
         window.__snaperaSyncMobileHeaderHeight = syncMobileHeaderHeight;
         if (adminSidebarEl && typeof ResizeObserver !== "undefined") {
