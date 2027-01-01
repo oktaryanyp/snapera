@@ -2240,6 +2240,8 @@
         stopStandbySvgAnim();
         stopWebcam();
         kioskEl.classList.add("hidden");
+        document.body.classList.remove("is-welcome-korean");
+        if (typeof window.__snaperaApplyWelcomeTheme === "function") window.__snaperaApplyWelcomeTheme();
         adminEl.classList.remove("hidden");
         adminEl.classList.add("flex");
         const isBoothRole = window.__snaperaAuthSession?.role === "booth";
@@ -2267,6 +2269,9 @@
       document.getElementById("headerBrandTitle").textContent = bName;
       document.getElementById("adminSidebarBrand").textContent = bName;
       document.getElementById("btnStartText").textContent = state.admin.startBtnText || "Mulai";
+      const kStartTxt = document.getElementById("btnStartTextKorean");
+      if (kStartTxt) kStartTxt.textContent = (state.admin.startBtnText || "MULAI").toUpperCase();
+      if (typeof window.__snaperaApplyWelcomeTheme === "function") window.__snaperaApplyWelcomeTheme();
 
       // Logo mode: Custom Uploaded Logo > Animated Silky SVG > Static Wordmark
       const logoImg = document.getElementById("standbyLogoImg");
@@ -2435,6 +2440,7 @@
         }
         applyBrandingToUI();
       } else {
+        document.body.classList.remove("is-welcome-korean");
         headerBrand.classList.remove("opacity-0", "pointer-events-none");
         soundBtn.classList.remove("opacity-0", "pointer-events-none");
         adminLock.classList.add("hidden");
@@ -2597,26 +2603,33 @@
       drawRealQR(canvasId, seedStr);
     }
 
-    function completePayment(label, methodName = "QRIS") {
+    function completePayment(label, methodName = "QRIS", opts = {}) {
       playSuccessChime();
+      const sess = window.__snaperaAuthSession;
+      const isAdminSess = sess?.role === "admin" || Boolean(opts.isAdminTest);
+      const isAdminTest = Boolean(opts.isAdminTest);
       state.payment.paid = true;
       state.payment.methodUsed = methodName;
+      state.payment.isAdminTest = isAdminSess;
       const amt = calcTotalPrice();
-      state.admin.totalRevenue += amt;
-      state.admin.totalTx += 1;
+      if (!isAdminTest) {
+        state.admin.totalRevenue += amt;
+        state.admin.totalTx += 1;
+      }
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       const dateIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const activeBoothLabel = isAdminSess ? "Akun Admin" : (sess?.label || state.admin.boothName || "Booth 1");
       state.admin.transactions.unshift({
-        id: "SNP-" + (8942 + state.admin.transactions.length),
+        id: (isAdminTest ? "ADM-" : "SNP-") + (8942 + state.admin.transactions.length),
         date: dateIso,
         time: timeStr,
         createdAt: now.getTime(),
-        booth: state.admin.boothName || "Booth 1",
+        booth: activeBoothLabel,
         method: methodName,
         qty: state.payment.printQty,
-        amount: amt,
-        status: amt === 0 ? "REDEEMED" : "PAID"
+        amount: isAdminTest ? 0 : amt,
+        status: isAdminTest ? "UJI COBA" : (amt === 0 ? "REDEEMED" : "PAID")
       });
       savePersistentState();
       showToast(label, "success");
@@ -7615,7 +7628,9 @@ if (t === "ed_moments2") {
         // Save locally & upload silently to Firebase Cloud (snapera-b25e3)
         const nowTs = new Date();
         const sessionDateStr = nowTs.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-        const sessionBoothName = state.admin.boothName || "Booth 1";
+        const activeAuthSess = window.__snaperaAuthSession;
+        const isAdminOrigin = activeAuthSess?.role === "admin" || state.payment.isAdminTest === true;
+        const sessionBoothName = isAdminOrigin ? "Akun Admin" : (activeAuthSess?.label || state.admin.boothName || "Booth 1");
         const sessionItem = {
           id: sessionId,
           pngUrl: cloudHdStripDataUrl || state.review.pngDataUrl,
@@ -7746,41 +7761,172 @@ if (t === "ed_moments2") {
       }
     }
 
-    function startAutoPrintSimulation() {
+    function buildHighResPrintDataUrl() {
+      if (state.review.pngDataUrl && state.review.pngDataUrl.startsWith("data:image")) {
+        return state.review.pngDataUrl;
+      }
+      const hd = document.createElement("canvas");
+      hd.width = 900;
+      hd.height = 2400;
+      renderCompositeCanvas(hd, { showSelection: false });
+      return hd.toDataURL("image/png");
+    }
+
+    function applyPrintPageSizeCss(paperSize) {
+      const styleEl = document.getElementById("snaperaDynamicPageStyle");
+      if (!styleEl) return;
+      const sizeMap = {
+        "4R": "4in 6in",
+        "2x6": "2in 6in",
+        "A6": "105mm 148mm"
+      };
+      const sz = sizeMap[paperSize] || "4in 6in";
+      styleEl.textContent = `@page { size: ${sz}; margin: 0; }`;
+    }
+
+    function triggerBrowserRealPrint(imgDataUrl, copies, paperSize) {
+      const sheet = document.getElementById("snaperaPrintSheet");
+      if (!sheet) return false;
+      applyPrintPageSizeCss(paperSize);
+      const count = Math.max(1, Number(copies) || 1);
+      sheet.innerHTML = Array.from({ length: count }, () =>
+        `<div class="snapera-print-page"><img src="${imgDataUrl}" alt="Snapera Print" /></div>`
+      ).join("");
+      setTimeout(() => {
+        try { window.print(); } catch (_) {}
+      }, 180);
+      return true;
+    }
+
+    async function dispatchRealPrinterJob(opts = {}) {
+      const cfg = typeof window.__snaperaGetActivePrinterConfig === "function"
+        ? window.__snaperaGetActivePrinterConfig()
+        : { mode: "simulate", printerName: "Printer Default OS", paperSize: "4R", bridgeUrl: "http://localhost:9100/print", autoPrint: true };
+
+      const isAdminSess = window.__snaperaAuthSession?.role === "admin";
+      const effectiveMode = (isAdminSess && !opts.forceReal) ? "simulate" : (cfg.mode || "browser");
+      const qty = Math.max(1, Number(opts.copies ?? state.payment.printQty) || 1);
+      const imgDataUrl = opts.imageDataUrl || buildHighResPrintDataUrl();
+
+      if (effectiveMode === "bridge" && cfg.bridgeUrl) {
+        try {
+          const ctrl = new AbortController();
+          const tId = setTimeout(() => ctrl.abort(), 6000);
+          const resp = await fetch(cfg.bridgeUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              boothId: window.__snaperaAuthSession?.boothId || "admin",
+              boothName: window.__snaperaAuthSession?.label || "Admin",
+              printerName: cfg.printerName || "Printer Default OS",
+              paperSize: cfg.paperSize || "4R",
+              copies: qty,
+              imageDataUrl: imgDataUrl,
+              timestamp: Date.now()
+            }),
+            signal: ctrl.signal
+          });
+          clearTimeout(tId);
+          if (resp.ok) {
+            return { ok: true, used: "bridge", printerName: cfg.printerName };
+          }
+        } catch (_) {}
+        triggerBrowserRealPrint(imgDataUrl, qty, cfg.paperSize);
+        return { ok: true, used: "browser-fallback", printerName: cfg.printerName };
+      }
+
+      if (effectiveMode === "browser") {
+        triggerBrowserRealPrint(imgDataUrl, qty, cfg.paperSize);
+        return { ok: true, used: "browser", printerName: cfg.printerName };
+      }
+
+      return { ok: true, used: "simulate", printerName: cfg.printerName };
+    }
+    window.__snaperaDispatchRealPrinterJob = dispatchRealPrinterJob;
+    window.__snaperaTriggerBrowserRealPrint = triggerBrowserRealPrint;
+
+    function startAutoPrintSimulation(forceManual = false) {
       const bar = document.getElementById("printProgressBar");
       const pctEl = document.getElementById("printStatusPct");
       const title = document.getElementById("printStatusTitle");
       const sub = document.getElementById("printStatusSub");
       const iconWrap = document.getElementById("printIconWrap");
 
-      let pct = 0;
-      bar.style.width = "0%";
-      pctEl.textContent = "0%";
+      const cfg = typeof window.__snaperaGetActivePrinterConfig === "function"
+        ? window.__snaperaGetActivePrinterConfig()
+        : { mode: "browser", printerName: "Printer Default OS", paperSize: "4R", autoPrint: true };
+
+      const isAdminSess = window.__snaperaAuthSession?.role === "admin";
+      if (!forceManual && !isAdminSess && cfg.autoPrint === false) {
+        bar.style.width = "0%";
+        pctEl.textContent = "Siap";
+        title.textContent = `Siap Cetak (${state.payment.printQty} Lembar)`;
+        sub.textContent = `Printer: ${cfg.printerName} (${cfg.paperSize}) — Klik Cetak Ulang untuk mencetak`;
+        iconWrap.className = "w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0";
+        return;
+      }
+
+      if (state.review.printInterval) {
+        clearInterval(state.review.printInterval);
+        state.review.printInterval = null;
+      }
+
+      let pct = 15;
+      bar.style.width = "15%";
+      pctEl.textContent = "15%";
+      const modeDesc = (isAdminSess && !forceManual)
+        ? "Mode Uji Coba Admin (Simulasi — klik Cetak Ulang untuk tes printer fisik)"
+        : cfg.mode === "bridge"
+          ? `Mengirim ke Bridge Printer: ${cfg.printerName} (${cfg.paperSize})...`
+          : cfg.mode === "browser"
+            ? `Mengirim ke Printer: ${cfg.printerName} (${cfg.paperSize})...`
+            : "Simulasi cetak berjalan otomatis di latar belakang";
       title.textContent = `Mencetak ${state.payment.printQty} lembar foto...`;
-      sub.textContent = "Proses cetak berjalan otomatis di latar belakang";
+      sub.textContent = modeDesc;
       iconWrap.className = "w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0";
 
+      setTimeout(() => {
+        dispatchRealPrinterJob({ forceReal: forceManual }).then((res) => {
+          if (res?.used === "browser-fallback") {
+            sub.textContent = `Bridge offline — dialihkan ke Driver Printer OS (${cfg.printerName})`;
+          }
+        });
+      }, 350);
+
       state.review.printInterval = setInterval(() => {
-        pct += 20;
+        pct = Math.min(100, pct + 22);
         bar.style.width = `${pct}%`;
         pctEl.textContent = `${pct}%`;
         if (pct >= 100) {
           clearInterval(state.review.printInterval);
           state.review.printInterval = null;
-          state.admin.paperStock = Math.max(0, state.admin.paperStock - state.payment.printQty);
-          if (window.__snaperaUpdateActiveBoothPaper) {
-            window.__snaperaUpdateActiveBoothPaper(-state.payment.printQty, false);
+          if (!isAdminSess) {
+            state.admin.paperStock = Math.max(0, state.admin.paperStock - state.payment.printQty);
+            if (window.__snaperaUpdateActiveBoothPaper) {
+              window.__snaperaUpdateActiveBoothPaper(-state.payment.printQty, false);
+            }
+            savePersistentState();
           }
-          savePersistentState();
-          title.textContent = `Selesai Dicetak (${state.payment.printQty} Lembar) ✓`;
-          sub.textContent = "Silakan ambil hasil cetak fotomu di slot bawah booth";
+          title.textContent = isAdminSess && !forceManual
+            ? `Simulasi Cetak Selesai (${state.payment.printQty} Lembar) ✓`
+            : `Selesai Dicetak (${state.payment.printQty} Lembar) ✓`;
+          sub.textContent = isAdminSess && !forceManual
+            ? "Sesi uji coba tersimpan dengan label Dari Akun Admin di Galeri"
+            : `Printer ${cfg.printerName} (${cfg.paperSize}) • Ambil hasil di slot booth`;
           iconWrap.className = "w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0";
           playSuccessChime();
-          if (state.admin.paperStock <= state.admin.paperThreshold) {
+          if (!isAdminSess && state.admin.paperStock <= state.admin.paperThreshold) {
             showToast(`Notifikasi Admin: Sisa kertas ${state.admin.paperStock} lembar!`, "warn");
           }
         }
-      }, 600);
+      }, 550);
+    }
+
+    const btnReprintManual = document.getElementById("btnReprintManual");
+    if (btnReprintManual) {
+      btnReprintManual.addEventListener("click", () => {
+        startAutoPrintSimulation(true);
+      });
     }
 
     function exportHighResPNG() {
@@ -8893,7 +9039,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
       grid.innerHTML = "";
 
       const getBoothName = (item) => (item.booth || state.admin.boothName || "Booth 1").trim();
-      const baseBooths = ["Booth 1", "Booth 2", "Booth 3"];
+      const baseBooths = ["Booth 1", "Booth 2", "Booth 3", "Akun Admin"];
       const extraBooths = [...new Set(state.admin.gallery.map(getBoothName))].filter(b => !baseBooths.includes(b));
       const allBoothCats = [...baseBooths, ...extraBooths];
 
@@ -8940,7 +9086,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
         const fmtDate = item.date || (item.createdAt ? new Date(item.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "");
         const boothLabel = getBoothName(item);
         document.getElementById("galPrevTitle").textContent = item.label || "Snapera Strip";
-        document.getElementById("galPrevMeta").textContent = [fmtDate, item.time, boothLabel, item.device].filter(Boolean).join(" • ");
+        document.getElementById("galPrevMeta").textContent = [fmtDate, item.time, boothLabel === "Akun Admin" ? "Dari Akun Admin (Uji Coba)" : boothLabel, item.device].filter(Boolean).join(" • ");
         document.getElementById("galPrevPngImg").src = item.pngUrl || "";
         document.getElementById("galPrevGifImg").src = item.gifUrl || item.pngUrl || "";
         document.getElementById("btnGalPrevDlPng").onclick = () => triggerRealDownload(item.pngUrl, `snapera-${item.id}.jpg`);
@@ -8964,7 +9110,11 @@ Terima kasih sudah berfoto di ${brandName}!`;
             <div class="min-w-0">
               <div class="text-xs font-extrabold truncate">${item.label}</div>
               <div class="text-[10px] text-zinc-500 font-semibold">${fmtDate ? fmtDate + " • " : ""}${item.time || ""}</div>
-              <div class="text-[10px] text-indigo-600 font-bold">${boothLabel}${item.device ? " (" + item.device + ")" : ""}</div>
+              ${
+                boothLabel === "Akun Admin"
+                  ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-100 text-[#4c35f5] border border-indigo-200 text-[9.5px] font-extrabold">🛡️ Dari Akun Admin (Uji Coba)</div>`
+                  : `<div class="text-[10px] text-indigo-600 font-bold">${boothLabel}${item.device ? " (" + item.device + ")" : ""}</div>`
+              }
             </div>
             ${item.cloudSaved ? '<span class="shrink-0 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">☁️ Cloud</span>' : ''}
           </div>
@@ -9036,14 +9186,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
       document.getElementById("sdPaperStock").value = (window.__snaperaGetActiveBoothPaper ? window.__snaperaGetActiveBoothPaper() : state.admin.paperStock);
       document.getElementById("sdPaperThreshold").value = state.admin.paperThreshold;
 
-      document.getElementById("sdBrandName").value = state.admin.brandName;
-      document.getElementById("sdStartBtnText").value = state.admin.startBtnText;
-      document.getElementById("sdColorPrimary").value = state.admin.primaryColor;
-      document.getElementById("sdColorSecondary").value = state.admin.secondaryColor;
-      document.getElementById("sdColorButton").value = state.admin.buttonColor;
-      document.getElementById("sdColorBorder").value = state.admin.borderColor;
-      document.getElementById("sdLogoPreviewText").textContent = state.admin.brandName;
-      highlightBrandingPosBtn(state.admin.startBtnPos);
+      if (typeof window.__snaperaRenderAdminBoothThemeGrid === "function") window.__snaperaRenderAdminBoothThemeGrid();
+      if (typeof window.__snaperaRenderAdminBoothPrinterGrid === "function") window.__snaperaRenderAdminBoothPrinterGrid();
 
       document.getElementById("sdEmailProvider").value = state.admin.emailConfig.provider || "share";
       document.getElementById("sdWebhookUrl").value = state.admin.emailConfig.webhookUrl || "";
@@ -9225,7 +9369,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
         if (inp) inp.value = inp.value.slice(0, -1);
       });
 
-      document.getElementById("btnStartSession").addEventListener("click", () => {
+      const btnStartKorean = document.getElementById("btnStartSessionKorean");
+    if (btnStartKorean) {
+      btnStartKorean.addEventListener("click", () => {
+        document.getElementById("btnStartSession")?.click();
+      });
+    }
+    document.getElementById("btnStartSession").addEventListener("click", () => {
         playTone(540, 0.07);
         setScreen("paywall");
       });
@@ -9271,7 +9421,29 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
       document.getElementById("btnBackToMethodsFromQris").addEventListener("click", () => showPaywallSub("method"));
       document.getElementById("btnBackToMethodsFromTicket").addEventListener("click", () => showPaywallSub("method"));
-      document.getElementById("btnSimulateQrisPaid").addEventListener("click", () => completePayment("Pembayaran QRIS terverifikasi otomatis!", "QRIS"));
+      document.getElementById("btnSimulateQrisPaid").addEventListener("click", () => {
+        const isAdm = window.__snaperaAuthSession?.role === "admin";
+        completePayment(
+          isAdm ? "Simulasi pembayaran QRIS (Akun Admin) berhasil!" : "Pembayaran QRIS terverifikasi otomatis!",
+          isAdm ? "Simulasi QRIS (Admin)" : "QRIS",
+          { isAdminTest: isAdm }
+        );
+      });
+      const btnAdminSimRealPay = document.getElementById("btnAdminSimRealPay");
+      if (btnAdminSimRealPay) {
+        btnAdminSimRealPay.addEventListener("click", () => {
+          if (window.__snaperaAuthSession?.role !== "admin") return;
+          const origHtml = btnAdminSimRealPay.innerHTML;
+          btnAdminSimRealPay.disabled = true;
+          btnAdminSimRealPay.innerHTML = `<span class="w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin"></span><span>Memverifikasi Pembayaran...</span>`;
+          setTimeout(() => {
+            btnAdminSimRealPay.disabled = false;
+            btnAdminSimRealPay.innerHTML = origHtml;
+            if (window.lucide) lucide.createIcons();
+            completePayment("Simulasi pembayaran asli (Uji Coba Admin) berhasil! Lanjut pilih frame.", "Simulasi Pembayaran Asli (Admin)", { isAdminTest: true });
+          }, 1100);
+        });
+      }
       document.getElementById("btnSimulateTicketValid").addEventListener("click", () => {
         state.payment.discountAmount = state.payment.basePrice + (state.payment.printQty - 1) * state.payment.extraPrintPrice;
         completePayment("Tiket QR valid! Sesi dimulai.", "Scan Ticket");
@@ -10112,49 +10284,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
       // Settings Page 5-Tab Controls
       document.querySelectorAll(".sd-tab").forEach(t => t.addEventListener("click", () => setSettingDeviceTab(t.dataset.sdTab)));
-      document.querySelectorAll(".sd-pos-btn").forEach(btn => {
-        btn.addEventListener("click", () => { playTone(500, 0.04); highlightBrandingPosBtn(btn.dataset.btnPos); });
-      });
       document.getElementById("sdEmailProvider").addEventListener("change", syncEmailProviderFields);
-      document.getElementById("sdBrandName").addEventListener("input", (e) => {
-        document.getElementById("sdLogoPreviewText").textContent = e.target.value.trim() || "snapera";
-      });
-      document.getElementById("sdUploadLogo").addEventListener("change", (e) => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        const r = new FileReader();
-        r.onload = () => {
-          state.admin.customLogoUrl = r.result;
-          const img = document.getElementById("sdLogoPreviewImg");
-          img.src = r.result;
-          img.classList.remove("hidden");
-          document.getElementById("sdLogoPreviewText").classList.add("hidden");
-          document.getElementById("btnResetLogoUpload").classList.remove("hidden");
-        };
-        r.readAsDataURL(f);
-      });
-      document.getElementById("btnResetLogoUpload").addEventListener("click", () => {
-        state.admin.customLogoUrl = null;
-        document.getElementById("sdLogoPreviewImg").classList.add("hidden");
-        document.getElementById("sdLogoPreviewText").classList.remove("hidden");
-        document.getElementById("btnResetLogoUpload").classList.add("hidden");
-      });
-      document.getElementById("sdUploadBg").addEventListener("change", (e) => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        const r = new FileReader();
-        r.onload = () => {
-          state.admin.customBgUrl = r.result;
-          document.getElementById("sdBgPreviewBox").style.background = `url(${r.result}) center/cover no-repeat`;
-          document.getElementById("btnResetBgUpload").classList.remove("hidden");
-        };
-        r.readAsDataURL(f);
-      });
-      document.getElementById("btnResetBgUpload").addEventListener("click", () => {
-        state.admin.customBgUrl = null;
-        document.getElementById("sdBgPreviewBox").style.background = "radial-gradient(circle at 12% 24%, rgba(255,114,102,0.7), transparent 50%), radial-gradient(circle at 85% 75%, rgba(255,208,102,0.75), transparent 55%), #f6f4ef";
-        document.getElementById("btnResetBgUpload").classList.add("hidden");
-      });
 
       document.getElementById("btnSaveSettingDevice").addEventListener("click", () => {
         state.admin.flowMode = document.getElementById("sdFlowMode").value;
@@ -10178,14 +10308,6 @@ Terima kasih sudah berfoto di ${brandName}!`;
         }
 
         if (window.__snaperaAuthSession?.role !== "booth") {
-          state.admin.brandName = document.getElementById("sdBrandName").value.trim() || "snapera";
-          state.admin.startBtnText = document.getElementById("sdStartBtnText").value.trim() || "Mulai";
-          state.admin.startBtnPos = pendingStartBtnPos;
-          state.admin.primaryColor = document.getElementById("sdColorPrimary").value;
-          state.admin.secondaryColor = document.getElementById("sdColorSecondary").value;
-          state.admin.buttonColor = document.getElementById("sdColorButton").value;
-          state.admin.borderColor = document.getElementById("sdColorBorder").value;
-
           state.admin.emailConfig = {
             provider: document.getElementById("sdEmailProvider").value,
             webhookUrl: document.getElementById("sdWebhookUrl").value.trim(),
@@ -10546,6 +10668,12 @@ Terima kasih sudah berfoto di ${brandName}!`;
             locked: true,
             online: false,
             paperStock: 50,
+            welcomeTheme: "classic",
+            printerMode: "browser",
+            printerName: "Printer Default OS",
+            paperSize: "4R",
+            bridgeUrl: "http://localhost:9100/print",
+            autoPrint: true,
             updatedAt: 0,
             updatedBy: "system"
           };
@@ -10600,6 +10728,12 @@ Terima kasih sudah berfoto di ${brandName}!`;
             locked: typeof f.locked?.booleanValue === "boolean" ? f.locked.booleanValue : true,
             online: typeof f.online?.booleanValue === "boolean" ? f.online.booleanValue : false,
             paperStock: f.paperStock ? Number(f.paperStock.integerValue ?? f.paperStock.doubleValue ?? 50) : 50,
+            welcomeTheme: f.welcomeTheme?.stringValue === "korean" ? "korean" : "classic",
+            printerMode: ["browser", "bridge", "simulate"].includes(f.printerMode?.stringValue) ? f.printerMode.stringValue : "browser",
+            printerName: f.printerName?.stringValue || "Printer Default OS",
+            paperSize: ["4R", "2x6", "A6"].includes(f.paperSize?.stringValue) ? f.paperSize.stringValue : "4R",
+            bridgeUrl: f.bridgeUrl?.stringValue || "http://localhost:9100/print",
+            autoPrint: typeof f.autoPrint?.booleanValue === "boolean" ? f.autoPrint.booleanValue : true,
             updatedAt: Number(f.updatedAt?.integerValue || f.updatedAt?.doubleValue || 0),
             updatedBy: f.updatedBy?.stringValue || "cloud"
           };
@@ -10690,6 +10824,12 @@ Terima kasih sudah berfoto di ${brandName}!`;
               locked: { booleanValue: Boolean(st.locked) },
               online: { booleanValue: Boolean(st.online) },
               paperStock: { integerValue: String(Math.max(0, Number.isFinite(Number(st.paperStock)) ? Math.round(Number(st.paperStock)) : 50)) },
+              welcomeTheme: { stringValue: String(st.welcomeTheme === "korean" ? "korean" : "classic") },
+              printerMode: { stringValue: String(["browser", "bridge", "simulate"].includes(st.printerMode) ? st.printerMode : "browser") },
+              printerName: { stringValue: String(st.printerName || "Printer Default OS") },
+              paperSize: { stringValue: String(["4R", "2x6", "A6"].includes(st.paperSize) ? st.paperSize : "4R") },
+              bridgeUrl: { stringValue: String(st.bridgeUrl || "http://localhost:9100/print") },
+              autoPrint: { booleanValue: st.autoPrint !== false },
               updatedAt: { integerValue: String(st.updatedAt) },
               updatedBy: { stringValue: String(st.updatedBy) }
             }
@@ -10818,87 +10958,428 @@ Terima kasih sudah berfoto di ${brandName}!`;
         };
         window.__snaperaRenderAdminNotifications = renderAdminNotifications;
 
+        const WELCOME_THEMES = [
+          {
+            id: "classic",
+            name: "Klasik Snapera",
+            desc: "Aura pastel lembut & tombol mulai fleksibel",
+            swatch: "linear-gradient(135deg, #f6f4ef 0%, #e0e7ff 50%, #fce7f3 100%)",
+            dot: "#4c35f5"
+          },
+          {
+            id: "korean",
+            name: "Korean Style",
+            desc: "Cream editorial, orbit 4-titik modern, stiker & ticker",
+            swatch: "linear-gradient(135deg, #fffdf6 0%, #ffe57a 45%, #ff9ed2 100%)",
+            dot: "#18114d"
+          }
+        ];
+        const ADMIN_PREVIEW_THEME_KEY = "snapera_admin_preview_theme_v1";
+
+        const getAdminPreviewTheme = () => {
+          try {
+            const v = localStorage.getItem(ADMIN_PREVIEW_THEME_KEY);
+            return v === "korean" ? "korean" : "classic";
+          } catch (_) {
+            return "classic";
+          }
+        };
+
+        const setAdminPreviewTheme = (themeId) => {
+          const safe = themeId === "korean" ? "korean" : "classic";
+          try { localStorage.setItem(ADMIN_PREVIEW_THEME_KEY, safe); } catch (_) {}
+          renderAdminPreviewThemeButtons();
+          applyActiveWelcomeTheme();
+        };
+
+        const updateKoreanStudioClock = () => {
+          const el = document.getElementById("koreanStudioClock");
+          if (el) {
+            el.textContent = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+          }
+        };
+        updateKoreanStudioClock();
+        setInterval(updateKoreanStudioClock, 15000);
+
+        const getActiveWelcomeTheme = () => {
+          const sess = window.__snaperaAuthSession;
+          if (sess?.role === "booth" && sess.boothId && boothStates[sess.boothId]) {
+            return boothStates[sess.boothId].welcomeTheme === "korean" ? "korean" : "classic";
+          }
+          if (sess?.role === "admin") {
+            return getAdminPreviewTheme();
+          }
+          return "classic";
+        };
+        window.__snaperaGetActiveWelcomeTheme = getActiveWelcomeTheme;
+
+        const applyActiveWelcomeTheme = () => {
+          const activeTheme = getActiveWelcomeTheme();
+          const isKoreanTheme = activeTheme === "korean";
+          const shouldKoreanWelcome = state?.mode === "kiosk" && state?.screen === "welcome" && isKoreanTheme;
+          document.body.classList.toggle("theme-korean", isKoreanTheme);
+          document.body.classList.toggle("is-welcome-korean", shouldKoreanWelcome);
+          if (shouldKoreanWelcome) {
+            updateKoreanStudioClock();
+            const kStartTxt = document.getElementById("btnStartTextKorean");
+            if (kStartTxt) kStartTxt.textContent = (state?.admin?.startBtnText || "MULAI").toUpperCase();
+            if (window.lucide) lucide.createIcons();
+            requestAnimationFrame(() => {
+              if (typeof syncStandbySvgBounds === "function") syncStandbySvgBounds();
+            });
+          } else if (state?.mode === "kiosk" && state?.screen === "welcome") {
+            requestAnimationFrame(() => {
+              if (typeof syncStandbySvgBounds === "function") syncStandbySvgBounds();
+            });
+          }
+        };
+        window.__snaperaApplyWelcomeTheme = applyActiveWelcomeTheme;
+
+        const renderAdminPreviewThemeButtons = () => {
+          const curr = getAdminPreviewTheme();
+          document.querySelectorAll("[data-admin-preview-theme]").forEach((btn) => {
+            const active = btn.dataset.adminPreviewTheme === curr;
+            btn.className = active
+              ? "px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-[#4c35f5] text-white shadow-sm transition"
+              : "px-3 py-1.5 rounded-xl text-[11px] font-extrabold text-zinc-600 hover:bg-zinc-100 transition";
+          });
+        };
+
+        document.querySelectorAll("[data-admin-preview-theme]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const nextTheme = btn.dataset.adminPreviewTheme;
+            setAdminPreviewTheme(nextTheme);
+            showToast(`Tema halaman Admin & sesi uji coba diubah ke ${nextTheme === "korean" ? "Korean Style" : "Klasik Snapera"}.`, "success");
+          });
+        });
+        renderAdminPreviewThemeButtons();
+
+        const renderAdminBoothThemeGrid = () => {
+          const container = document.getElementById("adminBoothThemeGrid");
+          if (!container) return;
+          container.innerHTML = "";
+
+          BOOTH_IDS.forEach((bid) => {
+            const st = boothStates[bid];
+            const currentTheme = st?.welcomeTheme === "korean" ? "korean" : "classic";
+            const card = document.createElement("div");
+            card.className = "p-3.5 rounded-2xl bg-white border border-zinc-200/90 shadow-sm flex flex-col gap-3";
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-display font-extrabold text-sm text-[#12121a]">${st.name}</div>
+                  <div class="text-[10px] font-semibold text-zinc-500">Akun: <code class="font-mono font-bold text-zinc-700">${bid}</code></div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.online ? "bg-emerald-100 text-emerald-700" : "bg-zinc-100 text-zinc-500"}">
+                  ${st.online ? "● Online" : "○ Offline"}
+                </span>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                ${WELCOME_THEMES.map((t) => {
+                  const isSel = currentTheme === t.id;
+                  return `
+                    <button type="button" data-booth-theme-bid="${bid}" data-booth-theme-id="${t.id}" class="w-full p-2.5 rounded-xl border text-left transition flex items-center gap-2.5 ${
+                      isSel
+                        ? "border-[#4c35f5] bg-indigo-50/70 ring-2 ring-[#4c35f5]/20"
+                        : "border-zinc-200 bg-zinc-50/60 hover:bg-white hover:border-zinc-300"
+                    }">
+                      <span class="w-8 h-8 rounded-lg shrink-0 border border-black/15 flex items-center justify-center" style="background:${t.swatch}">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background:${t.dot}"></span>
+                      </span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block text-xs font-extrabold text-[#12121a] leading-tight">${t.name}</span>
+                        <span class="block text-[10px] text-zinc-500 truncate mt-0.5">${t.desc}</span>
+                      </span>
+                      ${isSel ? `<span class="px-1.5 py-0.5 rounded-md bg-[#4c35f5] text-white text-[9px] font-extrabold shrink-0">Aktif</span>` : ""}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            `;
+
+            card.querySelectorAll("[data-booth-theme-bid]").forEach((btn) => {
+              btn.addEventListener("click", async () => {
+                const targetBid = btn.dataset.boothThemeBid;
+                const targetTheme = btn.dataset.boothThemeId;
+                if (boothStates[targetBid]?.welcomeTheme === targetTheme) return;
+                btn.disabled = true;
+                await persistBoothCloud(targetBid, { welcomeTheme: targetTheme });
+                renderAdminBoothThemeGrid();
+                renderAdminBoothCards();
+                applyActiveWelcomeTheme();
+                const themeName = targetTheme === "korean" ? "Korean Style" : "Klasik Snapera";
+                showToast(`Tema ${boothStates[targetBid].name} diubah ke ${themeName} (tersinkron Cloud).`, "success");
+              });
+            });
+
+            container.appendChild(card);
+          });
+        };
+        window.__snaperaRenderAdminBoothThemeGrid = renderAdminBoothThemeGrid;
+
+        const getActivePrinterConfig = () => {
+          const sess = window.__snaperaAuthSession;
+          const bid = (sess?.role === "booth" && sess.boothId && boothStates[sess.boothId]) ? sess.boothId : "booth1";
+          const st = boothStates[bid] || {};
+          return {
+            boothId: bid,
+            mode: ["browser", "bridge", "simulate"].includes(st.printerMode) ? st.printerMode : "browser",
+            printerName: st.printerName || "Printer Default OS",
+            paperSize: ["4R", "2x6", "A6"].includes(st.paperSize) ? st.paperSize : "4R",
+            bridgeUrl: st.bridgeUrl || "http://localhost:9100/print",
+            autoPrint: st.autoPrint !== false
+          };
+        };
+        window.__snaperaGetActivePrinterConfig = getActivePrinterConfig;
+
+        const buildTestPrintImage = (boothName, printerName, paperSize) => {
+          const c = document.createElement("canvas");
+          c.width = 900;
+          c.height = 1350;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#fffdf6";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.strokeStyle = "#18114d";
+          ctx.lineWidth = 18;
+          ctx.strokeRect(36, 36, c.width - 72, c.height - 72);
+          ctx.fillStyle = "#4c35f5";
+          ctx.font = "800 84px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("snapera", c.width / 2, 220);
+          ctx.fillStyle = "#18114d";
+          ctx.font = "800 44px sans-serif";
+          ctx.fillText("TEST PRINT BERHASIL", c.width / 2, 330);
+          ctx.font = "700 32px sans-serif";
+          ctx.fillStyle = "#3f3f46";
+          ctx.fillText(`Perangkat: ${boothName}`, c.width / 2, 470);
+          ctx.fillText(`Printer: ${printerName}`, c.width / 2, 540);
+          ctx.fillText(`Ukuran Kertas: ${paperSize}`, c.width / 2, 610);
+          ctx.fillText(`Waktu: ${new Date().toLocaleString("id-ID")}`, c.width / 2, 680);
+          const cols = ["#4c35f5", "#ff5ca8", "#ffe57a", "#91e0ff", "#10b981", "#18114d"];
+          cols.forEach((col, idx) => {
+            ctx.fillStyle = col;
+            ctx.fillRect(100 + idx * 116, 820, 96, 180);
+          });
+          ctx.fillStyle = "#71717a";
+          ctx.font = "600 24px sans-serif";
+          ctx.fillText("Borderless Calibration Check • Snapera Photobooth", c.width / 2, 1140);
+          return c.toDataURL("image/png");
+        };
+
+        const renderAdminBoothPrinterGrid = () => {
+          const container = document.getElementById("adminBoothPrinterGrid");
+          if (!container) return;
+          container.innerHTML = "";
+          const sess = window.__snaperaAuthSession;
+          const targetIds = (sess?.role === "booth" && sess.boothId && boothStates[sess.boothId])
+            ? [sess.boothId]
+            : BOOTH_IDS;
+
+          container.className = targetIds.length === 1
+            ? "grid grid-cols-1 max-w-md gap-3.5"
+            : "grid grid-cols-1 lg:grid-cols-3 gap-3.5";
+
+          targetIds.forEach((bid) => {
+            const st = boothStates[bid];
+            const pMode = ["browser", "bridge", "simulate"].includes(st.printerMode) ? st.printerMode : "browser";
+            const pName = st.printerName || "Printer Default OS";
+            const pSize = ["4R", "2x6", "A6"].includes(st.paperSize) ? st.paperSize : "4R";
+            const pBridge = st.bridgeUrl || "http://localhost:9100/print";
+            const pAuto = st.autoPrint !== false;
+            const pStock = Number.isFinite(Number(st.paperStock)) ? Number(st.paperStock) : 50;
+
+            const card = document.createElement("div");
+            card.className = "p-4 rounded-2xl bg-white border border-zinc-200/90 shadow-sm flex flex-col gap-3";
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-display font-extrabold text-sm text-[#12121a]">${st.name}</div>
+                  <div class="text-[10px] font-semibold text-zinc-500">Akun: <code class="font-mono font-bold text-zinc-700">${bid}</code></div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.online ? "bg-emerald-100 text-emerald-700" : "bg-zinc-100 text-zinc-500"}">
+                  ${st.online ? "● Online" : "○ Offline"}
+                </span>
+              </div>
+
+              <div class="space-y-2.5 text-xs">
+                <div>
+                  <label class="text-[11px] font-bold text-zinc-600 block mb-1">Mode Integrasi Printer</label>
+                  <select data-pr-mode="${bid}" class="w-full px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold">
+                    <option value="browser" ${pMode === "browser" ? "selected" : ""}>Driver Printer OS (Nyata / Kiosk Print)</option>
+                    <option value="bridge" ${pMode === "bridge" ? "selected" : ""}>Local Print Bridge (HTTP Silent)</option>
+                    <option value="simulate" ${pMode === "simulate" ? "selected" : ""}>Simulasi (Tanpa Printer Fisik)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="text-[11px] font-bold text-zinc-600 block mb-1">Nama Printer Booth</label>
+                  <input data-pr-name="${bid}" type="text" value="${pName.replace(/"/g, "&quot;")}" placeholder="mis. DNP DS-RX1HS / Canon SELPHY" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-semibold" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[11px] font-bold text-zinc-600 block mb-1">Ukuran Kertas</label>
+                    <select data-pr-size="${bid}" class="w-full px-2.5 py-2 rounded-xl bg-zinc-50 border border-zinc-200 text-xs font-bold">
+                      <option value="4R" ${pSize === "4R" ? "selected" : ""}>4R (4×6 in)</option>
+                      <option value="2x6" ${pSize === "2x6" ? "selected" : ""}>Strip (2×6 in)</option>
+                      <option value="A6" ${pSize === "A6" ? "selected" : ""}>A6 (105×148mm)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-zinc-600 block mb-1">Stok Kertas</label>
+                    <input data-pr-stock="${bid}" type="number" min="0" value="${pStock}" class="w-full px-2.5 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+                  </div>
+                </div>
+
+                <div data-pr-bridge-wrap="${bid}" class="${pMode === "bridge" ? "" : "hidden"}">
+                  <label class="text-[11px] font-bold text-zinc-600 block mb-1">URL Local Print Server</label>
+                  <input data-pr-bridge="${bid}" type="url" value="${pBridge.replace(/"/g, "&quot;")}" placeholder="http://localhost:9100/print" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-[11px] font-mono" />
+                </div>
+
+                <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200/80 cursor-pointer">
+                  <span class="text-[11px] font-bold text-zinc-700">Cetak Otomatis saat Selesai</span>
+                  <input data-pr-auto="${bid}" type="checkbox" ${pAuto ? "checked" : ""} class="w-4 h-4 accent-[#4c35f5]" />
+                </label>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" data-pr-save="${bid}" class="py-2 px-3 rounded-xl bg-[#4c35f5] hover:bg-[#3f29e0] text-white text-[11px] font-extrabold transition active:scale-95">
+                  Simpan Cloud
+                </button>
+                <button type="button" data-pr-test="${bid}" class="py-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-extrabold transition active:scale-95">
+                  🖨️ Tes Cetak
+                </button>
+              </div>
+            `;
+
+            const modeSel = card.querySelector(`[data-pr-mode="${bid}"]`);
+            const bridgeWrap = card.querySelector(`[data-pr-bridge-wrap="${bid}"]`);
+            modeSel.addEventListener("change", () => {
+              bridgeWrap.classList.toggle("hidden", modeSel.value !== "bridge");
+            });
+
+            card.querySelector(`[data-pr-save="${bid}"]`).addEventListener("click", async (ev) => {
+              const btn = ev.currentTarget;
+              btn.disabled = true;
+              btn.textContent = "Menyimpan...";
+              const nextPatch = {
+                printerMode: modeSel.value,
+                printerName: card.querySelector(`[data-pr-name="${bid}"]`).value.trim() || "Printer Default OS",
+                paperSize: card.querySelector(`[data-pr-size="${bid}"]`).value,
+                paperStock: Math.max(0, Number(card.querySelector(`[data-pr-stock="${bid}"]`).value) || 0),
+                bridgeUrl: card.querySelector(`[data-pr-bridge="${bid}"]`).value.trim() || "http://localhost:9100/print",
+                autoPrint: card.querySelector(`[data-pr-auto="${bid}"]`).checked
+              };
+              await persistBoothCloud(bid, nextPatch);
+              renderAdminBoothCards();
+              renderAdminBoothPrinterGrid();
+              showToast(`Pengaturan printer ${st.name} disimpan ke Cloud!`, "success");
+            });
+
+            card.querySelector(`[data-pr-test="${bid}"]`).addEventListener("click", async () => {
+              const mode = modeSel.value;
+              const pNm = card.querySelector(`[data-pr-name="${bid}"]`).value.trim() || "Printer Default OS";
+              const pSz = card.querySelector(`[data-pr-size="${bid}"]`).value;
+              const pBr = card.querySelector(`[data-pr-bridge="${bid}"]`).value.trim() || "http://localhost:9100/print";
+              const testImg = buildTestPrintImage(st.name, pNm, pSz);
+              if (mode === "simulate") {
+                showToast(`Tes cetak simulasi ${st.name} (${pNm} • ${pSz}) berhasil!`, "success");
+                return;
+              }
+              if (mode === "bridge") {
+                try {
+                  const r = await fetch(pBr, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ boothId: bid, boothName: st.name, printerName: pNm, paperSize: pSz, copies: 1, imageDataUrl: testImg, isTest: true, timestamp: Date.now() })
+                  });
+                  if (r.ok) {
+                    showToast(`Tes cetak berhasil dikirim ke Bridge ${pNm}!`, "success");
+                    return;
+                  }
+                } catch (_) {}
+                showToast(`Bridge tidak terjangkau — membuka dialog cetak OS (${pNm})...`, "warn");
+              }
+              triggerBrowserRealPrint(testImg, 1, pSz);
+            });
+
+            container.appendChild(card);
+          });
+        };
+        window.__snaperaRenderAdminBoothPrinterGrid = renderAdminBoothPrinterGrid;
+
         const renderAdminBoothCards = () => {
           const grid = document.getElementById("adminBoothControlGrid");
           if (!grid) return;
           grid.innerHTML = "";
           const threshold = Number(state?.admin?.paperThreshold) || 10;
-          const onlineIds = BOOTH_IDS.filter((bid) => boothStates[bid]?.online);
-
-          if (onlineIds.length === 0) {
-            grid.className = "grid grid-cols-1 gap-3";
-            grid.innerHTML = `
-              <div class="p-6 rounded-2xl border border-dashed border-zinc-300/90 bg-white/60 flex flex-col items-center justify-center text-center gap-2">
-                <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-[#4c35f5] flex items-center justify-center">
-                  <i data-lucide="monitor-off" class="w-5 h-5"></i>
+          grid.className = "grid grid-cols-1 md:grid-cols-3 gap-3";
+          BOOTH_IDS.forEach((bid) => {
+            const st = boothStates[bid];
+            const remPaper = Number.isFinite(Number(st.paperStock)) ? Number(st.paperStock) : 50;
+            const isLowPaper = remPaper <= threshold;
+            const pModeLabel = st.printerMode === "bridge" ? "Bridge HTTP" : st.printerMode === "simulate" ? "Simulasi" : "Driver OS";
+            const lastStr = st.updatedAt
+              ? new Date(st.updatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+              : "Siap diatur";
+            const card = document.createElement("div");
+            card.className = `p-4 rounded-2xl border flex flex-col justify-between gap-3 shadow-sm transition ${
+              st.online ? "bg-white/95 border-zinc-200/80" : "bg-zinc-50/90 border-zinc-200/70"
+            }`;
+            card.innerHTML = `
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl ${st.locked ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"} flex items-center justify-center shrink-0">
+                    <i data-lucide="${st.locked ? "lock" : "unlock"}" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <div class="font-display font-extrabold text-sm text-[#12121a] leading-tight">${st.name}</div>
+                    <div class="text-[10px] text-zinc-500 font-semibold mt-0.5">Akun: <code class="font-mono font-bold text-zinc-700">${bid}</code> • ${lastStr}</div>
+                  </div>
                 </div>
-                <div class="text-xs font-extrabold text-zinc-700">Belum ada perangkat booth yang online</div>
-                <div class="text-[11px] text-zinc-500 max-w-md">Kendali kunci perangkat akan muncul otomatis di sini begitu Booth 1, Booth 2, atau Booth 3 login.</div>
+                <div class="flex flex-col items-end gap-1">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.online ? "bg-emerald-100 text-emerald-700" : "bg-zinc-200/80 text-zinc-600"}">
+                    ${st.online ? "● Online" : "○ Offline"}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.locked ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"}">
+                    ${st.locked ? "Terkunci" : "Terbuka"}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.welcomeTheme === "korean" ? "bg-amber-100 text-[#18114d] border border-[#18114d]/20" : "bg-indigo-50 text-[#4c35f5]"}">
+                    ${st.welcomeTheme === "korean" ? "Korean Style" : "Klasik"}
+                  </span>
+                </div>
               </div>
-            `;
-          } else {
-            grid.className = onlineIds.length === 1
-              ? "grid grid-cols-1 gap-3"
-              : onlineIds.length === 2
-                ? "grid grid-cols-1 md:grid-cols-2 gap-3"
-                : "grid grid-cols-1 md:grid-cols-3 gap-3";
-
-            onlineIds.forEach((bid) => {
-              const st = boothStates[bid];
-              const remPaper = Number.isFinite(Number(st.paperStock)) ? Number(st.paperStock) : 50;
-              const isLowPaper = remPaper <= threshold;
-              const lastStr = st.updatedAt
-                ? new Date(st.updatedAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-                : "-";
-              const card = document.createElement("div");
-              card.className = "p-4 rounded-2xl bg-white/95 border border-zinc-200/80 flex flex-col justify-between gap-3 shadow-sm";
-              card.innerHTML = `
-                <div class="flex items-start justify-between gap-2">
-                  <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl ${st.locked ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600"} flex items-center justify-center shrink-0">
-                      <i data-lucide="${st.locked ? "lock" : "unlock"}" class="w-4 h-4"></i>
-                    </div>
-                    <div>
-                      <div class="font-display font-extrabold text-sm text-[#12121a] leading-tight">${st.name}</div>
-                      <div class="text-[10px] text-zinc-500 font-semibold mt-0.5">Akun: <code class="font-mono font-bold text-zinc-700">${bid}</code> • ${lastStr}</div>
-                    </div>
-                  </div>
-                  <div class="flex flex-col items-end gap-1">
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">● Online</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.locked ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"}">
-                      ${st.locked ? "Terkunci" : "Terbuka"}
-                    </span>
-                  </div>
-                </div>
+              <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${
                   isLowPaper
                     ? "bg-rose-50 border border-rose-200 text-rose-700"
-                    : "bg-zinc-50 border border-zinc-200/80 text-zinc-700"
+                    : "bg-white border border-zinc-200/80 text-zinc-700"
                 }">
                   <span class="flex items-center gap-1.5 text-[11px] font-bold">
                     <i data-lucide="${isLowPaper ? "alert-triangle" : "printer"}" class="w-3.5 h-3.5 shrink-0"></i>
-                    <span>Sisa Kertas: <strong class="font-extrabold">${remPaper} lbr</strong></span>
+                    <span>Kertas: <strong class="font-extrabold">${remPaper} lbr</strong></span>
                   </span>
-                  ${isLowPaper ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold animate-pulse">Kertas Menipis!</span>` : `<span class="text-[10px] font-bold text-emerald-600">Aman</span>`}
+                  <span class="text-[10px] font-bold ${isLowPaper ? "text-rose-600" : "text-indigo-600"} truncate max-w-[115px]">${pModeLabel} (${st.paperSize || "4R"})</span>
                 </div>
-                <button type="button" data-toggle-booth-lock="${bid}" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white shadow-sm transition active:scale-95 ${
-                  st.locked ? "bg-emerald-600 hover:bg-emerald-700" : "bg-[#4c35f5] hover:bg-[#3f29e0]"
-                }">
-                  ${st.locked ? `🔓 Buka Kunci ${st.name}` : `🔒 Kunci Kembali ${st.name}`}
-                </button>
-              `;
-              const btn = card.querySelector(`[data-toggle-booth-lock="${bid}"]`);
-              btn.addEventListener("click", async () => {
-                btn.disabled = true;
-                btn.textContent = "Menyinkronkan Cloud...";
-                const nextLocked = !boothStates[bid].locked;
-                await persistBoothCloud(bid, { locked: nextLocked });
-                renderAdminBoothCards();
-                showToast(nextLocked ? `${st.name} berhasil DIKUNCI via Cloud.` : `Kunci ${st.name} berhasil DIBUKA via Cloud!`, "success");
-              });
-              grid.appendChild(card);
+                ${!st.online ? `<div class="text-[10px] text-zinc-500 font-medium px-1">Bisa diatur saat offline — otomatis aktif begitu ${st.name} login.</div>` : ""}
+              </div>
+              <button type="button" data-toggle-booth-lock="${bid}" class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white shadow-sm transition active:scale-95 ${
+                st.locked ? "bg-emerald-600 hover:bg-emerald-700" : "bg-[#4c35f5] hover:bg-[#3f29e0]"
+              }">
+                ${st.locked ? `🔓 Buka Kunci ${st.name}` : `🔒 Kunci Kembali ${st.name}`}
+              </button>
+            `;
+            const btn = card.querySelector(`[data-toggle-booth-lock="${bid}"]`);
+            btn.addEventListener("click", async () => {
+              btn.disabled = true;
+              btn.textContent = "Menyinkronkan Cloud...";
+              const nextLocked = !boothStates[bid].locked;
+              await persistBoothCloud(bid, { locked: nextLocked });
+              renderAdminBoothCards();
+              showToast(nextLocked ? `${st.name} berhasil DIKUNCI via Cloud.` : `Kunci ${st.name} berhasil DIBUKA via Cloud!`, "success");
             });
-          }
+            grid.appendChild(card);
+          });
           renderAdminNotifications();
 
           const activeBooths = BOOTH_IDS.map((bid) => ({ bid, ...boothStates[bid] })).filter((b) => b.online);
@@ -10953,11 +11434,21 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
           const prevLocked = boothStates[bid].locked;
           const prevOnline = boothStates[bid].online;
+          const prevTheme = boothStates[bid].welcomeTheme || "classic";
           boothStates[bid] = { ...boothStates[bid], ...incoming };
+          if (boothStates[bid].welcomeTheme !== "korean") boothStates[bid].welcomeTheme = "classic";
           try { localStorage.setItem(BOOTH_STORAGE_PREFIX + bid, JSON.stringify(boothStates[bid])); } catch (_) {}
 
           applyAuthBodyClasses();
           renderAdminBoothCards();
+          renderAdminBoothThemeGrid();
+          renderAdminBoothPrinterGrid();
+          applyActiveWelcomeTheme();
+
+          const currTheme = boothStates[bid].welcomeTheme || "classic";
+          if (window.__snaperaAuthSession?.role === "booth" && window.__snaperaAuthSession.boothId === bid && prevTheme !== currTheme) {
+            showToast(`✨ Tema layar diubah ke ${currTheme === "korean" ? "Korean Style" : "Klasik Snapera"} oleh Admin.`, "info");
+          }
 
           const sess = window.__snaperaAuthSession;
           if (sess?.role === "booth" && sess.boothId === bid && prevLocked !== boothStates[bid].locked) {
@@ -10997,6 +11488,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
           window.__snaperaBoothLocked = false;
           try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
           releaseBoothFullscreen();
+          document.body.classList.remove("theme-korean", "is-welcome-korean");
           switchAppMode("kiosk");
           applyAuthBodyClasses();
           showToast("Berhasil keluar ke halaman login.", "info");
@@ -11037,16 +11529,19 @@ Terima kasih sudah berfoto di ${brandName}!`;
             document.getElementById("authInputPassword").value = "";
 
             if (acc.role === "booth") {
-              boothStates[acc.boothId].locked = true;
-              window.__snaperaBoothLocked = true;
-              requestBoothFullscreen();
+              await pullBoothRest(acc.boothId);
+              const cloudLocked = typeof boothStates[acc.boothId]?.locked === "boolean" ? boothStates[acc.boothId].locked : true;
+              window.__snaperaBoothLocked = cloudLocked;
+              if (cloudLocked) requestBoothFullscreen();
               if (state?.admin) state.admin.activeBoothName = acc.label;
               const topBooth = document.getElementById("adminTopBoothText");
               if (topBooth) topBooth.textContent = acc.label;
               switchAppMode("kiosk");
               setScreen("welcome");
               applyAuthBodyClasses();
-              await persistBoothCloud(acc.boothId, { locked: true, online: true });
+              await persistBoothCloud(acc.boothId, { locked: cloudLocked, online: true });
+              renderAdminBoothPrinterGrid();
+              applyActiveWelcomeTheme();
               syncFullscreenGuard();
             } else {
               await pullAllBoothsRest();
@@ -11054,6 +11549,9 @@ Terima kasih sudah berfoto di ${brandName}!`;
               setScreen("welcome");
               applyAuthBodyClasses();
               renderAdminBoothCards();
+              renderAdminBoothThemeGrid();
+              renderAdminBoothPrinterGrid();
+              applyActiveWelcomeTheme();
               showToast("Masuk sebagai Admin — Mulai dari layar depan dengan akses penuh.", "success");
             }
           });
@@ -11190,6 +11688,9 @@ Terima kasih sudah berfoto di ${brandName}!`;
           } catch (_) {}
           applyAuthBodyClasses();
           renderAdminBoothCards();
+        renderAdminBoothThemeGrid();
+        renderAdminBoothPrinterGrid();
+        applyActiveWelcomeTheme();
         }
 
         pullAllBoothsRest();

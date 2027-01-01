@@ -387,3 +387,381 @@
     .retake-slot-pulse {
       box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.55);
     }
+  
+    /* ============================================================
+       WELCOME SCREEN THEME: KOREAN STYLE (CREAM EDITORIAL STUDIO)
+       ============================================================ */
+    .korean-only { display: none !important; }
+    body.is-welcome-korean .korean-only { display: block !important; }
+    body.is-welcome-korean .korean-only-flex { display: flex !important; }
+    body.is-welcome-korean .korean-only-inline-flex { display: inline-flex !important; }
+
+    body.is-welcome-korean .aura-backdrop { opacity: 0 !important; }
+    body.is-welcome-korean #appKiosk {
+      background: #fffdf6;
+      color: #18114d;
+    }
+    body.is-welcome-korean #appKiosk > main {
+      max-width: none !important;
+      padding: 0 !important;
+    }
+    body.is-welcome-korean #screen-welcome {
+      padding: 0 !important;
+      justify-content: center !important;
+      min-height: 100%;
+    }
+    body.is-welcome-korean #startButtonZone,
+    body.is-welcome-korean #welcomeSubtagline {
+      display: none !important;
+    }
+    body.is-welcome-korean #standbyNoticePill {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: #18114d;
+      color: #ffe57a;
+      border: 2px solid #ffe57a;
+    }
+    body.is-welcome-korean #standbyAnimatedSvgWrap {
+      max-width: 660px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    body.is-welcome-korean #snaperaStandbyPath {
+      stroke: #18114d !important;
+      stroke-width: 24 !important;
+      filter: drop-shadow(0 10px 22px rgba(75, 51, 245, 0.14));
+    }
+
+    .korean-stage-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 62% 58% at 12% 16%, rgba(145, 224, 255, 0.45) 0%, rgba(145, 224, 255, 0) 64%),
+        radial-gradient(ellipse 60% 56% at 88% 82%, rgba(255, 158, 210, 0.42) 0%, rgba(255, 158, 210, 0) 62%),
+        radial-gradient(ellipse 52% 48% at 85% 18%, rgba(255, 229, 122, 0.42) 0%, rgba(255, 229, 122, 0) 60%),
+        radial-gradient(ellipse 50% 45% at 16% 84%, rgba(212, 198, 255, 0.36) 0%, rgba(212, 198, 255, 0) 62%),
+        #fffdf6;
+    }
+    .korean-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        linear-gradient(rgba(24, 17, 77, 0.052) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24, 17, 77, 0.052) 1px, transparent 1px);
+      background-size: 44px 44px;
+      -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 42%, transparent 100%);
+      mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 42%, transparent 100%);
+    }
+    .korean-orbit-wrap {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      width: 340px;
+      height: 340px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @media (min-width: 640px) {
+      .korean-orbit-wrap { width: 500px; height: 500px; }
+    }
+    .korean-orbit-disc {
+      position: absolute;
+      inset: 14%;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.82) 0%, rgba(255, 253, 246, 0.35) 62%, rgba(255, 253, 246, 0) 100%);
+      border: 1.5px solid rgba(75, 51, 245, 0.14);
+      box-shadow: 0 24px 70px -20px rgba(75, 51, 245, 0.16);
+    }
+    .korean-orbit-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 1.5px dashed rgba(75, 51, 245, 0.22);
+      animation: koreanOrbitCW 32s linear infinite;
+    }
+    .korean-orbit-ring-inner {
+      position: absolute;
+      inset: 8%;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 92, 168, 0.22);
+      animation: koreanOrbitCCW 24s linear infinite;
+    }
+    @keyframes koreanOrbitCW {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes koreanOrbitCCW {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .korean-pill {
+      background: #ffffff;
+      border: 2px solid #18114d;
+      box-shadow: 0 4px 0 #18114d;
+      color: #18114d;
+    }
+    .korean-sticker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 12px;
+      color: #18114d;
+      border: 2px solid #18114d;
+      box-shadow: 0 5px 0 #18114d;
+    }
+    .btn-korean-start {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #4b33f5;
+      color: #ffffff;
+      border: 2.5px solid #18114d;
+      box-shadow: 0 10px 0 #18114d, 0 24px 48px -12px rgba(75, 51, 245, 0.42);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background 0.16s ease;
+      cursor: pointer;
+      letter-spacing: -0.02em;
+    }
+    .btn-korean-start:hover {
+      transform: translateY(-4px);
+      background: #3f28e0;
+      box-shadow: 0 14px 0 #18114d, 0 28px 56px -12px rgba(75, 51, 245, 0.52);
+    }
+    .btn-korean-start:active {
+      transform: translateY(6px);
+      box-shadow: 0 4px 0 #18114d, 0 10px 24px -8px rgba(75, 51, 245, 0.35);
+    }
+    @keyframes koreanBobA {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-8px) rotate(-3deg); }
+    }
+    @keyframes koreanBobB {
+      0%, 100% { transform: translateY(0) rotate(7deg); }
+      50% { transform: translateY(-9px) rotate(4deg); }
+    }
+    @keyframes koreanTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.95; }
+      50% { transform: scale(0.75) rotate(14deg); opacity: 0.5; }
+    }
+    .korean-bob-a { animation: koreanBobA 5.4s ease-in-out infinite; }
+    .korean-bob-b { animation: koreanBobB 6.2s ease-in-out infinite; }
+    .korean-sparkle-a { animation: koreanTwinkle 3.6s ease-in-out infinite; }
+    .korean-sparkle-b { animation: koreanTwinkle 4.3s ease-in-out 1.4s infinite; }
+
+    .korean-ticker-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 25;
+      background: #18114d;
+      color: #fffdf6;
+      border-top: 2px solid #18114d;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .korean-ticker-inner {
+      display: inline-flex;
+      gap: 28px;
+      animation: koreanTickerMove 22s linear infinite;
+    }
+    @keyframes koreanTickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+  
+    /* Admin-only Test Payment Option */
+    .admin-only-pay-box { display: none; }
+    body.role-admin .admin-only-pay-box { display: flex; }
+
+    /* Real Physical Printer Sheet (@media print) */
+    #snaperaPrintSheet { display: none; }
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      body > *:not(#snaperaPrintSheet) {
+        display: none !important;
+      }
+      #snaperaPrintSheet {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .snapera-print-page {
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        page-break-after: always;
+        break-after: page;
+        background: #ffffff;
+        overflow: hidden;
+      }
+      .snapera-print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .snapera-print-page img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+    }
+
+  
+    /* ============================================================
+       FULL-APP KOREAN STYLE THEME (PHOTO SESSION + ADMIN CONSOLE)
+       ============================================================ */
+    body.theme-korean {
+      background-color: #fffdf6 !important;
+      color: #18114d !important;
+    }
+    body.theme-korean .aura-backdrop {
+      background:
+        radial-gradient(ellipse 62% 58% at 12% 16%, rgba(145, 224, 255, 0.42) 0%, rgba(145, 224, 255, 0) 64%),
+        radial-gradient(ellipse 60% 56% at 88% 82%, rgba(255, 158, 210, 0.38) 0%, rgba(255, 158, 210, 0) 62%),
+        radial-gradient(ellipse 52% 48% at 85% 18%, rgba(255, 229, 122, 0.38) 0%, rgba(255, 229, 122, 0) 60%),
+        radial-gradient(ellipse 50% 45% at 16% 84%, rgba(212, 198, 255, 0.32) 0%, rgba(212, 198, 255, 0) 62%),
+        #fffdf6 !important;
+      animation: none !important;
+    }
+    body.theme-korean .aura-backdrop::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(24, 17, 77, 0.048) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24, 17, 77, 0.048) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+    body.theme-korean #appKiosk,
+    body.theme-korean #appAdmin {
+      color: #18114d;
+    }
+    body.theme-korean #appAdmin {
+      background:
+        radial-gradient(ellipse 55% 50% at 15% 10%, rgba(145, 224, 255, 0.32) 0%, transparent 62%),
+        radial-gradient(ellipse 55% 50% at 90% 85%, rgba(255, 158, 210, 0.30) 0%, transparent 60%),
+        radial-gradient(ellipse 45% 45% at 85% 15%, rgba(255, 229, 122, 0.32) 0%, transparent 58%),
+        linear-gradient(rgba(24, 17, 77, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24, 17, 77, 0.04) 1px, transparent 1px),
+        #fffdf6 !important;
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px, 100% 100% !important;
+    }
+
+    /* Tactile Neo-Editorial Korean Cards across Photo Session & Admin */
+    body.theme-korean .glass-card {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 2px solid #18114d !important;
+      box-shadow: 0 6px 0 #18114d, 0 18px 36px -14px rgba(75, 51, 245, 0.16) !important;
+    }
+
+    /* Tactile Primary & Glass Buttons */
+    body.theme-korean .btn-primary {
+      background: #4b33f5 !important;
+      color: #ffffff !important;
+      border: 2px solid #18114d !important;
+      box-shadow: 0 5px 0 #18114d, 0 12px 24px -8px rgba(75, 51, 245, 0.35) !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
+    }
+    body.theme-korean .btn-primary:hover {
+      background: #3f28e0 !important;
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #18114d, 0 16px 28px -8px rgba(75, 51, 245, 0.42) !important;
+    }
+    body.theme-korean .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #18114d !important;
+    }
+    body.theme-korean .btn-glass {
+      background: #ffffff !important;
+      color: #18114d !important;
+      border: 2px solid #18114d !important;
+      box-shadow: 0 3px 0 #18114d !important;
+    }
+    body.theme-korean .btn-glass:hover {
+      background: #ffe57a !important;
+    }
+
+    /* Kiosk Top Header Controls (Back, Stepper, Timer, Sound, Lock) */
+    body.theme-korean #progressStepper,
+    body.theme-korean #mobileStepBadge,
+    body.theme-korean #timerPill,
+    body.theme-korean #btnGlobalBack,
+    body.theme-korean #btnToggleSound,
+    body.theme-korean #btnAdminLock,
+    body.theme-korean #btnKioskLogout {
+      background: #ffffff !important;
+      color: #18114d !important;
+      border: 2px solid #18114d !important;
+      box-shadow: 0 3px 0 #18114d !important;
+    }
+    body.theme-korean #progressStepper .step-active {
+      background: #ffe57a !important;
+      color: #18114d !important;
+      border: 1.5px solid #18114d !important;
+      font-weight: 800 !important;
+    }
+
+    /* Admin Sidebar & Navigation in Korean Style */
+    body.theme-korean #adminSidebar {
+      background: #18114d !important;
+      border-right: 2.5px solid #18114d !important;
+      box-shadow: 4px 0 24px rgba(24, 17, 77, 0.14);
+    }
+    body.theme-korean .admin-nav-btn.bg-white,
+    body.theme-korean .admin-nav-btn[data-active="true"] {
+      background: #ffe57a !important;
+      color: #18114d !important;
+      border: 2px solid #18114d !important;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35) !important;
+    }
+    body.theme-korean #adminMainScroll .sd-tab.border-indigo-600 {
+      border-color: #4b33f5 !important;
+      color: #4b33f5 !important;
+    }
+    body.theme-korean #adminBoothControlGrid > div,
+    body.theme-korean #adminBoothThemeGrid > div,
+    body.theme-korean #adminBoothPrinterGrid > div,
+    body.theme-korean #adminGalleryGrid > div {
+      border: 2px solid #18114d !important;
+      box-shadow: 0 4px 0 #18114d !important;
+      background: #ffffff !important;
+    }
+    body.theme-korean #appAdmin input:not([type="checkbox"]):not([type="color"]):not([type="range"]),
+    body.theme-korean #appAdmin select,
+    body.theme-korean #appAdmin textarea {
+      border: 1.5px solid rgba(24, 17, 77, 0.28) !important;
+      background: #ffffff !important;
+      color: #18114d !important;
+    }
+    body.theme-korean #appAdmin input:focus,
+    body.theme-korean #appAdmin select:focus,
+    body.theme-korean #appAdmin textarea:focus {
+      border-color: #4b33f5 !important;
+      outline: none !important;
+      box-shadow: 0 0 0 3px rgba(75, 51, 245, 0.16) !important;
+    }
