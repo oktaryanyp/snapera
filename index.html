@@ -18,6 +18,55 @@
     html.qr-session-mode #kioskAppWrapper,
     html.qr-session-mode #adminAppWrapper { display: none !important; visibility: hidden !important; }
     html.qr-session-mode #modalPublicSession { display: flex !important; }
+  
+    /* ============================================================
+       CAPITAL S ('Snapera') 12-POINT 3D SELF-OVERLAP RIBBON SHADOWS
+       ============================================================ */
+    .ribbon-paper-shadow {
+      filter: drop-shadow(0 5px 9px rgba(18, 56, 214, 0.16));
+    }
+    body.is-welcome-korean #standbySnaperaSvg,
+    body.theme-korean #loginSnaperaSvg {
+      filter: drop-shadow(0 8px 16px rgba(75, 51, 245, 0.15));
+    }
+    .overlap-shadow-wide {
+      fill: none;
+      stroke: #091d7a;
+      stroke-width: 44;
+      stroke-opacity: 0.34;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+    .overlap-shadow-core {
+      fill: none;
+      stroke: #061459;
+      stroke-width: 34;
+      stroke-opacity: 0.42;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+    .overlap-top-stroke {
+      fill: none;
+      stroke: #1238d6;
+      stroke-width: 26.2;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+    body.is-welcome-korean .overlap-shadow-wide,
+    body.theme-korean #loginSnaperaSvg .overlap-shadow-wide {
+      stroke: #080424;
+      stroke-opacity: 0.38;
+    }
+    body.is-welcome-korean .overlap-shadow-core,
+    body.theme-korean #loginSnaperaSvg .overlap-shadow-core {
+      stroke: #050217;
+      stroke-opacity: 0.46;
+    }
+    body.is-welcome-korean .overlap-top-stroke,
+    body.theme-korean #loginSnaperaSvg .overlap-top-stroke {
+      stroke: #18114d;
+      stroke-width: 24.2;
+    }
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/400.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.1.1/500.css" />
@@ -46,7 +95,7 @@
   </script>
   <style id="snaperaDynamicPageStyle">@page { size: 4in 6in; margin: 0; }</style>
 </head>
-<body class="flex flex-col min-h-screen auth-unauthenticated">
+<body class="flex flex-col min-h-screen auth-unauthenticated theme-cobalt">
   <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
     <defs>
       <filter id="overlapBlurWide" filterUnits="userSpaceOnUse" x="-200" y="-120" width="1750" height="460">
@@ -65,12 +114,75 @@
   <!-- ========================================================= -->
   <section id="authLoginGate" class="fixed inset-0 z-[65] flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 overflow-y-auto">
     <!-- Top-Left Studio Badge (Cobalt) -->
+    
+    <!-- DARK CHROME LOGIN AMBIENT LAYER (MATCHING CLEAN PROTOTYPE GLASS STAR) -->
+    <div class="login-chrome-only fixed inset-0 pointer-events-none z-0 overflow-hidden">
+      <div class="chrome-star-bg-layer chrome-star-login absolute inset-0"></div>
+      <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(5,6,11,0.82) 0%, rgba(5,6,11,0.52) 48%, rgba(5,6,11,0.95) 100%);"></div>
+      <div class="absolute inset-0" style="background: radial-gradient(circle at center, transparent 15%, #05060b 84%);"></div>
+    </div>
+    <div class="login-chrome-only flex fixed top-4 sm:top-6 left-4 sm:left-8 z-20 pointer-events-none items-center gap-2.5">
+      <span class="px-3 py-1 rounded-full border border-blue-200/30 bg-[#0b0f1e]/80 backdrop-blur-md text-[10px] font-extrabold tracking-[0.2em] uppercase text-blue-100 shadow-lg">✦ SNAPERA STUDIO</span>
+    </div>
+    <div class="login-chrome-only hidden sm:flex fixed bottom-0 inset-x-0 z-10 pointer-events-none border-t border-blue-200/20 bg-[#070a14]/80 backdrop-blur-md px-6 py-2.5 items-center justify-between text-[10px] font-bold tracking-[0.18em] uppercase text-blue-100/75">
+      <span>✦ SNAPERA SELF-PHOTO BOOTH</span>
+      <span>DARK CHROME EDITION • CLOUD REALTIME</span>
+      <span>68 FRAMES • HD PRINT + LIVE GIF</span>
+    </div>
+
+    <div class="login-cobalt-only cobalt-bg-stars-layer" aria-hidden="true">
+          <!-- Large Hero Stars (Asymmetric Placement) -->
+          <svg class="cobalt-bg-star cobalt-star-1" viewBox="0 0 200 200" fill="none">
+            <defs>
+              <linearGradient id="cobaltLoginStarGrad1" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#d8e8ff" stop-opacity="0.92" />
+                <stop offset="55%" stop-color="#b7d3ff" stop-opacity="0.68" />
+                <stop offset="100%" stop-color="#96bcff" stop-opacity="0.42" />
+              </linearGradient>
+            </defs>
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="url(#cobaltLoginStarGrad1)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-2" viewBox="0 0 200 200" fill="none">
+            <defs>
+              <linearGradient id="cobaltLoginStarGrad2" x1="10%" y1="10%" x2="90%" y2="90%">
+                <stop offset="0%" stop-color="#e0edff" stop-opacity="0.88" />
+                <stop offset="58%" stop-color="#c0d9ff" stop-opacity="0.62" />
+                <stop offset="100%" stop-color="#9fc4ff" stop-opacity="0.38" />
+              </linearGradient>
+            </defs>
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="url(#cobaltLoginStarGrad2)" />
+          </svg>
+          <!-- Medium Stars -->
+          <svg class="cobalt-bg-star cobalt-star-3" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(164, 198, 255, 0.56)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-4" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(176, 206, 255, 0.52)" />
+          </svg>
+          <!-- Small & Petite Sparkle Stars -->
+          <svg class="cobalt-bg-star cobalt-star-5" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(128, 174, 255, 0.58)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-6" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(112, 162, 255, 0.52)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-7" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(146, 188, 255, 0.62)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-8" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(18, 56, 214, 0.20)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-9" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(18, 56, 214, 0.16)" />
+          </svg>
+    </div>
+
     <div class="login-cobalt-only flex fixed top-4 sm:top-6 left-4 sm:left-8 z-20 pointer-events-none items-center gap-2.5">
       <span class="cobalt-tape-badge text-[10px] sm:text-xs font-extrabold tracking-[0.06em] -rotate-2">SELF-PHOTO STUDIO</span>
     </div>
 
     <!-- Perimeter Hand-Drawn Cobalt Doodles & Stickers (matching Welcome image_71d369) -->
-    <div class="login-cobalt-only pointer-events-none hidden lg:flex flex-col items-start fixed left-[5%] xl:left-[9%] top-[16%] z-10 cobalt-sketch-a">
+    <div class="login-cobalt-only pointer-events-none hidden lg:flex flex-col items-start fixed left-[2.5%] top-[10%] z-10 cobalt-sketch-a opacity-85 hidden 2xl:flex">
       <div class="flex items-center gap-2 mb-1 -rotate-3">
         <svg class="w-11 h-7 text-[#1238d6] shrink-0" viewBox="0 0 80 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M22 38 A 18 18 0 0 1 58 38" fill="#1238d6" /><path d="M10 38 L 70 38" /><path d="M40 6 L 40 14 M18 14 L 24 20 M62 14 L 56 20" /></svg>
         <span class="cobalt-tape-badge text-[10px] py-0.5 px-2.5 rotate-2">SNAPERA BOOTH</span>
@@ -80,14 +192,14 @@
       <svg class="w-12 h-12 text-[#1238d6] -mt-1 ml-20" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12 C 30 8, 46 20, 42 46" /><path d="M34 39 L 42 48 L 51 39" /></svg>
     </div>
 
-    <div class="login-cobalt-only pointer-events-none hidden lg:flex flex-col items-end fixed right-[5%] xl:right-[9%] top-[15%] z-10 cobalt-sketch-b">
+    <div class="login-cobalt-only pointer-events-none hidden lg:flex flex-col items-end fixed right-[2.5%] top-[10%] z-10 cobalt-sketch-b opacity-85 hidden 2xl:flex">
       <div class="font-hand-cobalt text-sm xl:text-base font-extrabold text-[#1238d6] rotate-6 leading-tight text-right">
         POSE BEBAS<br/><span>↳ CETAK INSTAN</span><br/><span class="border-b-2 border-[#1238d6] pb-0.5">PRINT HD + GIF</span>
       </div>
       <svg class="w-20 h-20 text-[#1238d6] mt-2 mr-2" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M35 55 C20 25, 85 15, 78 52 C70 90, 22 86, 38 45 C54 12, 102 35, 86 74 C72 104, 30 96, 52 60 C68 35, 96 58, 66 86 C42 102, 18 72, 46 38" /></svg>
     </div>
 
-    <div class="login-cobalt-only pointer-events-none hidden lg:flex flex-col items-start gap-1.5 fixed left-[6%] xl:left-[10%] bottom-[13%] z-10 -rotate-2">
+    <div class="login-cobalt-only pointer-events-none hidden lg:flex flex-col items-start gap-1.5 fixed left-[3%] bottom-[9%] z-10 -rotate-2 hidden xl:flex">
       <span class="cobalt-tape-badge text-xs -rotate-2">60+ Frame Trendy</span>
       <div class="flex items-center gap-1.5">
         <span class="cobalt-tape-badge text-xs rotate-1">Foto HD</span>
@@ -97,7 +209,7 @@
       <span class="cobalt-tape-badge text-[11px] rotate-2 ml-4">Langsung Scan QR</span>
     </div>
 
-    <div class="login-cobalt-only pointer-events-none hidden lg:flex flex-col items-end gap-1.5 fixed right-[6%] xl:right-[10%] bottom-[12%] z-10">
+    <div class="login-cobalt-only pointer-events-none hidden lg:flex flex-col items-end gap-1.5 fixed right-[3%] bottom-[9%] z-10 hidden 2xl:flex">
       <span class="cobalt-tape-badge text-xs rotate-1">Selagi masih</span>
       <span class="cobalt-tape-badge text-xs -rotate-2 mr-3">Bisa Foto</span>
       <span class="cobalt-tape-badge text-xs rotate-2">Bareng ★</span>
@@ -105,14 +217,24 @@
     </div>
 
     <!-- Center Stage: Floating snapera Logo WITH 3-Line Bursts + Clean Login Card -->
-    <div class="relative z-20 w-full max-w-[430px] mx-auto my-auto flex flex-col items-center">
+    <div class="login-split-stage relative z-20 w-full max-w-[1440px] mx-auto my-auto flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16 px-4 sm:px-8 lg:px-14 xl:px-20">
+      <!-- Left Column: Prominent Snapera Logo -->
+      <div class="w-full lg:w-[46%] xl:w-[48%] flex flex-col items-center lg:items-start text-center lg:text-left">
       <!-- Prominent snapera logo + top-left & bottom-right 3-line diagonal burst elements -->
       <div class="login-logo-burst-wrap" aria-label="Snapera">
         <svg class="login-burst-accent login-burst-tl" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" aria-hidden="true">
           <path d="M16 44 L4 34 M32 28 L20 10 M50 22 L46 6" />
         </svg>
+        <svg class="login-chrome-only login-chrome-star-tl pointer-events-none absolute -top-6 -left-3 sm:-top-8 sm:-left-4 w-11 h-11 sm:w-14 sm:h-14 text-white" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M32 2 C34 22 42 30 62 32 C42 34 34 42 32 62 C30 42 22 34 2 32 C22 30 30 22 32 2 Z" /></svg>
+        <svg class="login-chrome-only login-chrome-star-br pointer-events-none absolute -bottom-4 -right-3 sm:-bottom-6 sm:-right-4 w-9 h-9 sm:w-12 sm:h-12 text-blue-300" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M32 2 C34 22 42 30 62 32 C42 34 34 42 32 62 C30 42 22 34 2 32 C22 30 30 22 32 2 Z" /></svg>
         <svg id="loginSnaperaSvg" role="img" aria-label="Snapera" viewBox="140 -10 1060 285" preserveAspectRatio="xMidYMid meet" class="w-full h-auto block overflow-visible ribbon-paper-shadow">
         <defs>
+          <linearGradient id="chromeRibbonGradLogin" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="268">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="45%" stop-color="#eef5ff" />
+            <stop offset="78%" stop-color="#cde0ff" />
+            <stop offset="100%" stop-color="#adcaff" />
+          </linearGradient>
           <mask id="cmLogCap_m0" maskUnits="userSpaceOnUse" x="-200" y="-120" width="1750" height="460">
             <path fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M 246.0 124.0 L 250.0 120.4 L 253.9 116.7 L 257.8 112.9 L 261.6 109.0 L 265.4 104.9 L 269.2 100.8 L 272.9 96.6 L 276.5 92.4 L 280.1 88.1 L 283.6 83.7 L 287.1 79.4 L 290.5 75.0 L 293.8 70.6 L 297.1 66.3 L 300.3 61.9 L 303.5 57.6 L 306.6 53.4 L 309.6 49.2 L 312.5 45.1 L 315.4 41.0 L 318.1 37.1" />
           </mask>
@@ -150,7 +272,7 @@
             <path fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M 1031.2 177.4 L 1032.1 176.7 L 1032.9 176.0 L 1033.8 175.3 L 1034.7 174.6 L 1035.5 173.9 L 1036.3 173.1 L 1037.0 172.4 L 1037.8 171.7 L 1038.5 171.0 L 1039.3 170.2 L 1040.0 169.5 L 1040.6 168.7 L 1041.3 167.9 L 1042.0 167.0 L 1042.6 166.2 L 1043.2 165.3 L 1043.8 164.5 L 1044.4 163.6 L 1045.0 162.7 L 1045.5 161.8 L 1046.1 160.9 L 1046.6 159.9 L 1047.1 159.0 L 1047.7 158.1 L 1048.2 157.2 L 1048.7 156.3 L 1049.2 155.3 L 1049.7 154.4 L 1050.2 153.5 L 1050.6 152.6 L 1051.1 151.7 L 1051.6 150.8 L 1052.1 149.9 L 1052.5 149.0 L 1053.0 148.2 L 1053.4 147.3 L 1053.8 146.4 L 1054.3 145.5 L 1054.7 144.7 L 1055.1 143.8 L 1055.5 142.9 L 1055.8 142.0 L 1056.2 141.1 L 1056.6 140.2 L 1056.9 139.3 L 1057.3 138.4 L 1057.7 137.5 L 1058.0 136.6 L 1058.3 135.7 L 1058.7 134.8 L 1059.0 133.9 L 1059.3 133.0 L 1059.7 132.0 L 1060.0 131.1 L 1060.3 130.1 L 1060.6 129.2 L 1060.9 128.2 L 1061.2 127.3 L 1061.6 126.3 L 1061.9 125.4 L 1062.2 124.4 L 1062.5 123.4 L 1062.8 122.4 L 1063.1 121.4 L 1063.3 120.4 L 1063.6 119.4 L 1063.9 118.4 L 1064.2 117.4 L 1064.4 116.4 L 1064.7 115.4 L 1065.0 114.4 L 1065.2 113.4 L 1065.5 112.4 L 1065.7 111.4 L 1065.9 110.4 L 1066.2 109.4 L 1066.4 108.3 L 1066.6 107.3 L 1066.8 106.3 L 1067.0 105.3" />
           </mask>
         </defs>
-        <path class="auth-ribbon-path-indigo" d="M 155.0 157.0 C 188.0 158.0 218.0 148.0 246.0 124.0 C 278.0 96.0 306.0 54.0 326.0 26.0 C 336.0 12.0 330.0 2.0 312.0 4.0 C 288.0 7.0 266.0 26.0 266.0 48.0 C 266.0 74.0 294.0 92.0 318.0 112.0 C 340.0 130.0 348.0 156.0 336.0 178.0 C 324.0 198.0 294.0 204.0 270.0 196.0 C 246.0 188.0 238.0 170.0 248.0 156.0 C 260.0 140.0 298.0 146.0 328.0 141.0 C 342.0 138.6 351.0 136.6 359.7 130.7 C 366.2 126.2 371.5 122.2 377.2 115.3 C 382.9 108.4 389.7 95.4 393.9 89.3 C 398.1 83.3 401.9 76.1 402.3 79.0 C 402.6 82.0 398.1 98.3 396.0 107.0 C 393.9 115.7 391.8 123.3 389.9 131.3 C 388.0 139.2 386.4 146.1 384.5 154.6 C 382.6 163.1 379.2 179.1 378.5 182.4 C 377.9 185.6 378.8 181.0 380.7 174.2 C 382.5 167.5 386.4 151.4 389.5 142.1 C 392.7 132.8 395.7 125.5 399.4 118.5 C 403.2 111.4 406.7 105.7 411.9 99.8 C 417.0 93.9 423.1 86.5 430.3 83.0 C 437.5 79.4 449.4 75.5 455.0 78.5 C 460.7 81.5 463.2 93.2 464.1 101.0 C 465.0 108.8 462.4 117.0 460.4 125.1 C 458.4 133.2 453.3 141.2 451.8 149.4 C 450.3 157.5 447.8 168.0 451.3 174.0 C 454.8 179.9 466.0 185.3 473.0 184.9 C 480.1 184.5 487.8 177.3 493.6 171.6 C 499.3 165.8 503.6 157.6 507.7 150.4 C 511.9 143.2 514.9 135.6 518.6 128.3 C 522.4 121.1 525.6 113.7 530.3 107.0 C 534.9 100.3 539.9 93.0 546.6 88.2 C 553.3 83.4 563.0 78.0 570.2 78.4 C 577.5 78.8 589.5 90.5 589.9 90.7 C 590.4 91.0 579.8 80.9 572.9 79.6 C 566.0 78.4 555.3 79.3 548.3 83.2 C 541.3 87.0 535.7 95.8 531.0 102.6 C 526.3 109.5 523.0 116.6 519.9 124.2 C 516.8 131.9 513.0 140.5 512.5 148.5 C 512.0 156.6 512.7 166.5 516.8 172.7 C 521.0 178.9 529.9 185.2 537.2 185.8 C 544.5 186.4 554.2 181.3 560.7 176.4 C 567.3 171.6 572.2 163.6 576.5 156.7 C 580.8 149.8 583.5 142.3 586.5 135.0 C 589.5 127.7 591.9 121.2 594.3 112.9 C 596.8 104.6 600.2 88.6 601.1 85.0 C 602.1 81.5 601.4 84.9 599.8 91.5 C 598.3 98.0 594.3 115.0 592.1 124.4 C 589.9 133.7 587.3 139.4 586.6 147.5 C 585.9 155.6 584.6 167.1 587.8 173.1 C 590.9 179.1 598.7 184.4 605.2 183.5 C 611.7 182.6 621.4 174.0 626.7 167.8 C 632.1 161.5 634.0 153.2 637.2 146.0 C 640.4 138.8 643.0 132.7 645.9 124.6 C 648.9 116.5 652.5 105.1 654.9 97.5 C 657.2 89.8 660.0 78.7 660.1 78.6 C 660.2 78.5 657.6 88.3 655.6 96.9 C 653.5 105.6 649.8 120.7 647.6 130.7 C 645.5 140.7 644.1 149.0 642.5 156.8 C 640.9 164.7 640.0 170.4 637.8 178.0 C 635.7 185.6 632.9 193.1 629.5 202.3 C 626.0 211.5 619.7 224.0 616.9 233.2 C 614.1 242.5 610.8 253.4 612.5 258.0 C 614.2 262.6 623.4 263.8 627.0 260.8 C 630.6 257.7 632.7 248.4 633.9 239.6 C 635.0 230.9 633.5 218.2 633.9 208.2 C 634.3 198.3 634.8 188.5 636.2 179.9 C 637.7 171.2 640.1 164.0 642.5 156.6 C 645.0 149.1 647.8 142.2 650.8 134.9 C 653.8 127.6 656.4 120.0 660.4 112.7 C 664.4 105.5 668.8 97.0 674.7 91.3 C 680.7 85.6 688.6 79.3 696.1 78.5 C 703.6 77.7 713.9 81.8 719.8 86.5 C 725.7 91.1 729.7 99.0 731.5 106.5 C 733.2 114.0 732.0 123.1 730.3 131.4 C 728.7 139.7 725.4 148.9 721.6 156.4 C 717.8 163.8 714.0 171.8 707.4 176.0 C 700.8 180.1 686.9 184.0 681.9 181.3 C 676.9 178.6 674.5 165.2 677.4 159.9 C 680.2 154.6 691.0 151.6 699.0 149.6 C 707.0 147.7 716.9 149.0 725.3 148.2 C 733.8 147.4 741.8 146.3 749.8 144.7 C 757.7 143.1 765.3 141.1 772.9 138.6 C 780.5 136.0 788.0 133.1 795.4 129.5 C 802.9 125.9 811.5 122.5 817.6 117.0 C 823.8 111.5 830.9 103.6 832.3 96.4 C 833.7 89.2 831.2 77.0 826.0 74.0 C 820.8 71.1 807.8 75.1 800.9 78.8 C 794.0 82.5 788.4 89.2 784.6 96.0 C 780.8 102.9 779.1 111.5 778.2 119.9 C 777.2 128.4 777.4 138.3 778.7 146.8 C 780.0 155.3 781.6 164.9 786.2 170.9 C 790.7 176.9 798.5 181.2 806.0 182.7 C 813.5 184.2 823.6 182.7 831.2 180.1 C 838.8 177.5 845.7 172.4 851.7 166.8 C 857.8 161.3 862.9 154.0 867.6 147.0 C 872.3 140.0 876.2 131.9 879.9 124.7 C 883.6 117.5 886.7 110.9 889.7 103.6 C 892.7 96.3 895.7 89.4 897.7 81.0 C 899.6 72.6 904.2 57.9 901.3 53.2 C 898.3 48.5 882.7 48.8 880.0 52.8 C 877.3 56.8 880.6 71.4 884.8 77.0 C 889.0 82.7 897.6 84.7 905.5 86.8 C 913.3 88.8 924.9 87.1 932.2 89.3 C 939.5 91.5 948.0 94.1 949.3 100.1 C 950.5 106.2 943.2 117.6 939.7 125.6 C 936.2 133.7 930.1 140.2 928.1 148.2 C 926.1 156.1 924.9 167.8 927.7 173.5 C 930.6 179.3 938.8 183.8 945.4 182.5 C 952.0 181.3 961.5 172.2 967.4 166.1 C 973.3 160.0 976.8 153.0 980.6 146.0 C 984.4 139.0 986.5 131.6 990.1 124.1 C 993.6 116.6 996.9 108.1 1001.7 101.2 C 1006.6 94.3 1012.3 86.4 1019.1 82.6 C 1025.9 78.8 1035.6 77.6 1042.7 78.5 C 1049.8 79.4 1062.7 88.1 1061.6 88.1 C 1060.5 88.1 1044.1 78.2 1036.1 78.3 C 1028.2 78.5 1020.1 84.0 1013.9 89.1 C 1007.6 94.1 1002.9 101.5 998.6 108.5 C 994.3 115.5 990.5 123.2 988.0 131.1 C 985.4 139.0 982.3 148.2 983.1 156.1 C 983.9 164.0 987.4 173.8 992.9 178.6 C 998.4 183.4 1008.4 186.1 1015.9 185.0 C 1023.4 183.8 1031.9 177.4 1037.8 171.7 C 1043.8 166.0 1047.8 157.9 1051.6 150.8 C 1055.4 143.8 1058.1 136.8 1060.6 129.2 C 1063.2 121.6 1065.4 113.4 1067.0 105.3 C 1068.5 97.2 1070.2 81.4 1070.0 80.7 C 1069.7 80.1 1067.5 92.8 1065.5 101.4 C 1063.4 110.0 1059.7 123.6 1057.7 132.6 C 1055.8 141.5 1053.3 147.1 1053.7 154.9 C 1054.2 162.6 1055.8 174.3 1060.5 179.0 C 1065.2 183.7 1074.2 184.4 1081.9 183.3 C 1089.5 182.2 1098.8 176.3 1106.4 172.3 C 1114.1 168.3 1120.7 163.2 1127.8 159.3 C 1134.9 155.3 1141.5 151.1 1149.0 148.6 C 1156.6 146.2 1164.9 144.5 1173.0 144.5" />
+        <path class="auth-ribbon-path-indigo" d="M 155.0 157.0 C 188.0 158.0 218.0 148.0 246.0 124.0 C 278.0 96.0 306.0 54.0 326.0 26.0 C 336.0 12.0 330.0 2.0 312.0 4.0 C 288.0 7.0 266.0 26.0 266.0 48.0 C 266.0 74.0 294.0 92.0 318.0 112.0 C 340.0 130.0 348.0 156.0 336.0 178.0 C 324.0 198.0 294.0 204.0 270.0 196.0 C 246.0 188.0 238.0 170.0 248.0 156.0 C 260.0 140.0 298.0 146.0 328.0 141.0 C 342.0 138.6 351.0 136.6 359.7 130.7 C 366.2 126.2 371.5 122.2 377.2 115.3 C 382.9 108.4 389.7 95.4 393.9 89.3 C 398.1 83.3 401.9 76.1 402.3 79.0 C 402.6 82.0 398.1 98.3 396.0 107.0 C 393.9 115.7 391.8 123.3 389.9 131.3 C 388.0 139.2 386.4 146.1 384.5 154.6 C 382.6 163.1 379.2 179.1 378.5 182.4 C 377.9 185.6 378.8 181.0 380.7 174.2 C 382.5 167.5 386.4 151.4 389.5 142.1 C 392.7 132.8 395.7 125.5 399.4 118.5 C 403.2 111.4 406.7 105.7 411.9 99.8 C 417.0 93.9 423.1 86.5 430.3 83.0 C 437.5 79.4 449.4 75.5 455.0 78.5 C 460.7 81.5 463.2 93.2 464.1 101.0 C 465.0 108.8 462.4 117.0 460.4 125.1 C 458.4 133.2 453.3 141.2 451.8 149.4 C 450.3 157.5 447.8 168.0 451.3 174.0 C 454.8 179.9 466.0 185.3 473.0 184.9 C 480.1 184.5 487.8 177.3 493.6 171.6 C 499.3 165.8 503.6 157.6 507.7 150.4 C 511.9 143.2 514.9 135.6 518.6 128.3 C 522.4 121.1 525.6 113.7 530.3 107.0 C 534.9 100.3 539.9 93.0 546.6 88.2 C 553.3 83.4 563.0 78.0 570.2 78.4 C 577.5 78.8 589.5 90.5 589.9 90.7 C 590.4 91.0 579.8 80.9 572.9 79.6 C 566.0 78.4 555.3 79.3 548.3 83.2 C 541.3 87.0 535.7 95.8 531.0 102.6 C 526.3 109.5 523.0 116.6 519.9 124.2 C 516.8 131.9 513.0 140.5 512.5 148.5 C 512.0 156.6 512.7 166.5 516.8 172.7 C 521.0 178.9 529.9 185.2 537.2 185.8 C 544.5 186.4 554.2 181.3 560.7 176.4 C 567.3 171.6 572.2 163.6 576.5 156.7 C 580.8 149.8 583.5 142.3 586.5 135.0 C 589.5 127.7 591.9 121.2 594.3 112.9 C 596.8 104.6 600.2 88.6 601.1 85.0 C 602.1 81.5 601.4 84.9 599.8 91.5 C 598.3 98.0 594.3 115.0 592.1 124.4 C 589.9 133.7 587.3 139.4 586.6 147.5 C 585.9 155.6 584.6 167.1 587.8 173.1 C 590.9 179.1 598.7 184.4 605.2 183.5 C 611.7 182.6 621.4 174.0 626.7 167.8 C 632.1 161.5 634.0 153.2 637.2 146.0 C 640.4 138.8 643.0 132.7 645.9 124.6 C 648.9 116.5 652.5 105.1 654.9 97.5 C 657.2 89.8 660.0 78.7 660.1 78.6 C 660.2 78.5 657.6 88.3 655.6 96.9 C 653.5 105.6 649.8 120.7 647.6 130.7 C 645.5 140.7 644.1 149.0 642.5 156.8 C 640.9 164.7 640.0 170.4 637.8 178.0 C 635.7 185.6 632.9 193.1 629.5 202.3 C 626.2 211.2 622.6 221.8 620.0 232.0 C 617.6 241.6 616.0 250.2 618.2 254.4 C 620.2 258.2 625.2 257.6 627.8 252.8 C 630.4 247.8 631.8 238.8 632.8 229.6 C 633.6 221.8 633.7 214.8 633.9 208.2 C 634.3 198.3 634.8 188.5 636.2 179.9 C 637.7 171.2 640.1 164.0 642.5 156.6 C 645.0 149.1 647.8 142.2 650.8 134.9 C 653.8 127.6 656.4 120.0 660.4 112.7 C 664.4 105.5 668.8 97.0 674.7 91.3 C 680.7 85.6 688.6 79.3 696.1 78.5 C 703.6 77.7 713.9 81.8 719.8 86.5 C 725.7 91.1 729.7 99.0 731.5 106.5 C 733.2 114.0 732.0 123.1 730.3 131.4 C 728.7 139.7 725.4 148.9 721.6 156.4 C 717.8 163.8 714.0 171.8 707.4 176.0 C 700.8 180.1 686.9 184.0 681.9 181.3 C 676.9 178.6 674.5 165.2 677.4 159.9 C 680.2 154.6 691.0 151.6 699.0 149.6 C 707.0 147.7 716.9 149.0 725.3 148.2 C 733.8 147.4 741.8 146.3 749.8 144.7 C 757.7 143.1 765.3 141.1 772.9 138.6 C 780.5 136.0 788.0 133.1 795.4 129.5 C 802.9 125.9 811.5 122.5 817.6 117.0 C 823.8 111.5 830.9 103.6 832.3 96.4 C 833.7 89.2 831.2 77.0 826.0 74.0 C 820.8 71.1 807.8 75.1 800.9 78.8 C 794.0 82.5 788.4 89.2 784.6 96.0 C 780.8 102.9 779.1 111.5 778.2 119.9 C 777.2 128.4 777.4 138.3 778.7 146.8 C 780.0 155.3 781.6 164.9 786.2 170.9 C 790.7 176.9 798.5 181.2 806.0 182.7 C 813.5 184.2 823.6 182.7 831.2 180.1 C 838.8 177.5 845.7 172.4 851.7 166.8 C 857.8 161.3 862.9 154.0 867.6 147.0 C 872.3 140.0 876.2 131.9 879.9 124.7 C 883.6 117.5 886.7 110.9 889.7 103.6 C 892.7 96.3 895.7 89.4 897.7 81.0 C 899.6 72.6 904.2 57.9 901.3 53.2 C 898.3 48.5 882.7 48.8 880.0 52.8 C 877.3 56.8 880.6 71.4 884.8 77.0 C 889.0 82.7 897.6 84.7 905.5 86.8 C 913.3 88.8 924.9 87.1 932.2 89.3 C 939.5 91.5 948.0 94.1 949.3 100.1 C 950.5 106.2 943.2 117.6 939.7 125.6 C 936.2 133.7 930.1 140.2 928.1 148.2 C 926.1 156.1 924.9 167.8 927.7 173.5 C 930.6 179.3 938.8 183.8 945.4 182.5 C 952.0 181.3 961.5 172.2 967.4 166.1 C 973.3 160.0 976.8 153.0 980.6 146.0 C 984.4 139.0 986.5 131.6 990.1 124.1 C 993.6 116.6 996.9 108.1 1001.7 101.2 C 1006.6 94.3 1012.3 86.4 1019.1 82.6 C 1025.9 78.8 1035.6 77.6 1042.7 78.5 C 1049.8 79.4 1062.7 88.1 1061.6 88.1 C 1060.5 88.1 1044.1 78.2 1036.1 78.3 C 1028.2 78.5 1020.1 84.0 1013.9 89.1 C 1007.6 94.1 1002.9 101.5 998.6 108.5 C 994.3 115.5 990.5 123.2 988.0 131.1 C 985.4 139.0 982.3 148.2 983.1 156.1 C 983.9 164.0 987.4 173.8 992.9 178.6 C 998.4 183.4 1008.4 186.1 1015.9 185.0 C 1023.4 183.8 1031.9 177.4 1037.8 171.7 C 1043.8 166.0 1047.8 157.9 1051.6 150.8 C 1055.4 143.8 1058.1 136.8 1060.6 129.2 C 1063.2 121.6 1065.4 113.4 1067.0 105.3 C 1068.5 97.2 1070.2 81.4 1070.0 80.7 C 1069.7 80.1 1067.5 92.8 1065.5 101.4 C 1063.4 110.0 1059.7 123.6 1057.7 132.6 C 1055.8 141.5 1053.3 147.1 1053.7 154.9 C 1054.2 162.6 1055.8 174.3 1060.5 179.0 C 1065.2 183.7 1074.2 184.4 1081.9 183.3 C 1089.5 182.2 1098.8 176.3 1106.4 172.3 C 1114.1 168.3 1120.7 163.2 1127.8 159.3 C 1134.9 155.3 1141.5 151.1 1149.0 148.6 C 1156.6 146.2 1164.9 144.5 1173.0 144.5" />
         <g class="crossing-grp-static">
           <g mask="url(#cmLogCap_m0)">
             <path class="overlap-shadow-wide" d="M 268.2 60.4 L 269.4 63.3 L 270.8 66.2 L 272.4 69.0 L 274.1 71.7 L 276.1 74.4 L 278.3 77.1 L 280.6 79.7 L 283.0 82.2 L 285.6 84.8 L 288.2 87.3 L 291.0 89.8 L 293.9 92.3 L 296.8 94.8 L 299.8 97.2 L 302.8 99.7 L 305.8 102.1" filter="url(#overlapBlurWide)" />
@@ -240,7 +362,13 @@
           <path d="M30 56 L36 74 M48 48 L64 62 M58 32 L76 38" />
         </svg>
       </div>
+        <p class="login-left-caption hidden lg:block mt-5 text-sm font-semibold max-w-md leading-relaxed">
+          Self-Service Photobooth &amp; Cloud Studio — cetak foto HD, Live GIF, dan kelola seluruh booth secara realtime.
+        </p>
+      </div>
 
+      <!-- Right Column: Login Card -->
+      <div class="w-full max-w-[430px] lg:w-[430px] lg:ml-auto shrink-0">
       <div id="authLoginCard" class="w-full p-6 sm:p-8 flex flex-col">
         <div class="text-center mb-5">
           <h1 class="font-display font-bold text-[24px] sm:text-[26px] text-[#12121a] leading-tight">Masuk ke perangkat</h1>
@@ -280,6 +408,7 @@
             <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Menghubungkan...
           </span>
         </div>
+      </div>
       </div>
     </div>
 
@@ -351,7 +480,69 @@
       <!-- SCREEN 1: WELCOME / PURE STANDBY (SNAPERA) -->
       <!-- ========================================== -->
       <section id="screen-welcome" class="screen-view active flex-1 flex-col items-center justify-between py-4 sm:py-8 relative">
+        <!-- DARK CHROME STANDBY AMBIENT GLASS STAR BACKDROP (MATCHING CLEAN PROTOTYPE) -->
+        <div class="chrome-only fixed inset-0 pointer-events-none z-0 overflow-hidden">
+          <div class="chrome-star-bg-layer chrome-star-standby absolute inset-0"></div>
+          <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(5,6,11,0.72) 0%, rgba(5,6,11,0.34) 48%, rgba(5,6,11,0.92) 100%);"></div>
+          <div class="absolute inset-0" style="background: radial-gradient(circle at center, transparent 22%, rgba(5,6,11,0.88) 88%);"></div>
+        </div>
+        <div class="chrome-only fixed top-5 inset-x-6 sm:inset-x-10 z-20 pointer-events-none flex items-center justify-between text-[11px] font-bold tracking-[0.18em] uppercase text-blue-100/85">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-blue-200/25 bg-[#0a0e1d]/75 backdrop-blur-md">
+            <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse shadow-[0_0_8px_#60a5fa]"></span>
+            SNAPERA STUDIO
+          </span>
+          <span id="chromeStudioClock" class="px-3.5 py-1.5 rounded-full border border-blue-200/25 bg-[#0a0e1d]/75 backdrop-blur-md font-mono text-blue-100">00:00</span>
+        </div>
+
         <!-- KOREAN STYLE: Full-bleed Cream Backdrop & Graph Grid -->
+        <!-- COBALT STYLE: Soft 4-Point Background Stars (Strictly in BG, Independent of Logo Animation) -->
+        <div class="cobalt-only cobalt-bg-stars-layer" aria-hidden="true">
+          <!-- Large Hero Stars (Asymmetric Placement) -->
+          <svg class="cobalt-bg-star cobalt-star-1" viewBox="0 0 200 200" fill="none">
+            <defs>
+              <linearGradient id="cobaltStandbyStarGrad1" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#d8e8ff" stop-opacity="0.92" />
+                <stop offset="55%" stop-color="#b7d3ff" stop-opacity="0.68" />
+                <stop offset="100%" stop-color="#96bcff" stop-opacity="0.42" />
+              </linearGradient>
+            </defs>
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="url(#cobaltStandbyStarGrad1)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-2" viewBox="0 0 200 200" fill="none">
+            <defs>
+              <linearGradient id="cobaltStandbyStarGrad2" x1="10%" y1="10%" x2="90%" y2="90%">
+                <stop offset="0%" stop-color="#e0edff" stop-opacity="0.88" />
+                <stop offset="58%" stop-color="#c0d9ff" stop-opacity="0.62" />
+                <stop offset="100%" stop-color="#9fc4ff" stop-opacity="0.38" />
+              </linearGradient>
+            </defs>
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="url(#cobaltStandbyStarGrad2)" />
+          </svg>
+          <!-- Medium Stars -->
+          <svg class="cobalt-bg-star cobalt-star-3" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(164, 198, 255, 0.56)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-4" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(176, 206, 255, 0.52)" />
+          </svg>
+          <!-- Small & Petite Sparkle Stars -->
+          <svg class="cobalt-bg-star cobalt-star-5" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(128, 174, 255, 0.58)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-6" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(112, 162, 255, 0.52)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-7" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(146, 188, 255, 0.62)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-8" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(18, 56, 214, 0.20)" />
+          </svg>
+          <svg class="cobalt-bg-star cobalt-star-9" viewBox="0 0 200 200" fill="none">
+            <path d="M100 4 C107 66 134 93 196 100 C134 107 107 134 100 196 C93 134 66 107 4 100 C66 93 93 66 100 4 Z" fill="rgba(18, 56, 214, 0.16)" />
+          </svg>
+        </div>
+
         <!-- COBALT STYLE: Top Note, Hand-Drawn Doodles & Tape Labels -->
         <div class="cobalt-only flex fixed top-5 sm:top-6 left-5 sm:left-9 z-30 pointer-events-none items-center gap-2.5">
           <span class="cobalt-tape-badge -rotate-2 text-[11px] sm:text-xs">SELF-PHOTO STUDIO</span>
@@ -401,7 +592,7 @@
         <!-- KOREAN STYLE: Top Studio Status & Live Clock Pills -->
         <div class="korean-only flex fixed top-5 sm:top-6 left-5 sm:left-9 z-30 pointer-events-none items-center gap-2">
           <div class="korean-pill px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold tracking-wide flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 border border-[#18114d] animate-pulse"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-fuchsia-500 border border-[#341159] animate-pulse"></span>
             <span>SELF-PHOTO STUDIO</span>
           </div>
           <div class="korean-pill px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5">
@@ -412,12 +603,12 @@
 
         <!-- KOREAN STYLE: Perimeter Floating Stickers -->
         <div class="korean-only pointer-events-none hidden sm:block fixed left-[7%] lg:left-[11%] top-[17%] z-10 korean-bob-a">
-          <span class="korean-sticker-badge bg-[#ffe57a]">
+          <span class="korean-sticker-badge bg-[#e9d5ff]">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 60+ Frame Trendy
           </span>
         </div>
         <div class="korean-only pointer-events-none hidden sm:block fixed right-[7%] lg:right-[11%] top-[19%] z-10 korean-bob-b">
-          <span class="korean-sticker-badge bg-[#91e0ff]">
+          <span class="korean-sticker-badge bg-[#fbcfe8]">
             <i data-lucide="film" class="w-3.5 h-3.5"></i> Print HD + Live GIF
           </span>
         </div>
@@ -427,7 +618,7 @@
           </span>
         </div>
         <div class="korean-only pointer-events-none hidden md:block fixed right-[10%] lg:right-[15%] bottom-[17%] z-10 korean-bob-a">
-          <span class="korean-sticker-badge bg-[#a8f0c6]">
+          <span class="korean-sticker-badge bg-[#f0abfc]">
             <i data-lucide="heart" class="w-3.5 h-3.5 text-[#18114d] fill-[#ff5ca8]"></i> Ready to Pose
           </span>
         </div>
@@ -439,13 +630,13 @@
             <svg class="absolute -top-3.5 left-1/2 -translate-x-1/2 w-7 h-7 text-[#4b33f5]" viewBox="0 0 64 64" fill="currentColor">
               <path d="M32 2C34.2 21.5 42.5 29.8 62 32C42.5 34.2 34.2 42.5 32 62C29.8 42.5 21.5 34.2 2 32C21.5 29.8 29.8 21.5 32 2Z"/>
             </svg>
-            <span class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#ffe57a] border-2 border-[#18114d]"></span>
+            <span class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#f472b6] border-2 border-[#341159]"></span>
           </div>
           <div class="korean-orbit-ring-inner">
             <svg class="absolute top-1/2 -right-2.5 -translate-y-1/2 w-5 h-5 text-[#ff5ca8]" viewBox="0 0 64 64" fill="currentColor">
               <path d="M32 2C34.2 21.5 42.5 29.8 62 32C42.5 34.2 34.2 42.5 32 62C29.8 42.5 21.5 34.2 2 32C21.5 29.8 29.8 21.5 32 2Z"/>
             </svg>
-            <span class="absolute top-1/2 -left-1.5 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#91e0ff] border border-[#18114d]"></span>
+            <span class="absolute top-1/2 -left-1.5 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#c084fc] border border-[#341159]"></span>
           </div>
         </div>
 
@@ -467,8 +658,16 @@
             <svg class="korean-only korean-sparkle-b pointer-events-none absolute -bottom-3 left-6 sm:-bottom-4 sm:left-12 w-5 h-5 sm:w-6 sm:h-6 text-[#4b33f5]" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
               <path d="M32 2C34.2 21.5 42.5 29.8 62 32C42.5 34.2 34.2 42.5 32 62C29.8 42.5 21.5 34.2 2 32C21.5 29.8 29.8 21.5 32 2Z"/>
             </svg>
+            <svg class="chrome-only chrome-star-burst chrome-star-tl pointer-events-none absolute -top-7 left-2 sm:-top-9 sm:left-6 w-12 h-12 sm:w-16 sm:h-16 text-white" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M32 2 C34 22 42 30 62 32 C42 34 34 42 32 62 C30 42 22 34 2 32 C22 30 30 22 32 2 Z" /></svg>
+            <svg class="chrome-only chrome-star-burst chrome-star-br pointer-events-none absolute -bottom-5 right-2 sm:-bottom-7 sm:right-6 w-10 h-10 sm:w-14 sm:h-14 text-blue-300" style="transition-delay:0.06s" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M32 2 C34 22 42 30 62 32 C42 34 34 42 32 62 C30 42 22 34 2 32 C22 30 30 22 32 2 Z" /></svg>
             <svg id="standbySnaperaSvg" viewBox="0 -25 1344 335" preserveAspectRatio="xMidYMid meet" class="w-full h-auto block overflow-visible ribbon-paper-shadow" role="img" aria-label="Snapera">
         <defs>
+          <linearGradient id="chromeRibbonGradStandby" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="268">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="45%" stop-color="#eef5ff" />
+            <stop offset="78%" stop-color="#cde0ff" />
+            <stop offset="100%" stop-color="#adcaff" />
+          </linearGradient>
           <mask id="cmAnimCap_m0" maskUnits="userSpaceOnUse" x="-200" y="-120" width="1750" height="460">
             <path fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M 246.0 124.0 L 250.0 120.4 L 253.9 116.7 L 257.8 112.9 L 261.6 109.0 L 265.4 104.9 L 269.2 100.8 L 272.9 96.6 L 276.5 92.4 L 280.1 88.1 L 283.6 83.7 L 287.1 79.4 L 290.5 75.0 L 293.8 70.6 L 297.1 66.3 L 300.3 61.9 L 303.5 57.6 L 306.6 53.4 L 309.6 49.2 L 312.5 45.1 L 315.4 41.0 L 318.1 37.1" />
           </mask>
@@ -506,7 +705,7 @@
             <path fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" d="M 1031.2 177.4 L 1032.1 176.7 L 1032.9 176.0 L 1033.8 175.3 L 1034.7 174.6 L 1035.5 173.9 L 1036.3 173.1 L 1037.0 172.4 L 1037.8 171.7 L 1038.5 171.0 L 1039.3 170.2 L 1040.0 169.5 L 1040.6 168.7 L 1041.3 167.9 L 1042.0 167.0 L 1042.6 166.2 L 1043.2 165.3 L 1043.8 164.5 L 1044.4 163.6 L 1045.0 162.7 L 1045.5 161.8 L 1046.1 160.9 L 1046.6 159.9 L 1047.1 159.0 L 1047.7 158.1 L 1048.2 157.2 L 1048.7 156.3 L 1049.2 155.3 L 1049.7 154.4 L 1050.2 153.5 L 1050.6 152.6 L 1051.1 151.7 L 1051.6 150.8 L 1052.1 149.9 L 1052.5 149.0 L 1053.0 148.2 L 1053.4 147.3 L 1053.8 146.4 L 1054.3 145.5 L 1054.7 144.7 L 1055.1 143.8 L 1055.5 142.9 L 1055.8 142.0 L 1056.2 141.1 L 1056.6 140.2 L 1056.9 139.3 L 1057.3 138.4 L 1057.7 137.5 L 1058.0 136.6 L 1058.3 135.7 L 1058.7 134.8 L 1059.0 133.9 L 1059.3 133.0 L 1059.7 132.0 L 1060.0 131.1 L 1060.3 130.1 L 1060.6 129.2 L 1060.9 128.2 L 1061.2 127.3 L 1061.6 126.3 L 1061.9 125.4 L 1062.2 124.4 L 1062.5 123.4 L 1062.8 122.4 L 1063.1 121.4 L 1063.3 120.4 L 1063.6 119.4 L 1063.9 118.4 L 1064.2 117.4 L 1064.4 116.4 L 1064.7 115.4 L 1065.0 114.4 L 1065.2 113.4 L 1065.5 112.4 L 1065.7 111.4 L 1065.9 110.4 L 1066.2 109.4 L 1066.4 108.3 L 1066.6 107.3 L 1066.8 106.3 L 1067.0 105.3" />
           </mask>
         </defs>
-        <path id="snaperaStandbyPath" d="M -40.0 157.0 C 20.0 157.0 95.0 156.6 155.0 157.0 C 188.0 158.0 218.0 148.0 246.0 124.0 C 278.0 96.0 306.0 54.0 326.0 26.0 C 336.0 12.0 330.0 2.0 312.0 4.0 C 288.0 7.0 266.0 26.0 266.0 48.0 C 266.0 74.0 294.0 92.0 318.0 112.0 C 340.0 130.0 348.0 156.0 336.0 178.0 C 324.0 198.0 294.0 204.0 270.0 196.0 C 246.0 188.0 238.0 170.0 248.0 156.0 C 260.0 140.0 298.0 146.0 328.0 141.0 C 342.0 138.6 351.0 136.6 359.7 130.7 C 366.2 126.2 371.5 122.2 377.2 115.3 C 382.9 108.4 389.7 95.4 393.9 89.3 C 398.1 83.3 401.9 76.1 402.3 79.0 C 402.6 82.0 398.1 98.3 396.0 107.0 C 393.9 115.7 391.8 123.3 389.9 131.3 C 388.0 139.2 386.4 146.1 384.5 154.6 C 382.6 163.1 379.2 179.1 378.5 182.4 C 377.9 185.6 378.8 181.0 380.7 174.2 C 382.5 167.5 386.4 151.4 389.5 142.1 C 392.7 132.8 395.7 125.5 399.4 118.5 C 403.2 111.4 406.7 105.7 411.9 99.8 C 417.0 93.9 423.1 86.5 430.3 83.0 C 437.5 79.4 449.4 75.5 455.0 78.5 C 460.7 81.5 463.2 93.2 464.1 101.0 C 465.0 108.8 462.4 117.0 460.4 125.1 C 458.4 133.2 453.3 141.2 451.8 149.4 C 450.3 157.5 447.8 168.0 451.3 174.0 C 454.8 179.9 466.0 185.3 473.0 184.9 C 480.1 184.5 487.8 177.3 493.6 171.6 C 499.3 165.8 503.6 157.6 507.7 150.4 C 511.9 143.2 514.9 135.6 518.6 128.3 C 522.4 121.1 525.6 113.7 530.3 107.0 C 534.9 100.3 539.9 93.0 546.6 88.2 C 553.3 83.4 563.0 78.0 570.2 78.4 C 577.5 78.8 589.5 90.5 589.9 90.7 C 590.4 91.0 579.8 80.9 572.9 79.6 C 566.0 78.4 555.3 79.3 548.3 83.2 C 541.3 87.0 535.7 95.8 531.0 102.6 C 526.3 109.5 523.0 116.6 519.9 124.2 C 516.8 131.9 513.0 140.5 512.5 148.5 C 512.0 156.6 512.7 166.5 516.8 172.7 C 521.0 178.9 529.9 185.2 537.2 185.8 C 544.5 186.4 554.2 181.3 560.7 176.4 C 567.3 171.6 572.2 163.6 576.5 156.7 C 580.8 149.8 583.5 142.3 586.5 135.0 C 589.5 127.7 591.9 121.2 594.3 112.9 C 596.8 104.6 600.2 88.6 601.1 85.0 C 602.1 81.5 601.4 84.9 599.8 91.5 C 598.3 98.0 594.3 115.0 592.1 124.4 C 589.9 133.7 587.3 139.4 586.6 147.5 C 585.9 155.6 584.6 167.1 587.8 173.1 C 590.9 179.1 598.7 184.4 605.2 183.5 C 611.7 182.6 621.4 174.0 626.7 167.8 C 632.1 161.5 634.0 153.2 637.2 146.0 C 640.4 138.8 643.0 132.7 645.9 124.6 C 648.9 116.5 652.5 105.1 654.9 97.5 C 657.2 89.8 660.0 78.7 660.1 78.6 C 660.2 78.5 657.6 88.3 655.6 96.9 C 653.5 105.6 649.8 120.7 647.6 130.7 C 645.5 140.7 644.1 149.0 642.5 156.8 C 640.9 164.7 640.0 170.4 637.8 178.0 C 635.7 185.6 632.9 193.1 629.5 202.3 C 626.0 211.5 619.7 224.0 616.9 233.2 C 614.1 242.5 610.8 253.4 612.5 258.0 C 614.2 262.6 623.4 263.8 627.0 260.8 C 630.6 257.7 632.7 248.4 633.9 239.6 C 635.0 230.9 633.5 218.2 633.9 208.2 C 634.3 198.3 634.8 188.5 636.2 179.9 C 637.7 171.2 640.1 164.0 642.5 156.6 C 645.0 149.1 647.8 142.2 650.8 134.9 C 653.8 127.6 656.4 120.0 660.4 112.7 C 664.4 105.5 668.8 97.0 674.7 91.3 C 680.7 85.6 688.6 79.3 696.1 78.5 C 703.6 77.7 713.9 81.8 719.8 86.5 C 725.7 91.1 729.7 99.0 731.5 106.5 C 733.2 114.0 732.0 123.1 730.3 131.4 C 728.7 139.7 725.4 148.9 721.6 156.4 C 717.8 163.8 714.0 171.8 707.4 176.0 C 700.8 180.1 686.9 184.0 681.9 181.3 C 676.9 178.6 674.5 165.2 677.4 159.9 C 680.2 154.6 691.0 151.6 699.0 149.6 C 707.0 147.7 716.9 149.0 725.3 148.2 C 733.8 147.4 741.8 146.3 749.8 144.7 C 757.7 143.1 765.3 141.1 772.9 138.6 C 780.5 136.0 788.0 133.1 795.4 129.5 C 802.9 125.9 811.5 122.5 817.6 117.0 C 823.8 111.5 830.9 103.6 832.3 96.4 C 833.7 89.2 831.2 77.0 826.0 74.0 C 820.8 71.1 807.8 75.1 800.9 78.8 C 794.0 82.5 788.4 89.2 784.6 96.0 C 780.8 102.9 779.1 111.5 778.2 119.9 C 777.2 128.4 777.4 138.3 778.7 146.8 C 780.0 155.3 781.6 164.9 786.2 170.9 C 790.7 176.9 798.5 181.2 806.0 182.7 C 813.5 184.2 823.6 182.7 831.2 180.1 C 838.8 177.5 845.7 172.4 851.7 166.8 C 857.8 161.3 862.9 154.0 867.6 147.0 C 872.3 140.0 876.2 131.9 879.9 124.7 C 883.6 117.5 886.7 110.9 889.7 103.6 C 892.7 96.3 895.7 89.4 897.7 81.0 C 899.6 72.6 904.2 57.9 901.3 53.2 C 898.3 48.5 882.7 48.8 880.0 52.8 C 877.3 56.8 880.6 71.4 884.8 77.0 C 889.0 82.7 897.6 84.7 905.5 86.8 C 913.3 88.8 924.9 87.1 932.2 89.3 C 939.5 91.5 948.0 94.1 949.3 100.1 C 950.5 106.2 943.2 117.6 939.7 125.6 C 936.2 133.7 930.1 140.2 928.1 148.2 C 926.1 156.1 924.9 167.8 927.7 173.5 C 930.6 179.3 938.8 183.8 945.4 182.5 C 952.0 181.3 961.5 172.2 967.4 166.1 C 973.3 160.0 976.8 153.0 980.6 146.0 C 984.4 139.0 986.5 131.6 990.1 124.1 C 993.6 116.6 996.9 108.1 1001.7 101.2 C 1006.6 94.3 1012.3 86.4 1019.1 82.6 C 1025.9 78.8 1035.6 77.6 1042.7 78.5 C 1049.8 79.4 1062.7 88.1 1061.6 88.1 C 1060.5 88.1 1044.1 78.2 1036.1 78.3 C 1028.2 78.5 1020.1 84.0 1013.9 89.1 C 1007.6 94.1 1002.9 101.5 998.6 108.5 C 994.3 115.5 990.5 123.2 988.0 131.1 C 985.4 139.0 982.3 148.2 983.1 156.1 C 983.9 164.0 987.4 173.8 992.9 178.6 C 998.4 183.4 1008.4 186.1 1015.9 185.0 C 1023.4 183.8 1031.9 177.4 1037.8 171.7 C 1043.8 166.0 1047.8 157.9 1051.6 150.8 C 1055.4 143.8 1058.1 136.8 1060.6 129.2 C 1063.2 121.6 1065.4 113.4 1067.0 105.3 C 1068.5 97.2 1070.2 81.4 1070.0 80.7 C 1069.7 80.1 1067.5 92.8 1065.5 101.4 C 1063.4 110.0 1059.7 123.6 1057.7 132.6 C 1055.8 141.5 1053.3 147.1 1053.7 154.9 C 1054.2 162.6 1055.8 174.3 1060.5 179.0 C 1065.2 183.7 1074.2 184.4 1081.9 183.3 C 1089.5 182.2 1098.8 176.3 1106.4 172.3 C 1114.1 168.3 1120.7 163.2 1127.8 159.3 C 1134.9 155.3 1141.5 151.1 1149.0 148.6 C 1156.6 146.2 1164.9 144.5 1173.0 144.5 C 1181.1 144.4 1189.5 146.9 1197.6 148.3 C 1205.7 149.7 1213.5 151.8 1221.5 152.8 C 1229.5 153.7 1237.7 154.0 1245.9 154.0 C 1254.1 154.0 1262.4 153.5 1270.7 152.9 C 1279.0 152.4 1287.3 151.5 1295.6 150.8 C 1304.0 150.1 1312.3 149.2 1320.6 148.6 C 1328.9 148.1 1337.2 147.6 1345.4 147.6 C 1353.7 147.7 1363.5 148.3 1369.9 148.8 C 1376.4 149.4 1381.6 150.7 1384.0 151.0" />
+        <path id="snaperaStandbyPath" d="M -40.0 157.0 C 20.0 157.0 95.0 156.6 155.0 157.0 C 188.0 158.0 218.0 148.0 246.0 124.0 C 278.0 96.0 306.0 54.0 326.0 26.0 C 336.0 12.0 330.0 2.0 312.0 4.0 C 288.0 7.0 266.0 26.0 266.0 48.0 C 266.0 74.0 294.0 92.0 318.0 112.0 C 340.0 130.0 348.0 156.0 336.0 178.0 C 324.0 198.0 294.0 204.0 270.0 196.0 C 246.0 188.0 238.0 170.0 248.0 156.0 C 260.0 140.0 298.0 146.0 328.0 141.0 C 342.0 138.6 351.0 136.6 359.7 130.7 C 366.2 126.2 371.5 122.2 377.2 115.3 C 382.9 108.4 389.7 95.4 393.9 89.3 C 398.1 83.3 401.9 76.1 402.3 79.0 C 402.6 82.0 398.1 98.3 396.0 107.0 C 393.9 115.7 391.8 123.3 389.9 131.3 C 388.0 139.2 386.4 146.1 384.5 154.6 C 382.6 163.1 379.2 179.1 378.5 182.4 C 377.9 185.6 378.8 181.0 380.7 174.2 C 382.5 167.5 386.4 151.4 389.5 142.1 C 392.7 132.8 395.7 125.5 399.4 118.5 C 403.2 111.4 406.7 105.7 411.9 99.8 C 417.0 93.9 423.1 86.5 430.3 83.0 C 437.5 79.4 449.4 75.5 455.0 78.5 C 460.7 81.5 463.2 93.2 464.1 101.0 C 465.0 108.8 462.4 117.0 460.4 125.1 C 458.4 133.2 453.3 141.2 451.8 149.4 C 450.3 157.5 447.8 168.0 451.3 174.0 C 454.8 179.9 466.0 185.3 473.0 184.9 C 480.1 184.5 487.8 177.3 493.6 171.6 C 499.3 165.8 503.6 157.6 507.7 150.4 C 511.9 143.2 514.9 135.6 518.6 128.3 C 522.4 121.1 525.6 113.7 530.3 107.0 C 534.9 100.3 539.9 93.0 546.6 88.2 C 553.3 83.4 563.0 78.0 570.2 78.4 C 577.5 78.8 589.5 90.5 589.9 90.7 C 590.4 91.0 579.8 80.9 572.9 79.6 C 566.0 78.4 555.3 79.3 548.3 83.2 C 541.3 87.0 535.7 95.8 531.0 102.6 C 526.3 109.5 523.0 116.6 519.9 124.2 C 516.8 131.9 513.0 140.5 512.5 148.5 C 512.0 156.6 512.7 166.5 516.8 172.7 C 521.0 178.9 529.9 185.2 537.2 185.8 C 544.5 186.4 554.2 181.3 560.7 176.4 C 567.3 171.6 572.2 163.6 576.5 156.7 C 580.8 149.8 583.5 142.3 586.5 135.0 C 589.5 127.7 591.9 121.2 594.3 112.9 C 596.8 104.6 600.2 88.6 601.1 85.0 C 602.1 81.5 601.4 84.9 599.8 91.5 C 598.3 98.0 594.3 115.0 592.1 124.4 C 589.9 133.7 587.3 139.4 586.6 147.5 C 585.9 155.6 584.6 167.1 587.8 173.1 C 590.9 179.1 598.7 184.4 605.2 183.5 C 611.7 182.6 621.4 174.0 626.7 167.8 C 632.1 161.5 634.0 153.2 637.2 146.0 C 640.4 138.8 643.0 132.7 645.9 124.6 C 648.9 116.5 652.5 105.1 654.9 97.5 C 657.2 89.8 660.0 78.7 660.1 78.6 C 660.2 78.5 657.6 88.3 655.6 96.9 C 653.5 105.6 649.8 120.7 647.6 130.7 C 645.5 140.7 644.1 149.0 642.5 156.8 C 640.9 164.7 640.0 170.4 637.8 178.0 C 635.7 185.6 632.9 193.1 629.5 202.3 C 626.2 211.2 622.6 221.8 620.0 232.0 C 617.6 241.6 616.0 250.2 618.2 254.4 C 620.2 258.2 625.2 257.6 627.8 252.8 C 630.4 247.8 631.8 238.8 632.8 229.6 C 633.6 221.8 633.7 214.8 633.9 208.2 C 634.3 198.3 634.8 188.5 636.2 179.9 C 637.7 171.2 640.1 164.0 642.5 156.6 C 645.0 149.1 647.8 142.2 650.8 134.9 C 653.8 127.6 656.4 120.0 660.4 112.7 C 664.4 105.5 668.8 97.0 674.7 91.3 C 680.7 85.6 688.6 79.3 696.1 78.5 C 703.6 77.7 713.9 81.8 719.8 86.5 C 725.7 91.1 729.7 99.0 731.5 106.5 C 733.2 114.0 732.0 123.1 730.3 131.4 C 728.7 139.7 725.4 148.9 721.6 156.4 C 717.8 163.8 714.0 171.8 707.4 176.0 C 700.8 180.1 686.9 184.0 681.9 181.3 C 676.9 178.6 674.5 165.2 677.4 159.9 C 680.2 154.6 691.0 151.6 699.0 149.6 C 707.0 147.7 716.9 149.0 725.3 148.2 C 733.8 147.4 741.8 146.3 749.8 144.7 C 757.7 143.1 765.3 141.1 772.9 138.6 C 780.5 136.0 788.0 133.1 795.4 129.5 C 802.9 125.9 811.5 122.5 817.6 117.0 C 823.8 111.5 830.9 103.6 832.3 96.4 C 833.7 89.2 831.2 77.0 826.0 74.0 C 820.8 71.1 807.8 75.1 800.9 78.8 C 794.0 82.5 788.4 89.2 784.6 96.0 C 780.8 102.9 779.1 111.5 778.2 119.9 C 777.2 128.4 777.4 138.3 778.7 146.8 C 780.0 155.3 781.6 164.9 786.2 170.9 C 790.7 176.9 798.5 181.2 806.0 182.7 C 813.5 184.2 823.6 182.7 831.2 180.1 C 838.8 177.5 845.7 172.4 851.7 166.8 C 857.8 161.3 862.9 154.0 867.6 147.0 C 872.3 140.0 876.2 131.9 879.9 124.7 C 883.6 117.5 886.7 110.9 889.7 103.6 C 892.7 96.3 895.7 89.4 897.7 81.0 C 899.6 72.6 904.2 57.9 901.3 53.2 C 898.3 48.5 882.7 48.8 880.0 52.8 C 877.3 56.8 880.6 71.4 884.8 77.0 C 889.0 82.7 897.6 84.7 905.5 86.8 C 913.3 88.8 924.9 87.1 932.2 89.3 C 939.5 91.5 948.0 94.1 949.3 100.1 C 950.5 106.2 943.2 117.6 939.7 125.6 C 936.2 133.7 930.1 140.2 928.1 148.2 C 926.1 156.1 924.9 167.8 927.7 173.5 C 930.6 179.3 938.8 183.8 945.4 182.5 C 952.0 181.3 961.5 172.2 967.4 166.1 C 973.3 160.0 976.8 153.0 980.6 146.0 C 984.4 139.0 986.5 131.6 990.1 124.1 C 993.6 116.6 996.9 108.1 1001.7 101.2 C 1006.6 94.3 1012.3 86.4 1019.1 82.6 C 1025.9 78.8 1035.6 77.6 1042.7 78.5 C 1049.8 79.4 1062.7 88.1 1061.6 88.1 C 1060.5 88.1 1044.1 78.2 1036.1 78.3 C 1028.2 78.5 1020.1 84.0 1013.9 89.1 C 1007.6 94.1 1002.9 101.5 998.6 108.5 C 994.3 115.5 990.5 123.2 988.0 131.1 C 985.4 139.0 982.3 148.2 983.1 156.1 C 983.9 164.0 987.4 173.8 992.9 178.6 C 998.4 183.4 1008.4 186.1 1015.9 185.0 C 1023.4 183.8 1031.9 177.4 1037.8 171.7 C 1043.8 166.0 1047.8 157.9 1051.6 150.8 C 1055.4 143.8 1058.1 136.8 1060.6 129.2 C 1063.2 121.6 1065.4 113.4 1067.0 105.3 C 1068.5 97.2 1070.2 81.4 1070.0 80.7 C 1069.7 80.1 1067.5 92.8 1065.5 101.4 C 1063.4 110.0 1059.7 123.6 1057.7 132.6 C 1055.8 141.5 1053.3 147.1 1053.7 154.9 C 1054.2 162.6 1055.8 174.3 1060.5 179.0 C 1065.2 183.7 1074.2 184.4 1081.9 183.3 C 1089.5 182.2 1098.8 176.3 1106.4 172.3 C 1114.1 168.3 1120.7 163.2 1127.8 159.3 C 1134.9 155.3 1141.5 151.1 1149.0 148.6 C 1156.6 146.2 1164.9 144.5 1173.0 144.5 C 1181.1 144.4 1189.5 146.9 1197.6 148.3 C 1205.7 149.7 1213.5 151.8 1221.5 152.8 C 1229.5 153.7 1237.7 154.0 1245.9 154.0 C 1254.1 154.0 1262.4 153.5 1270.7 152.9 C 1279.0 152.4 1287.3 151.5 1295.6 150.8 C 1304.0 150.1 1312.3 149.2 1320.6 148.6 C 1328.9 148.1 1337.2 147.6 1345.4 147.6 C 1353.7 147.7 1363.5 148.3 1369.9 148.8 C 1376.4 149.4 1381.6 150.7 1384.0 151.0" />
         <g class="crossing-grp" data-su="155.0" data-so="373.2">
           <g mask="url(#cmAnimCap_m0)">
             <path class="overlap-shadow-wide" d="M 268.2 60.4 L 269.4 63.3 L 270.8 66.2 L 272.4 69.0 L 274.1 71.7 L 276.1 74.4 L 278.3 77.1 L 280.6 79.7 L 283.0 82.2 L 285.6 84.8 L 288.2 87.3 L 291.0 89.8 L 293.9 92.3 L 296.8 94.8 L 299.8 97.2 L 302.8 99.7 L 305.8 102.1" filter="url(#overlapBlurWide)" />
@@ -605,11 +804,11 @@
             Strike a pose! Cetak foto studio &amp; Live GIF dalam hitungan detik.
           </p>
           <div class="korean-only inline-flex relative z-10 mt-4 sm:mt-5 flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#18114d]/15 text-[11px] sm:text-xs font-bold text-[#18114d]/80">
-            <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-full bg-[#ffe57a] text-[#18114d] text-[10px] font-extrabold">01</span> Bayar / Voucher</span>
+            <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-full bg-[#e9d5ff] text-[#341159] text-[10px] font-extrabold">01</span> Bayar / Voucher</span>
             <span class="opacity-30">•</span>
-            <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-full bg-[#91e0ff] text-[#18114d] text-[10px] font-extrabold">02</span> Pilih Frame &amp; Pose</span>
+            <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-full bg-[#fbcfe8] text-[#341159] text-[10px] font-extrabold">02</span> Pilih Frame &amp; Pose</span>
             <span class="opacity-30">•</span>
-            <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-full bg-[#ff9ed2] text-[#18114d] text-[10px] font-extrabold">03</span> Cetak + GIF</span>
+            <span class="flex items-center gap-1.5"><span class="px-1.5 py-0.5 rounded-full bg-[#f0abfc] text-[#341159] text-[10px] font-extrabold">03</span> Cetak + GIF</span>
           </div>
           <div class="korean-only relative z-20 mt-7 sm:mt-9 pointer-events-auto">
             <button id="btnStartSessionKorean" type="button" class="btn-korean-start px-16 sm:px-24 py-4 sm:py-5 rounded-full text-lg sm:text-2xl font-extrabold">
@@ -633,6 +832,23 @@
               <span id="btnStartTextCobalt">MULAI</span>
             </button>
           </div>
+
+          <!-- DARK CHROME STYLE: Tagline, Steps & Liquid Chrome Cobalt MULAI Button -->
+          <p class="chrome-only relative z-10 mt-1 sm:mt-2 text-base sm:text-xl font-semibold text-blue-100/90 max-w-md tracking-tight">
+            Sentuh mulai, pilih frame favoritmu, dan bawa pulang foto cetak + Live GIF.
+          </p>
+          <div class="chrome-only inline-flex relative z-10 mt-4 flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs font-bold text-blue-100">
+            <span class="px-3 py-1 rounded-full border border-blue-200/30 bg-[#0b1022]/80 backdrop-blur-md">01. Bayar / Voucher</span>
+            <span class="text-blue-300/60">→</span>
+            <span class="px-3 py-1 rounded-full border border-blue-200/30 bg-[#0b1022]/80 backdrop-blur-md">02. Pose &amp; Frame</span>
+            <span class="text-blue-300/60">→</span>
+            <span class="px-3 py-1 rounded-full border border-blue-200/30 bg-[#0b1022]/80 backdrop-blur-md">03. Cetak + QR</span>
+          </div>
+          <div class="chrome-only relative z-20 mt-7 sm:mt-9 pointer-events-auto">
+            <button id="btnStartSessionChrome" type="button" class="btn-chrome-start px-16 sm:px-24 py-4 sm:py-5 rounded-full text-lg sm:text-2xl font-extrabold tracking-wide">
+              <span id="btnStartTextChrome">MULAI</span>
+            </button>
+          </div>
         </div>
 
         <footer class="cobalt-only flex fixed left-0 right-0 bottom-0 z-25 px-6 py-3 items-center justify-between text-[11px] font-bold text-[#1238d6]/85 border-t-2 border-dashed border-[#1238d6]/25 bg-[#f1f0ea]/85 backdrop-blur-sm">
@@ -644,16 +860,32 @@
         <!-- KOREAN STYLE: Bottom Dark-Indigo Studio Ticker -->
         <footer class="korean-only korean-ticker-bar py-2.5 text-[11px] sm:text-xs font-extrabold tracking-[0.14em] uppercase">
           <div class="korean-ticker-inner">
-            <span>SNAPERA STUDIO</span><span class="text-[#ffe57a]">★</span>
+            <span>SNAPERA STUDIO</span><span class="text-[#f9a8d4]">★</span>
             <span>SELF-PHOTO BOOTH</span><span class="text-[#ff9ed2]">✦</span>
-            <span>60+ TRENDY FRAMES</span><span class="text-[#91e0ff]">★</span>
-            <span>HD PRINT + LIVE GIF</span><span class="text-[#a8f0c6]">✦</span>
-            <span>QRIS &amp; VOUCHER READY</span><span class="text-[#ffe57a]">★</span>
-            <span>SNAPERA STUDIO</span><span class="text-[#ffe57a]">★</span>
+            <span>60+ TRENDY FRAMES</span><span class="text-[#d8b4fe]">★</span>
+            <span>HD PRINT + LIVE GIF</span><span class="text-[#f472b6]">✦</span>
+            <span>QRIS &amp; VOUCHER READY</span><span class="text-[#f9a8d4]">★</span>
+            <span>SNAPERA STUDIO</span><span class="text-[#f9a8d4]">★</span>
             <span>SELF-PHOTO BOOTH</span><span class="text-[#ff9ed2]">✦</span>
-            <span>60+ TRENDY FRAMES</span><span class="text-[#91e0ff]">★</span>
-            <span>HD PRINT + LIVE GIF</span><span class="text-[#a8f0c6]">✦</span>
-            <span>QRIS &amp; VOUCHER READY</span><span class="text-[#ffe57a]">★</span>
+            <span>60+ TRENDY FRAMES</span><span class="text-[#d8b4fe]">★</span>
+            <span>HD PRINT + LIVE GIF</span><span class="text-[#f472b6]">✦</span>
+            <span>QRIS &amp; VOUCHER READY</span><span class="text-[#f9a8d4]">★</span>
+          </div>
+        </footer>
+
+        <!-- DARK CHROME STYLE: Sleek Obsidian Studio Ticker -->
+        <footer class="chrome-only chrome-ticker-bar py-2.5 text-[11px] sm:text-xs font-bold tracking-[0.18em] uppercase">
+          <div class="chrome-ticker-inner">
+            <span>SNAPERA STUDIO</span><span class="text-blue-400">✦</span>
+            <span>DARK CHROME EDITION</span><span class="text-blue-300">★</span>
+            <span>68 TRENDY FRAMES</span><span class="text-blue-400">✦</span>
+            <span>HD PRINT + LIVE GIF</span><span class="text-blue-300">★</span>
+            <span>QRIS &amp; VOUCHER READY</span><span class="text-blue-400">✦</span>
+            <span>SNAPERA STUDIO</span><span class="text-blue-400">✦</span>
+            <span>DARK CHROME EDITION</span><span class="text-blue-300">★</span>
+            <span>68 TRENDY FRAMES</span><span class="text-blue-400">✦</span>
+            <span>HD PRINT + LIVE GIF</span><span class="text-blue-300">★</span>
+            <span>QRIS &amp; VOUCHER READY</span><span class="text-blue-400">✦</span>
           </div>
         </footer>
 
@@ -2035,15 +2267,32 @@
 
                 <div id="adminBoothThemeGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
 
+                <!-- Tema Halaman Login (Global Cloud Sync) -->
+                <div class="pt-3 border-t border-indigo-100 flex flex-wrap items-center justify-between gap-2.5">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-extrabold text-[#12121a]">Tema Halaman Login</span>
+                      <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-extrabold uppercase tracking-wider">Default: Cobalt</span>
+                    </div>
+                    <div class="text-[11px] text-zinc-500">Pilih tampilan halaman login untuk semua perangkat (Booth &amp; Admin). Tersinkron otomatis via Cloud.</div>
+                  </div>
+                  <div class="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-white border border-zinc-200 shadow-sm">
+                    <button id="btnLoginThemeCobalt" type="button" data-login-theme="cobalt" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Cobalt</button>
+                    <button id="btnLoginThemeKorean" type="button" data-login-theme="korean" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Korean Style</button>
+                    <button id="btnLoginThemeChrome" type="button" data-login-theme="chrome" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Dark Chrome</button>
+                  </div>
+                </div>
+
                 <!-- Pratinjau Layar Admin -->
                 <div class="pt-3 border-t border-indigo-100 flex flex-wrap items-center justify-between gap-2.5">
                   <div>
                     <div class="text-xs font-extrabold text-[#12121a]">Tema Tampilan Admin &amp; Sesi Uji Coba</div>
                     <div class="text-[11px] text-zinc-500">Terapkan tema ke seluruh halaman Admin serta layar standby &amp; sesi foto saat login sebagai Admin.</div>
                   </div>
-                  <div class="inline-flex items-center gap-1.5 p-1 rounded-2xl bg-white border border-zinc-200 shadow-sm">
-                    <button id="btnAdminPreviewKorean" type="button" data-admin-preview-theme="korean" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Korean Style</button>
+                  <div class="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-white border border-zinc-200 shadow-sm">
                     <button id="btnAdminPreviewCobalt" type="button" data-admin-preview-theme="cobalt" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Cobalt</button>
+                    <button id="btnAdminPreviewKorean" type="button" data-admin-preview-theme="korean" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Korean Style</button>
+                    <button id="btnAdminPreviewChrome" type="button" data-admin-preview-theme="chrome" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Dark Chrome</button>
                   </div>
                 </div>
               </div>
