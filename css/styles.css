@@ -765,3 +765,164 @@
       outline: none !important;
       box-shadow: 0 0 0 3px rgba(75, 51, 245, 0.16) !important;
     }
+
+  
+    /* ============================================================
+       WELCOME & FULL-APP THEME: COBALT (INDIE ZINE / RISOGRAPH)
+       ============================================================ */
+    .cobalt-only { display: none !important; }
+    body.is-welcome-cobalt .cobalt-only { display: block !important; }
+    body.is-welcome-cobalt .cobalt-only-flex { display: flex !important; }
+    body.is-welcome-cobalt .cobalt-only-inline-flex { display: inline-flex !important; }
+
+    .font-hand-cobalt { font-family: 'Shantell Sans', cursive, sans-serif; }
+    .cobalt-tape-badge {
+      display: inline-block;
+      background: #1238d6;
+      color: #f7f6f0;
+      padding: 4px 12px;
+      font-family: 'Shantell Sans', cursive, sans-serif;
+      font-weight: 700;
+      line-height: 1.25;
+      box-shadow: 0 3px 0 rgba(11, 38, 156, 0.22);
+    }
+
+    body.theme-cobalt {
+      background-color: #f1f0ea !important;
+      color: #1c1c20 !important;
+    }
+    body.theme-cobalt .aura-backdrop {
+      background-color: #f1f0ea !important;
+      background-image:
+        radial-gradient(rgba(18, 56, 214, 0.048) 1px, transparent 1px),
+        radial-gradient(ellipse 80% 70% at 50% 45%, rgba(255, 255, 255, 0.55) 0%, rgba(232, 230, 221, 0.45) 100%) !important;
+      background-size: 22px 22px, 100% 100% !important;
+      animation: none !important;
+    }
+    body.is-welcome-cobalt #appKiosk > main {
+      max-width: none !important;
+      padding: 0 !important;
+    }
+    body.is-welcome-cobalt #screen-welcome {
+      padding: 0 !important;
+      justify-content: center !important;
+      min-height: 100%;
+    }
+    body.is-welcome-cobalt #startButtonZone,
+    body.is-welcome-cobalt #welcomeSubtagline {
+      display: none !important;
+    }
+    body.is-welcome-cobalt #standbyAnimatedSvgWrap {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    body.is-welcome-cobalt #snaperaStandbyPath {
+      stroke: #1238d6 !important;
+      stroke-width: 26 !important;
+      filter: drop-shadow(0 6px 0 rgba(18, 56, 214, 0.14));
+    }
+
+    /* Refined Soft-Vertical Shadows for Cobalt Buttons & Cards */
+    .btn-cobalt-start {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1238d6;
+      color: #faf9f5;
+      border: 2px solid #0b269c;
+      box-shadow: 0 5px 0 #0b269c, 0 14px 28px -8px rgba(18, 56, 214, 0.42);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-cobalt-start:hover {
+      transform: translateY(-2px);
+      background: #1741eb;
+      box-shadow: 0 7px 0 #0b269c, 0 18px 34px -8px rgba(18, 56, 214, 0.50);
+    }
+    .btn-cobalt-start:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0b269c, 0 6px 14px -6px rgba(18, 56, 214, 0.32);
+    }
+
+    body.theme-cobalt #appAdmin {
+      background-color: #f1f0ea !important;
+      background-image:
+        radial-gradient(rgba(18, 56, 214, 0.048) 1px, transparent 1px),
+        radial-gradient(ellipse 80% 70% at 50% 45%, rgba(255, 255, 255, 0.55) 0%, rgba(232, 230, 221, 0.45) 100%) !important;
+      background-size: 22px 22px, 100% 100% !important;
+      color: #1c1c20;
+    }
+    body.theme-cobalt .glass-card {
+      background: #faf9f5 !important;
+      border: 2px solid rgba(18, 56, 214, 0.88) !important;
+      box-shadow: 0 4px 0 rgba(18, 56, 214, 0.16), 0 14px 28px -12px rgba(18, 56, 214, 0.18) !important;
+    }
+    body.theme-cobalt .btn-primary {
+      background: #1238d6 !important;
+      color: #faf9f5 !important;
+      border: 2px solid #0b269c !important;
+      box-shadow: 0 4px 0 #0b269c, 0 12px 24px -8px rgba(18, 56, 214, 0.38) !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
+    }
+    body.theme-cobalt .btn-primary:hover {
+      background: #1741eb !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #0b269c, 0 16px 30px -8px rgba(18, 56, 214, 0.45) !important;
+    }
+    body.theme-cobalt .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0b269c !important;
+    }
+    body.theme-cobalt .btn-glass {
+      background: #faf9f5 !important;
+      color: #1238d6 !important;
+      border: 2px solid #1238d6 !important;
+      box-shadow: 0 3px 0 rgba(18, 56, 214, 0.18) !important;
+    }
+    body.theme-cobalt #progressStepper,
+    body.theme-cobalt #mobileStepBadge,
+    body.theme-cobalt #timerPill,
+    body.theme-cobalt #btnGlobalBack,
+    body.theme-cobalt #btnToggleSound,
+    body.theme-cobalt #btnAdminLock,
+    body.theme-cobalt #btnKioskLogout {
+      background: #faf9f5 !important;
+      color: #1238d6 !important;
+      border: 2px solid #1238d6 !important;
+      box-shadow: 0 3px 0 rgba(18, 56, 214, 0.18) !important;
+    }
+    body.theme-cobalt #progressStepper .step-active {
+      background: #1238d6 !important;
+      color: #faf9f5 !important;
+    }
+    body.theme-cobalt #adminSidebar {
+      background: #1238d6 !important;
+      border-right: 2px solid #0b269c !important;
+    }
+    body.theme-cobalt .admin-nav-btn.bg-white,
+    body.theme-cobalt .admin-nav-btn[data-active="true"] {
+      background: #faf9f5 !important;
+      color: #1238d6 !important;
+      border: 2px solid #0b269c !important;
+      box-shadow: 0 3px 0 rgba(11, 38, 156, 0.28) !important;
+    }
+    body.theme-cobalt #adminBoothControlGrid > div,
+    body.theme-cobalt #adminBoothThemeGrid > div,
+    body.theme-cobalt #adminBoothPrinterGrid > div,
+    body.theme-cobalt #adminGalleryGrid > div {
+      border: 2px solid rgba(18, 56, 214, 0.85) !important;
+      box-shadow: 0 4px 0 rgba(18, 56, 214, 0.14), 0 12px 24px -10px rgba(18, 56, 214, 0.14) !important;
+      background: #faf9f5 !important;
+    }
+    @keyframes cobaltFloatA {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50% { transform: translateY(-6px) rotate(-1.5deg); }
+    }
+    @keyframes cobaltFloatB {
+      0%, 100% { transform: translateY(0) rotate(5deg); }
+      50% { transform: translateY(-7px) rotate(2.5deg); }
+    }
+    .cobalt-sketch-a { animation: cobaltFloatA 5.8s ease-in-out infinite; }
+    .cobalt-sketch-b { animation: cobaltFloatB 6.6s ease-in-out infinite; }

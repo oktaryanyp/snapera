@@ -2240,7 +2240,7 @@
         stopStandbySvgAnim();
         stopWebcam();
         kioskEl.classList.add("hidden");
-        document.body.classList.remove("is-welcome-korean");
+        document.body.classList.remove("is-welcome-korean", "is-welcome-cobalt");
         if (typeof window.__snaperaApplyWelcomeTheme === "function") window.__snaperaApplyWelcomeTheme();
         adminEl.classList.remove("hidden");
         adminEl.classList.add("flex");
@@ -2440,7 +2440,7 @@
         }
         applyBrandingToUI();
       } else {
-        document.body.classList.remove("is-welcome-korean");
+        document.body.classList.remove("is-welcome-korean", "is-welcome-cobalt");
         headerBrand.classList.remove("opacity-0", "pointer-events-none");
         soundBtn.classList.remove("opacity-0", "pointer-events-none");
         adminLock.classList.add("hidden");
@@ -9375,6 +9375,12 @@ Terima kasih sudah berfoto di ${brandName}!`;
         document.getElementById("btnStartSession")?.click();
       });
     }
+    const btnStartCobalt = document.getElementById("btnStartSessionCobalt");
+    if (btnStartCobalt) {
+      btnStartCobalt.addEventListener("click", () => {
+        document.getElementById("btnStartSession")?.click();
+      });
+    }
     document.getElementById("btnStartSession").addEventListener("click", () => {
         playTone(540, 0.07);
         setScreen("paywall");
@@ -10728,7 +10734,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
             locked: typeof f.locked?.booleanValue === "boolean" ? f.locked.booleanValue : true,
             online: typeof f.online?.booleanValue === "boolean" ? f.online.booleanValue : false,
             paperStock: f.paperStock ? Number(f.paperStock.integerValue ?? f.paperStock.doubleValue ?? 50) : 50,
-            welcomeTheme: f.welcomeTheme?.stringValue === "korean" ? "korean" : "classic",
+            welcomeTheme: ["korean", "cobalt"].includes(f.welcomeTheme?.stringValue) ? f.welcomeTheme.stringValue : "classic",
             printerMode: ["browser", "bridge", "simulate"].includes(f.printerMode?.stringValue) ? f.printerMode.stringValue : "browser",
             printerName: f.printerName?.stringValue || "Printer Default OS",
             paperSize: ["4R", "2x6", "A6"].includes(f.paperSize?.stringValue) ? f.paperSize.stringValue : "4R",
@@ -10824,7 +10830,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
               locked: { booleanValue: Boolean(st.locked) },
               online: { booleanValue: Boolean(st.online) },
               paperStock: { integerValue: String(Math.max(0, Number.isFinite(Number(st.paperStock)) ? Math.round(Number(st.paperStock)) : 50)) },
-              welcomeTheme: { stringValue: String(st.welcomeTheme === "korean" ? "korean" : "classic") },
+              welcomeTheme: { stringValue: String(["korean", "cobalt"].includes(st.welcomeTheme) ? st.welcomeTheme : "classic") },
               printerMode: { stringValue: String(["browser", "bridge", "simulate"].includes(st.printerMode) ? st.printerMode : "browser") },
               printerName: { stringValue: String(st.printerName || "Printer Default OS") },
               paperSize: { stringValue: String(["4R", "2x6", "A6"].includes(st.paperSize) ? st.paperSize : "4R") },
@@ -10972,31 +10978,41 @@ Terima kasih sudah berfoto di ${brandName}!`;
             desc: "Cream editorial, orbit 4-titik modern, stiker & ticker",
             swatch: "linear-gradient(135deg, #fffdf6 0%, #ffe57a 45%, #ff9ed2 100%)",
             dot: "#18114d"
+          },
+          {
+            id: "cobalt",
+            name: "Cobalt",
+            desc: "Kertas zine off-white, tinta biru kobalt & doodle tangan",
+            swatch: "linear-gradient(135deg, #f1f0ea 0%, #e4e8ff 52%, #1238d6 100%)",
+            dot: "#1238d6"
           }
         ];
+        const normalizeThemeId = (v) => (v === "korean" || v === "cobalt") ? v : "classic";
+        const themeDisplayName = (v) => v === "korean" ? "Korean Style" : v === "cobalt" ? "Cobalt" : "Klasik Snapera";
         const ADMIN_PREVIEW_THEME_KEY = "snapera_admin_preview_theme_v1";
 
         const getAdminPreviewTheme = () => {
           try {
             const v = localStorage.getItem(ADMIN_PREVIEW_THEME_KEY);
-            return v === "korean" ? "korean" : "classic";
+            return normalizeThemeId(v);
           } catch (_) {
             return "classic";
           }
         };
 
         const setAdminPreviewTheme = (themeId) => {
-          const safe = themeId === "korean" ? "korean" : "classic";
+          const safe = normalizeThemeId(themeId);
           try { localStorage.setItem(ADMIN_PREVIEW_THEME_KEY, safe); } catch (_) {}
           renderAdminPreviewThemeButtons();
           applyActiveWelcomeTheme();
         };
 
         const updateKoreanStudioClock = () => {
+          const tStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
           const el = document.getElementById("koreanStudioClock");
-          if (el) {
-            el.textContent = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-          }
+          if (el) el.textContent = tStr;
+          const elC = document.getElementById("cobaltStudioClock");
+          if (elC) elC.textContent = tStr;
         };
         updateKoreanStudioClock();
         setInterval(updateKoreanStudioClock, 15000);
@@ -11004,7 +11020,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
         const getActiveWelcomeTheme = () => {
           const sess = window.__snaperaAuthSession;
           if (sess?.role === "booth" && sess.boothId && boothStates[sess.boothId]) {
-            return boothStates[sess.boothId].welcomeTheme === "korean" ? "korean" : "classic";
+            return normalizeThemeId(boothStates[sess.boothId].welcomeTheme);
           }
           if (sess?.role === "admin") {
             return getAdminPreviewTheme();
@@ -11016,18 +11032,26 @@ Terima kasih sudah berfoto di ${brandName}!`;
         const applyActiveWelcomeTheme = () => {
           const activeTheme = getActiveWelcomeTheme();
           const isKoreanTheme = activeTheme === "korean";
-          const shouldKoreanWelcome = state?.mode === "kiosk" && state?.screen === "welcome" && isKoreanTheme;
+          const isCobaltTheme = activeTheme === "cobalt";
+          const isWelcome = state?.mode === "kiosk" && state?.screen === "welcome";
+          const shouldKoreanWelcome = isWelcome && isKoreanTheme;
+          const shouldCobaltWelcome = isWelcome && isCobaltTheme;
           document.body.classList.toggle("theme-korean", isKoreanTheme);
           document.body.classList.toggle("is-welcome-korean", shouldKoreanWelcome);
-          if (shouldKoreanWelcome) {
+          document.body.classList.toggle("theme-cobalt", isCobaltTheme);
+          document.body.classList.toggle("is-welcome-cobalt", shouldCobaltWelcome);
+          if (shouldKoreanWelcome || shouldCobaltWelcome) {
             updateKoreanStudioClock();
+            const lbl = (state?.admin?.startBtnText || "MULAI").toUpperCase();
             const kStartTxt = document.getElementById("btnStartTextKorean");
-            if (kStartTxt) kStartTxt.textContent = (state?.admin?.startBtnText || "MULAI").toUpperCase();
+            if (kStartTxt) kStartTxt.textContent = lbl;
+            const cStartTxt = document.getElementById("btnStartTextCobalt");
+            if (cStartTxt) cStartTxt.textContent = lbl;
             if (window.lucide) lucide.createIcons();
             requestAnimationFrame(() => {
               if (typeof syncStandbySvgBounds === "function") syncStandbySvgBounds();
             });
-          } else if (state?.mode === "kiosk" && state?.screen === "welcome") {
+          } else if (isWelcome) {
             requestAnimationFrame(() => {
               if (typeof syncStandbySvgBounds === "function") syncStandbySvgBounds();
             });
@@ -11049,7 +11073,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
           btn.addEventListener("click", () => {
             const nextTheme = btn.dataset.adminPreviewTheme;
             setAdminPreviewTheme(nextTheme);
-            showToast(`Tema halaman Admin & sesi uji coba diubah ke ${nextTheme === "korean" ? "Korean Style" : "Klasik Snapera"}.`, "success");
+            showToast(`Tema halaman Admin & sesi uji coba diubah ke ${themeDisplayName(nextTheme)}.`, "success");
           });
         });
         renderAdminPreviewThemeButtons();
@@ -11061,7 +11085,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
           BOOTH_IDS.forEach((bid) => {
             const st = boothStates[bid];
-            const currentTheme = st?.welcomeTheme === "korean" ? "korean" : "classic";
+            const currentTheme = normalizeThemeId(st?.welcomeTheme);
             const card = document.createElement("div");
             card.className = "p-3.5 rounded-2xl bg-white border border-zinc-200/90 shadow-sm flex flex-col gap-3";
             card.innerHTML = `
@@ -11107,7 +11131,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
                 renderAdminBoothThemeGrid();
                 renderAdminBoothCards();
                 applyActiveWelcomeTheme();
-                const themeName = targetTheme === "korean" ? "Korean Style" : "Klasik Snapera";
+                const themeName = themeDisplayName(targetTheme);
                 showToast(`Tema ${boothStates[targetBid].name} diubah ke ${themeName} (tersinkron Cloud).`, "success");
               });
             });
@@ -11344,8 +11368,14 @@ Terima kasih sudah berfoto di ${brandName}!`;
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.locked ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"}">
                     ${st.locked ? "Terkunci" : "Terbuka"}
                   </span>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.welcomeTheme === "korean" ? "bg-amber-100 text-[#18114d] border border-[#18114d]/20" : "bg-indigo-50 text-[#4c35f5]"}">
-                    ${st.welcomeTheme === "korean" ? "Korean Style" : "Klasik"}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                    st.welcomeTheme === "korean"
+                      ? "bg-amber-100 text-[#18114d] border border-[#18114d]/20"
+                      : st.welcomeTheme === "cobalt"
+                        ? "bg-[#1238d6] text-[#faf9f5]"
+                        : "bg-indigo-50 text-[#4c35f5]"
+                  }">
+                    ${st.welcomeTheme === "korean" ? "Korean Style" : st.welcomeTheme === "cobalt" ? "Cobalt" : "Klasik"}
                   </span>
                 </div>
               </div>
@@ -11436,7 +11466,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
           const prevOnline = boothStates[bid].online;
           const prevTheme = boothStates[bid].welcomeTheme || "classic";
           boothStates[bid] = { ...boothStates[bid], ...incoming };
-          if (boothStates[bid].welcomeTheme !== "korean") boothStates[bid].welcomeTheme = "classic";
+          boothStates[bid].welcomeTheme = normalizeThemeId(boothStates[bid].welcomeTheme);
           try { localStorage.setItem(BOOTH_STORAGE_PREFIX + bid, JSON.stringify(boothStates[bid])); } catch (_) {}
 
           applyAuthBodyClasses();
@@ -11447,7 +11477,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
           const currTheme = boothStates[bid].welcomeTheme || "classic";
           if (window.__snaperaAuthSession?.role === "booth" && window.__snaperaAuthSession.boothId === bid && prevTheme !== currTheme) {
-            showToast(`✨ Tema layar diubah ke ${currTheme === "korean" ? "Korean Style" : "Klasik Snapera"} oleh Admin.`, "info");
+            showToast(`✨ Tema layar diubah ke ${themeDisplayName(currTheme)} oleh Admin.`, "info");
           }
 
           const sess = window.__snaperaAuthSession;
@@ -11488,7 +11518,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
           window.__snaperaBoothLocked = false;
           try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
           releaseBoothFullscreen();
-          document.body.classList.remove("theme-korean", "is-welcome-korean");
+          document.body.classList.remove("theme-korean", "is-welcome-korean", "theme-cobalt", "is-welcome-cobalt");
           switchAppMode("kiosk");
           applyAuthBodyClasses();
           showToast("Berhasil keluar ke halaman login.", "info");
