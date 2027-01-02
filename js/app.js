@@ -1615,8 +1615,19 @@
       return new Set(state.admin.disabledLayoutIds);
     }
 
+    function getDeletedLayoutSet() {
+      if (!Array.isArray(state.admin.deletedLayoutIds)) {
+        state.admin.deletedLayoutIds = [];
+      }
+      return new Set(state.admin.deletedLayoutIds);
+    }
+
     function syncDisabledFlagsToLayouts() {
       const disabledSet = getDisabledLayoutSet();
+      const deletedSet = getDeletedLayoutSet();
+      if (deletedSet.size > 0) {
+        LAYOUTS = LAYOUTS.filter(l => l && !deletedSet.has(l.id));
+      }
       LAYOUTS.forEach(l => {
         if (l) l.enabled = !disabledSet.has(l.id);
       });
@@ -1625,7 +1636,8 @@
     function isLayoutEnabled(tpl) {
       if (!tpl) return false;
       const disabledSet = getDisabledLayoutSet();
-      return !disabledSet.has(tpl.id) && tpl.enabled !== false;
+      const deletedSet = getDeletedLayoutSet();
+      return !deletedSet.has(tpl.id) && !disabledSet.has(tpl.id) && tpl.enabled !== false;
     }
 
     function savePersistentState(immediate = false) {
@@ -1634,6 +1646,7 @@
           admin: {
             ...state.admin,
             disabledLayoutIds: Array.isArray(state.admin.disabledLayoutIds) ? [...new Set(state.admin.disabledLayoutIds)] : [],
+            deletedLayoutIds: Array.isArray(state.admin.deletedLayoutIds) ? [...new Set(state.admin.deletedLayoutIds)] : [],
             gallery: [] // stored in dedicated Firestore collection snapera_sessions
           },
           payment: {
@@ -1672,9 +1685,10 @@
           if (typeof parsed.payment.extraPrintPrice === "number") state.payment.extraPrintPrice = parsed.payment.extraPrintPrice;
         }
         if (Array.isArray(parsed.layouts) && parsed.layouts.length > 0) {
-          const existingLoaded = parsed.layouts.filter(l => l && !REMOVED_DUPLICATE_FRAME_IDS.has(l.id));
+          const deletedLocalSet = new Set(Array.isArray(state.admin.deletedLayoutIds) ? state.admin.deletedLayoutIds : []);
+          const existingLoaded = parsed.layouts.filter(l => l && !REMOVED_DUPLICATE_FRAME_IDS.has(l.id) && !deletedLocalSet.has(l.id));
           const existingIds = new Set(existingLoaded.map(l => l.id));
-          const missingDefaults = DEFAULT_LAYOUTS.filter(d => !existingIds.has(d.id));
+          const missingDefaults = DEFAULT_LAYOUTS.filter(d => !existingIds.has(d.id) && !deletedLocalSet.has(d.id));
           LAYOUTS = [...existingLoaded, ...JSON.parse(JSON.stringify(missingDefaults))];
         }
         // Migrate any existing enabled:false flags into disabledLayoutIds for durable persistence
@@ -1872,21 +1886,28 @@
         let offset = lWord;
         let phase = 0;
 
+        let pathOpacity = 1;
+        const padEdge = 48;
         if (t < 500) {
-          offset = lWord; phase = 0;
+          offset = lWord + padEdge; phase = 0; pathOpacity = 0;
         } else if (t < 5300) {
-          const p = ease((t - 500) / 4800);
-          offset = lWord - (lWord + lLeft) * p;
+          const rawP = (t - 500) / 4800;
+          const p = ease(rawP);
+          offset = (lWord + padEdge) - (lWord + padEdge + lLeft) * p;
           phase = 1;
+          pathOpacity = rawP < 0.04 ? (rawP / 0.04) : 1;
         } else if (t < 15300) {
-          offset = -lLeft; phase = 2;
+          offset = -lLeft; phase = 2; pathOpacity = 1;
         } else if (t < 19800) {
-          const p = ease((t - 15300) / 4500);
-          offset = -lLeft - (totalLen - lLeft) * p;
+          const rawP = (t - 15300) / 4500;
+          const p = ease(rawP);
+          offset = -lLeft - (totalLen + padEdge - lLeft) * p;
           phase = 3;
+          pathOpacity = rawP > 0.93 ? Math.max(0, (1 - rawP) / 0.07) : 1;
         } else {
-          offset = -totalLen; phase = 4;
+          offset = -totalLen - padEdge; phase = 4; pathOpacity = 0;
         }
+        path.style.opacity = pathOpacity.toFixed(3);
 
         if (phase !== standbySvgAnim.lastPhase) {
           const wrapEl = document.getElementById("standbyAnimatedSvgWrap");
@@ -7197,14 +7218,66 @@ if (t === "ed_moments2") {
       return isDark;
     }
 
+    function getBgEstimatedLuminance(bgObj) {
+      const val = bgObj && typeof bgObj.value === "string" ? bgObj.value : "";
+      const bgParsed = parseCssColorRgba(val);
+      if (bgParsed) {
+        return (0.299 * bgParsed.r + 0.587 * bgParsed.g + 0.114 * bgParsed.b) / 255;
+      }
+      const ink = parseCssColorRgba((bgObj && bgObj.textCol) || "#12121a") || { r: 18, g: 18, b: 26, a: 1 };
+      const inkLum = (0.299 * ink.r + 0.587 * ink.g + 0.114 * ink.b) / 255;
+      return inkLum > 0.55 ? 0.10 : 0.92;
+    }
+
+    function ensureReadableTextColor(colorVal, bgObj) {
+      const fallbackInk = (bgObj && bgObj.textCol) || "#12121a";
+      if (typeof colorVal !== "string") return fallbackInk;
+      const c = parseCssColorRgba(colorVal);
+      if (!c) return colorVal;
+      const bgLum = getBgEstimatedLuminance(bgObj);
+      const textLum = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+      const hi = Math.max(bgLum, textLum) + 0.05;
+      const lo = Math.min(bgLum, textLum) + 0.05;
+      const ratio = hi / lo;
+      if (ratio < 3.4) {
+        return fallbackInk;
+      }
+      return colorVal;
+    }
+
     function createContrastAdaptingCtx(realCtx, bgObj, layout) {
       const targetInk = parseCssColorRgba(bgObj.textCol || "#12121a") || { r: 18, g: 18, b: 26, a: 1 };
       const targetLum = (0.299 * targetInk.r + 0.587 * targetInk.g + 0.114 * targetInk.b) / 255;
       const isDarkBg = targetLum > 0.55; // Dark backgrounds use light textCol (#ffffff)
       const isDarkTheme = isThemeBackdropDark(layout);
 
-      // If theme polarity already matches selected background polarity, no inversion needed!
-      if (isDarkTheme === isDarkBg) return realCtx;
+      // Always wrap fillText/strokeText so colored or low-contrast template text stays legible on ANY frame color!
+      if (isDarkTheme === isDarkBg) {
+        return new Proxy(realCtx, {
+          get(target, prop) {
+            if (prop === "fillText") {
+              return function (...args) {
+                const prev = target.fillStyle;
+                target.fillStyle = ensureReadableTextColor(prev, bgObj);
+                const res = target.fillText(...args);
+                target.fillStyle = prev;
+                return res;
+              };
+            }
+            if (prop === "strokeText") {
+              return function (...args) {
+                const prev = target.strokeStyle;
+                target.strokeStyle = ensureReadableTextColor(prev, bgObj);
+                const res = target.strokeText(...args);
+                target.strokeStyle = prev;
+                return res;
+              };
+            }
+            const v = Reflect.get(target, prop);
+            return typeof v === "function" ? v.bind(target) : v;
+          }
+        });
+      }
 
       // Opposite polarity (e.g. Dark Clapperboard/Music theme on Pure White, or Light theme on Midnight Noir):
       // Invert neutral luminance smoothly so BOTH outer text/icons AND nested dark/light sub-cards
@@ -7240,6 +7313,24 @@ if (t === "ed_moments2") {
 
       return new Proxy(realCtx, {
         get(target, prop) {
+          if (prop === "fillText") {
+            return function (...args) {
+              const prev = target.fillStyle;
+              target.fillStyle = ensureReadableTextColor(prev, bgObj);
+              const res = target.fillText(...args);
+              target.fillStyle = prev;
+              return res;
+            };
+          }
+          if (prop === "strokeText") {
+            return function (...args) {
+              const prev = target.strokeStyle;
+              target.strokeStyle = ensureReadableTextColor(prev, bgObj);
+              const res = target.strokeText(...args);
+              target.strokeStyle = prev;
+              return res;
+            };
+          }
           const v = Reflect.get(target, prop);
           return typeof v === "function" ? v.bind(target) : v;
         },
@@ -7360,6 +7451,24 @@ if (t === "ed_moments2") {
               // Skip opaque full-canvas background fills so chosen frame color stays visible underneath!
               if (Math.abs(rw * rh) >= areaThreshold) return;
               return target.fillRect(x, y, rw, rh);
+            };
+          }
+          if (prop === "fillText") {
+            return function (...args) {
+              const prev = target.fillStyle;
+              target.fillStyle = ensureReadableTextColor(prev, bgObj);
+              const res = target.fillText(...args);
+              target.fillStyle = prev;
+              return res;
+            };
+          }
+          if (prop === "strokeText") {
+            return function (...args) {
+              const prev = target.strokeStyle;
+              target.strokeStyle = ensureReadableTextColor(prev, bgObj);
+              const res = target.strokeText(...args);
+              target.strokeStyle = prev;
+              return res;
             };
           }
           const v = Reflect.get(target, prop);
@@ -7892,7 +8001,7 @@ if (t === "ed_moments2") {
       const qty = Math.max(1, Number(opts.copies ?? state.payment.printQty) || 1);
       const imgDataUrl = opts.imageDataUrl || buildHighResPrintDataUrl();
 
-      if (effectiveMode === "bridge" && cfg.bridgeUrl) {
+      if (effectiveMode === "bridge" && cfg.bridgeUrl && isSafeBridgeUrl(cfg.bridgeUrl)) {
         try {
           const ctrl = new AbortController();
           const tId = setTimeout(() => ctrl.abort(), 6000);
@@ -8178,15 +8287,20 @@ Terima kasih sudah berfoto di ${brandName}!`;
       if (window.__snaperaAuthSession?.role === "booth" && page !== "settings") {
         page = "settings";
       }
+      if (page === "pricing") {
+        page = "transactions";
+        if (typeof window.__snaperaSetFinanceTab === "function") window.__snaperaSetFinanceTab("pricing");
+      }
       const titles = {
         dashboard: "Dashboard",
+        booths: "Kelola Booth & Detail",
         template: "Manajemen Template",
-        transactions: "Transaksi & Voucher",
-        pricing: "Harga Bundle",
+        transactions: "Keuangan & Promo",
         gallery: "Galeri Sesi",
-        settings: "Pengaturan Device"
+        settings: "Pengaturan"
       };
-      document.getElementById("adminPageHeading").textContent = titles[page] || "Dashboard";
+      const headingEl = document.getElementById("adminPageHeading");
+      if (headingEl) headingEl.textContent = titles[page] || "Dashboard";
       document.querySelectorAll(".admin-view").forEach(v => {
         v.classList.add("hidden");
         v.classList.remove("flex");
@@ -8196,18 +8310,29 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
       document.querySelectorAll(".admin-nav-btn").forEach(btn => {
         const active = btn.dataset.adminPage === page;
-        btn.className = `admin-nav-btn flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl transition ${
-          active ? "bg-white/20 text-white font-bold shadow-sm" : "text-indigo-100/75 hover:bg-white/10 hover:text-white"
-        }`;
+        btn.setAttribute("data-active", active ? "true" : "false");
+        btn.classList.toggle("is-active", active);
+        btn.classList.toggle("bg-white/20", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("font-bold", active);
+        btn.classList.toggle("shadow-sm", active);
+        btn.classList.toggle("opacity-85", !active);
       });
-      if (window.innerWidth < 1024 && typeof window.__snaperaCloseAdminMobileDrawer === "function") {
-        window.__snaperaCloseAdminMobileDrawer();
-      }
+      document.querySelectorAll(".hp-nav-pill").forEach(btn => {
+        btn.classList.toggle("is-active", btn.dataset.adminPage === page);
+      });
+
       const mainScroll = document.getElementById("adminMainScroll");
       if (mainScroll) mainScroll.scrollTop = 0;
       if (window.innerWidth < 1024) window.scrollTo({ top: 0, behavior: "instant" });
 
-      if (page === "dashboard") refreshAdminDashboard();
+      if (page === "dashboard") {
+        refreshAdminDashboard();
+        if (typeof window.__snaperaRenderTopTemplates === "function") window.__snaperaRenderTopTemplates();
+      }
+      if (page === "booths") {
+        if (typeof window.__snaperaRenderBoothDetail === "function") window.__snaperaRenderBoothDetail();
+      }
       if (page === "template") {
         setTemplateAdminMode("list");
         renderAdminTemplateList();
@@ -8215,10 +8340,10 @@ Terima kasih sudah berfoto di ${brandName}!`;
       if (page === "transactions") {
         renderAdminVouchers();
         renderAdminTransactions();
-      }
-      if (page === "pricing") {
-        document.getElementById("bundleBasePrice").value = state.payment.basePrice;
-        document.getElementById("bundleExtraPrice").value = state.payment.extraPrintPrice;
+        const bp = document.getElementById("bundleBasePrice");
+        const ep = document.getElementById("bundleExtraPrice");
+        if (bp) bp.value = state.payment.basePrice;
+        if (ep) ep.value = state.payment.extraPrintPrice;
         renderPricingPreview();
       }
       if (page === "gallery") renderAdminGallery();
@@ -8227,7 +8352,9 @@ Terima kasih sudah berfoto di ${brandName}!`;
         const tp = document.getElementById("adminTopPaperPill");
         if (tp && window.__snaperaGetActiveBoothPaper) tp.textContent = `Kertas: ${window.__snaperaGetActiveBoothPaper()} lbr`;
       }
+      if (window.lucide) lucide.createIcons();
     }
+    window.__snaperaSwitchAdminPage = setAdminPage;
 
     function refreshAdminDashboard() {
       document.getElementById("kpiTotalNominal").textContent = formatRp(state.admin.totalRevenue);
@@ -8393,8 +8520,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
         const meta = document.createElement("div");
         meta.innerHTML = `
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">${tpl.category}</div>
-          <div class="font-display font-extrabold text-sm text-[#12121a] truncate">${tpl.name}</div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">${escapeHtml(tpl.category)}</div>
+          <div class="font-display font-extrabold text-sm text-[#12121a] truncate">${escapeHtml(tpl.name)}</div>
           <div class="text-[11px] text-zinc-500">${tpl.isTwin ? "3 Pose Ganda" : tpl.slots.length + " Slot Foto"}</div>
         `;
 
@@ -8476,9 +8603,16 @@ Terima kasih sudah berfoto di ${brandName}!`;
           if (btnCancel) btnCancel.onclick = closeDelModal;
           btnConfirm.onclick = () => {
             closeDelModal();
+            const delSet = getDeletedLayoutSet();
+            delSet.add(tpl.id);
+            state.admin.deletedLayoutIds = Array.from(delSet);
             LAYOUTS = LAYOUTS.filter(x => x.id !== tpl.id);
             if (Array.isArray(state.admin.disabledLayoutIds)) {
               state.admin.disabledLayoutIds = state.admin.disabledLayoutIds.filter(id => id !== tpl.id);
+            }
+            if (state.selectedLayoutId === tpl.id) {
+              const fallback = getActiveLayouts()[0];
+              if (fallback) state.selectedLayoutId = fallback.id;
             }
             lastLocalLayoutMutationAt = Date.now();
             if (state.selectedLayoutId === tpl.id) {
@@ -8940,8 +9074,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
         card.className = "p-3.5 rounded-2xl bg-white/85 border border-zinc-200 flex items-center justify-between gap-2";
         card.innerHTML = `
           <div>
-            <div class="font-mono font-extrabold text-sm text-indigo-700">${v.code}</div>
-            <div class="text-[11px] font-bold text-zinc-500">${desc}</div>
+            <div class="font-mono font-extrabold text-sm text-indigo-700">${escapeHtml(v.code)}</div>
+            <div class="text-[11px] font-bold text-zinc-500">${escapeHtml(desc)}</div>
           </div>
         `;
         const del = document.createElement("button");
@@ -9075,13 +9209,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
         const boothName = tx.booth || state.admin.boothName || "Booth 1";
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td class="py-3 px-3 font-mono font-bold text-indigo-700">${tx.id}</td>
-          <td class="py-3 px-3 text-zinc-600">${prettyDate} <span class="text-zinc-400">• ${tx.time}</span></td>
-          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700">${boothName}</span></td>
-          <td class="py-3 px-3">${tx.method}</td>
-          <td class="py-3 px-3">${tx.qty} lbr</td>
-          <td class="py-3 px-3 font-bold">${formatRp(tx.amount)}</td>
-          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">${tx.status}</span></td>
+          <td class="py-3 px-3 font-mono font-bold text-indigo-700">${escapeHtml(tx.id)}</td>
+          <td class="py-3 px-3 text-zinc-600">${escapeHtml(prettyDate)} <span class="text-zinc-400">• ${escapeHtml(tx.time)}</span></td>
+          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700">${escapeHtml(boothName)}</span></td>
+          <td class="py-3 px-3">${escapeHtml(tx.method)}</td>
+          <td class="py-3 px-3">${escapeHtml(tx.qty)} lbr</td>
+          <td class="py-3 px-3 font-bold">${escapeHtml(formatRp(tx.amount))}</td>
+          <td class="py-3 px-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">${escapeHtml(tx.status)}</span></td>
         `;
         tbody.appendChild(tr);
       });
@@ -9092,14 +9226,14 @@ Terima kasih sudah berfoto di ${brandName}!`;
       const header = ["ID Sesi", "Tanggal", "Waktu", "Booth", "Metode", "Lembar", "Nominal (Rp)", "Status"];
       const lines = [header.join(",")].concat(
         rows.map(t => [
-          t.id,
-          getTxIsoDate(t),
-          t.time,
-          `"${t.booth || state.admin.boothName || "Booth 1"}"`,
-          `"${t.method}"`,
-          t.qty,
-          t.amount,
-          t.status
+          csvSafeCell(t.id),
+          csvSafeCell(getTxIsoDate(t)),
+          csvSafeCell(t.time),
+          csvSafeCell(t.booth || state.admin.boothName || "Booth 1"),
+          csvSafeCell(t.method),
+          csvSafeCell(t.qty),
+          csvSafeCell(t.amount),
+          csvSafeCell(t.status)
         ].join(","))
       );
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -9352,18 +9486,23 @@ Terima kasih sudah berfoto di ${brandName}!`;
     }
 
     function setSettingDeviceTab(tabId) {
-      if (window.__snaperaAuthSession?.role === "booth" && (tabId === "branding" || tabId === "email")) {
-        tabId = "general";
+      if (tabId === "general" || tabId === "paper") tabId = "timer";
+      if (window.__snaperaAuthSession?.role === "booth" && (tabId === "branding" || tabId === "email" || tabId === "security")) {
+        tabId = "timer";
       }
+      let activeBtn = null;
       document.querySelectorAll(".sd-tab").forEach(t => {
         const active = t.dataset.sdTab === tabId;
-        t.className = `sd-tab px-3.5 py-3 border-b-2 whitespace-nowrap ${
-          active ? "border-indigo-600 text-indigo-600 font-extrabold" : "border-transparent text-zinc-500 hover:text-zinc-800"
-        }`;
+        t.classList.toggle("is-active", active);
+        if (active) activeBtn = t;
       });
       document.querySelectorAll(".sd-pane").forEach(p => p.classList.add("hidden"));
       const pane = document.getElementById(`sd-pane-${tabId}`);
       if (pane) pane.classList.remove("hidden");
+      const strip = document.getElementById("settingsTabStrip");
+      if (strip && activeBtn) {
+        strip.scrollLeft = Math.max(0, activeBtn.offsetLeft - (strip.clientWidth - activeBtn.offsetWidth) / 2);
+      }
     }
 
     function syncEmailProviderFields() {
@@ -9452,6 +9591,150 @@ Terima kasih sudah berfoto di ${brandName}!`;
        15. EVENT BINDING & BOOTSTRAP
        ================================================================ */
     async function bootApp() {
+
+    /* ========================================================= */
+    /* SECURITY UTILITIES: XSS, CSV, CSPRNG, URL, SHA-256, AUTH  */
+    /* ========================================================= */
+    const SNAPERA_AUTH_SALT = "snapera_v2_salt";
+    const SNAPERA_SESS_PEPPER = "sp_sess_integrity_9f4c2a1e";
+
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function csvSafeCell(val) {
+      let s = String(val == null ? "" : val).replace(/"/g, '""');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s}"`;
+    }
+
+    function isSafeWebhookUrl(raw) {
+      if (!raw) return false;
+      try {
+        const u = new URL(raw);
+        return u.protocol === "https:";
+      } catch (_) { return false; }
+    }
+
+    function isSafeBridgeUrl(raw) {
+      if (!raw) return false;
+      try {
+        const u = new URL(raw);
+        if (u.protocol === "https:") return true;
+        if (u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1")) return true;
+        return false;
+      } catch (_) { return false; }
+    }
+
+    function generateSecureTicketCode() {
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const bytes = new Uint8Array(8);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      let out = "";
+      for (let i = 0; i < bytes.length; i++) out += alphabet[bytes[i] % alphabet.length];
+      return "TKT-" + out;
+    }
+
+    function timingSafeEqualStr(a, b) {
+      const sa = String(a || ""), sb = String(b || "");
+      let diff = sa.length ^ sb.length;
+      const len = Math.max(sa.length, sb.length);
+      for (let i = 0; i < len; i++) {
+        diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
+      }
+      return diff === 0;
+    }
+
+    // Pure-JS SHA-256 (works reliably on https://, localhost, and offline file://)
+    function sha256Sync(ascii) {
+      function rightRotate(v, amt) { return (v >>> amt) | (v << (32 - amt)); }
+      const maxWord = Math.pow(2, 32);
+      let result = "";
+      const words = [];
+      const asciiBitLength = ascii.length * 8;
+      let hash = sha256Sync.h || [];
+      const k = sha256Sync.k || [];
+      let primeCounter = k.length;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      sha256Sync.h = hash.slice(0, 8);
+      sha256Sync.k = k;
+      hash = sha256Sync.h.slice(0, 8);
+      const utf8 = unescape(encodeURIComponent(ascii));
+      const msgLen = utf8.length;
+      let str = utf8 + "\x80";
+      while ((str.length % 64) - 56) str += "\x00";
+      for (let i = 0; i < str.length; i++) {
+        const j = str.charCodeAt(i);
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words.length] = ((msgLen * 8) / maxWord) | 0;
+      words[words.length] = (msgLen * 8);
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7]
+            + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+            + ((e & hash[5]) ^ ((~e) & hash[6]))
+            + k[i]
+            + (w[i] = i < 16 ? w[i] : (
+                w[i - 16]
+                + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                + w[i - 7]
+                + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+              ) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+            + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(temp1 + temp2) | 0].concat(hash);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? "0" : "") + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    function snaperaHashCredential(key, secret) {
+      return sha256Sync(`${SNAPERA_AUTH_SALT}::${key}::${secret}`);
+    }
+
+    function signAuthSession(sess) {
+      const payload = `${sess.username}|${sess.role}|${sess.boothId || ""}|${sess.issuedAt}|${sess.expiresAt}|${SNAPERA_SESS_PEPPER}`;
+      return sha256Sync(payload);
+    }
+
+    function verifyAuthSession(sess) {
+      if (!sess || typeof sess !== "object") return false;
+      if (sess.role !== "admin" && sess.role !== "booth") return false;
+      if (!sess.expiresAt || Date.now() > Number(sess.expiresAt)) return false;
+      const expected = signAuthSession(sess);
+      return timingSafeEqualStr(sess.sig || "", expected);
+    }
+
       loadPersistentState();
       // Preload any custom template overlays saved in localStorage
       for (const tpl of LAYOUTS) {
@@ -9484,7 +9767,9 @@ Terima kasih sudah berfoto di ${brandName}!`;
         else if (state.screen === "editor") setScreen("capture");
       });
 
-      const ADMIN_PASSWORD = "123123";
+      const ADMIN_PASSWORD_HASH = "000f042acab920a3cc614229bfd2509ee69ac574e712233a1a63156d146cc802";
+      let adminPinFailCount = 0;
+      let adminPinLockUntil = 0;
       const syncBoothNameUI = () => {
         const bName = state.admin.boothName || "Booth 1";
         const topBoothEl = document.getElementById("adminTopBoothText");
@@ -9512,7 +9797,14 @@ Terima kasih sudah berfoto di ${brandName}!`;
         const inp = document.getElementById("inputAdminPassword");
         const err = document.getElementById("adminLoginError");
         const val = (inp ? inp.value : "").trim();
-        if (val === ADMIN_PASSWORD) {
+        if (Date.now() < adminPinLockUntil) {
+          const waitSec = Math.ceil((adminPinLockUntil - Date.now()) / 1000);
+          showToast(`Terlalu banyak percobaan PIN. Coba lagi dalam ${waitSec} dtk.`, "warn");
+          return;
+        }
+        if (timingSafeEqualStr(snaperaHashCredential("admin_pin", val), ADMIN_PASSWORD_HASH)) {
+          adminPinFailCount = 0;
+          adminPinLockUntil = 0;
           const enteredBooth = (boothInp ? boothInp.value : "").trim();
           if (enteredBooth) {
             state.admin.boothName = enteredBooth;
@@ -9523,6 +9815,12 @@ Terima kasih sudah berfoto di ${brandName}!`;
           closeAdminLoginModal();
           switchAppMode("admin");
         } else {
+          adminPinFailCount += 1;
+          if (adminPinFailCount >= 5) {
+            adminPinLockUntil = Date.now() + 30000;
+            adminPinFailCount = 0;
+            showToast("PIN salah 5x. Akses PIN dikunci 30 detik.", "warn");
+          }
           playTone(220, 0.12, "sawtooth", 0.08);
           if (err) err.classList.remove("hidden");
           if (inp) { inp.value = ""; inp.focus(); }
@@ -10005,7 +10303,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
         openModal("modalAdminVoucher");
       };
       const openCreateTicketModal = () => {
-        const code = "TKT-" + Math.floor(100000 + Math.random() * 900000);
+        const code = generateSecureTicketCode();
         document.getElementById("adminTicketCodeText").textContent = code;
         drawProceduralQR("adminTicketQrCanvas", code);
         openModal("modalAdminTicket");
@@ -10567,6 +10865,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
       document.getElementById("btnResetAllSettings").addEventListener("click", () => {
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         LAYOUTS = JSON.parse(JSON.stringify(DEFAULT_LAYOUTS));
+        state.admin.deletedLayoutIds = [];
+        state.admin.disabledLayoutIds = [];
         state.admin.brandName = "Snapera";
         state.admin.animatedLogo = true;
         state.admin.customLogoUrl = null;
@@ -10664,10 +10964,12 @@ Terima kasih sudah berfoto di ${brandName}!`;
             }
             if (!protectLocalLayouts) {
               if (Array.isArray(remote.layouts) && remote.layouts.length > 0) {
-                const cleaned = remote.layouts.filter(l => l && !REMOVED_DUPLICATE_FRAME_IDS.has(l.id));
+                const deletedRemoteSet = new Set(Array.isArray(state.admin.deletedLayoutIds) ? state.admin.deletedLayoutIds : []);
+                const cleaned = remote.layouts.filter(l => l && !REMOVED_DUPLICATE_FRAME_IDS.has(l.id) && !deletedRemoteSet.has(l.id));
                 const cIds = new Set(cleaned.map(l => l.id));
-                const missingD = DEFAULT_LAYOUTS.filter(d => !cIds.has(d.id));
-                LAYOUTS = cleaned.length > 0 ? [...cleaned, ...JSON.parse(JSON.stringify(missingD))] : JSON.parse(JSON.stringify(DEFAULT_LAYOUTS));
+                const missingD = DEFAULT_LAYOUTS.filter(d => !cIds.has(d.id) && !deletedRemoteSet.has(d.id));
+                const merged = [...cleaned, ...JSON.parse(JSON.stringify(missingD))];
+                LAYOUTS = merged.length > 0 ? merged : JSON.parse(JSON.stringify(DEFAULT_LAYOUTS.filter(d => !deletedRemoteSet.has(d.id))));
               }
               syncDisabledFlagsToLayouts();
             }
@@ -10881,11 +11183,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
       /* ========================================================= */
       (() => {
         const AUTH_ACCOUNTS = [
-          { username: "admin",  password: "000", role: "admin", boothId: null,     label: "Admin" },
-          { username: "booth1", password: "111", role: "booth", boothId: "booth1", label: "Booth 1" },
-          { username: "booth2", password: "222", role: "booth", boothId: "booth2", label: "Booth 2" },
-          { username: "booth3", password: "333", role: "booth", boothId: "booth3", label: "Booth 3" }
+          { username: "admin",  passHash: "bccb98cbf1246c9f4135ccacb0de1bda72993eae66e90836981d873285f728d1",  role: "admin", boothId: null,     label: "Admin" },
+          { username: "booth1", passHash: "4384bbb0d08004e827ecda30772d36cc17442fd5f6b0f9b2f78228d842618ab5", role: "booth", boothId: "booth1", label: "Booth 1" },
+          { username: "booth2", passHash: "17d4d8471378778bd17934c9689ff9e1372525aa74d0e909f0187877d1e6caf3", role: "booth", boothId: "booth2", label: "Booth 2" },
+          { username: "booth3", passHash: "3b5859dfe2d930218a55de0d22fcc90f7eb901b7d175dc47673e7f6eae6ebaa8", role: "booth", boothId: "booth3", label: "Booth 3" }
         ];
+        let loginFailCount = 0;
+        let loginLockUntil = 0;
         const BOOTH_IDS = ["booth1", "booth2", "booth3"];
         const BOOTH_LABELS = { booth1: "Booth 1", booth2: "Booth 2", booth3: "Booth 3" };
         const AUTH_SESSION_KEY = "snapera_real_auth_session_v1";
@@ -11753,6 +12057,12 @@ Terima kasih sudah berfoto di ${brandName}!`;
             }
           }
 
+          window.__snaperaBoothStatesRef = boothStates;
+          window.__snaperaWriteBoothState = writeBoothState;
+          if (typeof window.__snaperaSyncBoothBadgesV3 === "function") {
+            window.__snaperaSyncBoothBadgesV3(boothStates);
+          }
+
           const dashCountBadge = document.getElementById("dashActiveBoothCountBadge");
           if (dashCountBadge) {
             dashCountBadge.textContent = `${activeBooths.length} Booth Online`;
@@ -11871,16 +12181,36 @@ Terima kasih sudah berfoto di ${brandName}!`;
             const p = document.getElementById("authInputPassword").value.trim();
             const errBox = document.getElementById("authLoginErrorBox");
             const errTxt = document.getElementById("authLoginErrorText");
-            const acc = AUTH_ACCOUNTS.find(a => a.username === u && a.password === p);
+            if (Date.now() < loginLockUntil) {
+              const waitSec = Math.ceil((loginLockUntil - Date.now()) / 1000);
+              if (errTxt) errTxt.textContent = `Terlalu banyak percobaan gagal. Coba lagi dalam ${waitSec} detik.`;
+              if (errBox) errBox.classList.remove("hidden");
+              return;
+            }
+            const candidateHash = snaperaHashCredential(u, p);
+            const acc = AUTH_ACCOUNTS.find(a => a.username === u && timingSafeEqualStr(a.passHash, candidateHash));
             if (!acc) {
-              if (errTxt) errTxt.textContent = "Username atau kata sandi salah. Silakan periksa kembali.";
+              loginFailCount += 1;
+              if (loginFailCount >= 5) {
+                loginLockUntil = Date.now() + 30000;
+                loginFailCount = 0;
+                if (errTxt) errTxt.textContent = "Login salah 5x. Form dikunci selama 30 detik demi keamanan.";
+              } else {
+                if (errTxt) errTxt.textContent = `Username atau kata sandi salah (${5 - loginFailCount} percobaan tersisa).`;
+              }
               if (errBox) errBox.classList.remove("hidden");
               const card = document.getElementById("authLoginCard");
               if (card) { card.classList.remove("auth-shake"); void card.offsetWidth; card.classList.add("auth-shake"); }
               return;
             }
+            loginFailCount = 0;
+            loginLockUntil = 0;
             if (errBox) errBox.classList.add("hidden");
-            window.__snaperaAuthSession = { username: acc.username, role: acc.role, boothId: acc.boothId, label: acc.label };
+            const nowMs = Date.now();
+            const ttlMs = acc.role === "admin" ? (12 * 60 * 60 * 1000) : (7 * 24 * 60 * 60 * 1000);
+            const signedSess = { username: acc.username, role: acc.role, boothId: acc.boothId, label: acc.label, issuedAt: nowMs, expiresAt: nowMs + ttlMs };
+            signedSess.sig = signAuthSession(signedSess);
+            window.__snaperaAuthSession = signedSess;
             try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(window.__snaperaAuthSession)); } catch (_) {}
 
             document.getElementById("authInputUsername").value = "";
@@ -12059,11 +12389,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
         if (!isQrMode) {
           try {
             const savedSess = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null");
-            if (savedSess && (savedSess.role === "admin" || savedSess.role === "booth")) {
+            if (verifyAuthSession(savedSess)) {
               window.__snaperaAuthSession = savedSess;
               if (savedSess.role === "booth" && state?.admin) {
                 state.admin.activeBoothName = savedSess.label || BOOTH_LABELS[savedSess.boothId] || "Booth 1";
               }
+            } else if (savedSess) {
+              localStorage.removeItem(AUTH_SESSION_KEY);
             }
           } catch (_) {}
           applyAuthBodyClasses();
@@ -12079,6 +12411,577 @@ Terima kasih sudah berfoto di ${brandName}!`;
             if (!sdkSnapshotActive[bid]) pullBoothRest(bid);
           });
         }, 2500);
+      })();
+
+      /* ======================================================================
+         SNAPERA V3: ADMIN FLOATING CAPSULE NAVBAR, KELOLA BOOTH 5-TAB,
+         UNIFIED KEUANGAN 3-TAB, SETTINGS V3 & DASHBOARD TOP TEMPLATES
+         ====================================================================== */
+      (function initSnaperaAdminV3() {
+        const BOOTH_PROFILES_KEY = "snapera_booth_profiles_v3";
+        const V3_SETTINGS_KEY = "snapera_v3_settings";
+        const DEFAULT_PROFILES = {
+          booth1: { code: "B1", label: "Mall Central", maintenance: false, maintenanceMsg: "Sedang isi ulang kertas, mohon tunggu 2 menit.", openTime: "10:00", closeTime: "22:00", lang: "id", volume: 85, freeEvent: false, priceOverride: "", qrisMerchant: "SNAPERA STUDIO - B1", frameCat: "ALL", camOrient: "landscape", camMirror: true, camExposure: 0, camZoom: 1, screenFlash: true, bridgeUrl: "http://localhost:9100/print", marginX: 0, marginY: 0, autoCut: true },
+          booth2: { code: "B2", label: "Kafe Senja", maintenance: false, maintenanceMsg: "Sedang kalibrasi printer, mohon tunggu sebentar.", openTime: "11:00", closeTime: "23:00", lang: "id", volume: 80, freeEvent: false, priceOverride: "", qrisMerchant: "SNAPERA STUDIO - B2", frameCat: "ALL", camOrient: "landscape", camMirror: true, camExposure: 0, camZoom: 1, screenFlash: true, bridgeUrl: "http://localhost:9100/print", marginX: 0, marginY: 0, autoCut: true },
+          booth3: { code: "B3", label: "Event Wedding", maintenance: false, maintenanceMsg: "Sesi privat sedang berlangsung.", openTime: "09:00", closeTime: "21:00", lang: "id", volume: 90, freeEvent: true, priceOverride: "0", qrisMerchant: "SNAPERA EVENT - B3", frameCat: "ALL", camOrient: "landscape", camMirror: true, camExposure: 0, camZoom: 1, screenFlash: true, bridgeUrl: "http://localhost:9100/print", marginX: 0, marginY: 0, autoCut: true }
+        };
+
+        let boothProfiles = {};
+        try {
+          const raw = JSON.parse(localStorage.getItem(BOOTH_PROFILES_KEY) || "null");
+          boothProfiles = {
+            booth1: { ...DEFAULT_PROFILES.booth1, ...(raw?.booth1 || {}) },
+            booth2: { ...DEFAULT_PROFILES.booth2, ...(raw?.booth2 || {}) },
+            booth3: { ...DEFAULT_PROFILES.booth3, ...(raw?.booth3 || {}) }
+          };
+        } catch (_) {
+          boothProfiles = JSON.parse(JSON.stringify(DEFAULT_PROFILES));
+        }
+        const saveProfiles = () => {
+          try { localStorage.setItem(BOOTH_PROFILES_KEY, JSON.stringify(boothProfiles)); } catch (_) {}
+        };
+
+        let selectedBoothId = "booth1";
+        let selectedBoothTab = "ops";
+
+        document.querySelectorAll(".hp-nav-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (btn.dataset.adminPage) setAdminPage(btn.dataset.adminPage);
+          });
+        });
+
+        const btnLogoutMob = document.getElementById("btnAdminLogoutMobile");
+        if (btnLogoutMob) {
+          btnLogoutMob.addEventListener("click", () => {
+            const pcKioskBtn = document.getElementById("btnAdminLogout");
+            if (pcKioskBtn) pcKioskBtn.click();
+          });
+        }
+
+        const btnBrandToggle = document.getElementById("btnAdminBrandToggle");
+        if (btnBrandToggle) {
+          btnBrandToggle.addEventListener("click", () => {
+            const sb = document.getElementById("adminSidebar");
+            if (sb && sb.classList.contains("sidebar-collapsed")) {
+              const toggleBtn = document.getElementById("btnToggleAdminSidebar");
+              if (toggleBtn) toggleBtn.click();
+            }
+          });
+        }
+
+        const SEARCH_INDEX = [
+          { label: "Dashboard & Statistik", sub: "KPI, grafik pendapatan, template terpopuler", page: "dashboard" },
+          { label: "Kelola Booth 1 — Operasional & Jadwal", sub: "Nama booth, maintenance, jam buka/tutup", page: "booths", booth: "booth1", tab: "ops" },
+          { label: "Kelola Booth 2 — Harga & QRIS", sub: "Mode event gratis, override harga cabang", page: "booths", booth: "booth2", tab: "price" },
+          { label: "Kelola Booth — Tema & Frame", sub: "Cobalt, Korean Pastel, Dark Chrome per booth", page: "booths", booth: "booth1", tab: "theme" },
+          { label: "Kelola Booth — Kamera & Flash", sub: "Mirror, exposure, zoom, screen flash", page: "booths", booth: "booth1", tab: "camera" },
+          { label: "Kelola Booth — Printer & Margin", sub: "Stok kertas +50, bridge URL, margin X/Y", page: "booths", booth: "booth1", tab: "printer" },
+          { label: "Template Frame (68+)", sub: "Daftar template & template builder", page: "template" },
+          { label: "Keuangan — Riwayat Transaksi", sub: "Filter tanggal, booth, export CSV", page: "transactions", finTab: "history" },
+          { label: "Keuangan — Harga Global", sub: "Harga dasar & tambahan cetak", page: "transactions", finTab: "pricing" },
+          { label: "Keuangan — Voucher & QR Ticket", sub: "Kode diskon & tiket sekali pakai", page: "transactions", finTab: "promo" },
+          { label: "Galeri Sesi", sub: "Arsip HD PNG & Live GIF", page: "gallery" },
+          { label: "Pengaturan — Keamanan & Akun", sub: "SHA-256, brute-force, ubah PIN admin", page: "settings", sdTab: "security" },
+          { label: "Pengaturan — Umum & Timer", sub: "Preset timer, durasi sesi foto bebas retake", page: "settings", sdTab: "timer" },
+          { label: "Pengaturan — Branding & Arsip", sub: "Tema login/admin, kualitas ekspor, QR unduh", page: "settings", sdTab: "branding" },
+          { label: "Pengaturan — Email Relay", sub: "Apps Script webhook & EmailJS", page: "settings", sdTab: "email" }
+        ];
+
+        const runSearchItem = (item) => {
+          if (item.booth) selectedBoothId = item.booth;
+          if (item.tab) selectedBoothTab = item.tab;
+          setAdminPage(item.page);
+          if (item.finTab && typeof window.__snaperaSetFinanceTab === "function") window.__snaperaSetFinanceTab(item.finTab);
+          if (item.sdTab) setSettingDeviceTab(item.sdTab);
+          const pop = document.getElementById("hpAdminSearchPopover");
+          if (pop) pop.classList.add("hidden");
+        };
+
+        const renderHpSearch = (q) => {
+          const box = document.getElementById("hpAdminSearchResults");
+          if (!box) return;
+          const term = String(q || "").trim().toLowerCase();
+          const hits = SEARCH_INDEX.filter(i => !term || i.label.toLowerCase().includes(term) || i.sub.toLowerCase().includes(term)).slice(0, 6);
+          box.innerHTML = hits.length
+            ? hits.map((h, idx) => `<button type="button" data-search-idx="${idx}" class="w-full text-left px-3 py-2 rounded-xl hover:bg-black/10 transition flex flex-col"><span class="text-xs font-extrabold">${escapeHtml(h.label)}</span><span class="text-[10.5px] opacity-70">${escapeHtml(h.sub)}</span></button>`).join("")
+            : `<div class="px-3 py-2 text-xs opacity-70">Tidak ada hasil untuk "${escapeHtml(term)}"</div>`;
+          box.querySelectorAll("[data-search-idx]").forEach((btn) => {
+            btn.addEventListener("click", () => runSearchItem(hits[Number(btn.dataset.searchIdx)]));
+          });
+        };
+
+        const btnHpSearch = document.getElementById("btnHpAdminSearch");
+        const hpPop = document.getElementById("hpAdminSearchPopover");
+        const hpInput = document.getElementById("hpAdminSearchInput");
+        const btnCloseHp = document.getElementById("btnCloseHpSearch");
+        if (btnHpSearch && hpPop) {
+          btnHpSearch.addEventListener("click", () => {
+            hpPop.classList.toggle("hidden");
+            if (!hpPop.classList.contains("hidden")) {
+              renderHpSearch(hpInput?.value || "");
+              if (hpInput) hpInput.focus();
+            }
+          });
+        }
+        if (btnCloseHp && hpPop) btnCloseHp.addEventListener("click", () => hpPop.classList.add("hidden"));
+        if (hpInput) hpInput.addEventListener("input", () => renderHpSearch(hpInput.value));
+
+        const pcSearch = document.getElementById("adminSidebarSearch");
+        if (pcSearch) {
+          pcSearch.addEventListener("input", () => {
+            const q = pcSearch.value.trim().toLowerCase();
+            document.querySelectorAll("#adminSidebar .admin-nav-btn").forEach((btn) => {
+              const txt = (btn.textContent || "").toLowerCase();
+              btn.style.display = !q || txt.includes(q) ? "" : "none";
+            });
+          });
+          pcSearch.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              const q = pcSearch.value.trim().toLowerCase();
+              const hit = SEARCH_INDEX.find(i => i.label.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q));
+              if (hit) runSearchItem(hit);
+            }
+          });
+        }
+
+        const setFinanceTab = (tab) => {
+          let activeBtn = null;
+          document.querySelectorAll("#financeTabStrip .ws-tab-btn").forEach((b) => {
+            const isAct = b.dataset.finTab === tab;
+            b.classList.toggle("is-active", isAct);
+            if (isAct) activeBtn = b;
+          });
+          document.querySelectorAll(".fin-pane").forEach((p) => p.classList.add("hidden"));
+          const target = document.getElementById(`fin-pane-${tab}`);
+          if (target) target.classList.remove("hidden");
+          const strip = document.getElementById("financeTabStrip");
+          if (strip && activeBtn) {
+            strip.scrollLeft = Math.max(0, activeBtn.offsetLeft - (strip.clientWidth - activeBtn.offsetWidth) / 2);
+          }
+          if (tab === "pricing") {
+            const bp = document.getElementById("bundleBasePrice");
+            const ep = document.getElementById("bundleExtraPrice");
+            if (bp) bp.value = state.payment.basePrice;
+            if (ep) ep.value = state.payment.extraPrintPrice;
+            renderPricingPreview();
+          }
+        };
+        window.__snaperaSetFinanceTab = setFinanceTab;
+        document.querySelectorAll("#financeTabStrip .ws-tab-btn").forEach((b) => {
+          b.addEventListener("click", () => setFinanceTab(b.dataset.finTab));
+        });
+
+        window.__snaperaSyncBoothBadgesV3 = (boothStates) => {
+          const ids = ["booth1", "booth2", "booth3"];
+          const hpBox = document.getElementById("hpAdminActiveBooths");
+          if (hpBox) {
+            const online = ids.filter((id) => boothStates[id]?.online);
+            hpBox.innerHTML = online.map((id) => {
+              const p = boothProfiles[id] || DEFAULT_PROFILES[id];
+              return `<button type="button" data-jump-booth="${id}" title="${escapeHtml(p.code + ' — ' + p.label + ' Online')}" class="sb-booth-avatar relative" style="width:32px;height:32px;font-size:10px;">
+                ${escapeHtml(p.code)}
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white absolute -bottom-0.5 -right-0.5"></span>
+              </button>`;
+            }).join("");
+            hpBox.querySelectorAll("[data-jump-booth]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                selectedBoothId = btn.dataset.jumpBooth;
+                setAdminPage("booths");
+              });
+            });
+          }
+
+          const pcRow = document.getElementById("pcSidebarBoothRow");
+          if (pcRow) {
+            pcRow.innerHTML = ids.map((id) => {
+              const p = boothProfiles[id] || DEFAULT_PROFILES[id];
+              const isOnline = !!boothStates[id]?.online;
+              return `<button type="button" data-jump-booth="${id}" title="${escapeHtml(p.code + ' — ' + p.label + (isOnline ? ' (Online)' : ' (Offline)'))}" class="sb-booth-avatar relative">
+                ${escapeHtml(p.code)}
+                <span class="w-2.5 h-2.5 rounded-full ${isOnline ? "bg-emerald-400" : "bg-zinc-400"} border-2 border-white absolute -bottom-0.5 -right-0.5"></span>
+              </button>`;
+            }).join("");
+            pcRow.querySelectorAll("[data-jump-booth]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                selectedBoothId = btn.dataset.jumpBooth;
+                setAdminPage("booths");
+              });
+            });
+          }
+        };
+
+        window.__snaperaRenderTopTemplates = () => {
+          const el = document.getElementById("adminTopTemplatesList");
+          if (!el || typeof LAYOUTS === "undefined") return;
+          const active = getActiveLayouts().slice(0, 3);
+          const pills = ["korean-pill-pink", "korean-pill-sky", "korean-pill-mint"];
+          el.innerHTML = active.map((l, i) => `
+            <button type="button" onclick="window.__snaperaSwitchAdminPage && window.__snaperaSwitchAdminPage('template')" class="text-left p-3 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 hover:border-indigo-300 transition flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${pills[i % 3]} bg-indigo-50 text-indigo-700">#${i + 1} Populer</span>
+                <span class="text-[10px] font-mono font-bold text-zinc-400">${escapeHtml(l.category || "Strip")}</span>
+              </div>
+              <div class="font-extrabold text-[#12121a] truncate mt-0.5">${escapeHtml(l.name)}</div>
+              <div class="text-[10.5px] text-zinc-500">${l.slots ? l.slots.length : 4} Slot Foto • Aktif</div>
+            </button>
+          `).join("");
+        };
+
+        const renderBoothDetail = () => {
+          const selectorRow = document.getElementById("boothDetailSelectorRow");
+          const pane = document.getElementById("boothDetailPane");
+          if (!selectorRow || !pane) return;
+
+          const bsAll = window.__snaperaBoothStatesRef || {};
+          const ids = ["booth1", "booth2", "booth3"];
+
+          selectorRow.innerHTML = ids.map((id) => {
+            const p = boothProfiles[id] || DEFAULT_PROFILES[id];
+            const st = bsAll[id] || { online: false, locked: true, paperStock: 50, welcomeTheme: "cobalt" };
+            const isSel = id === selectedBoothId;
+            return `<button type="button" data-select-booth="${id}" class="px-3.5 py-2.5 rounded-2xl text-left border transition active:scale-95 ${
+              isSel ? "btn-primary border-transparent" : "bg-white border-zinc-200/80 text-zinc-800 hover:border-indigo-300"
+            }">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold">${escapeHtml(p.code)}</span>
+                <span class="w-2 h-2 rounded-full ${st.online ? "bg-emerald-400" : "bg-zinc-400"}"></span>
+              </div>
+              <div class="text-[11px] font-semibold opacity-85 truncate mt-0.5">${escapeHtml(p.label)}</div>
+            </button>`;
+          }).join("");
+
+          selectorRow.querySelectorAll("[data-select-booth]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              selectedBoothId = btn.dataset.selectBooth;
+              renderBoothDetail();
+            });
+          });
+
+          let activeTabBtn = null;
+          document.querySelectorAll("#boothDetailTabStrip .ws-tab-btn").forEach((b) => {
+            const isAct = b.dataset.boothTab === selectedBoothTab;
+            b.classList.toggle("is-active", isAct);
+            if (isAct) activeTabBtn = b;
+          });
+          const strip = document.getElementById("boothDetailTabStrip");
+          if (strip && activeTabBtn) {
+            strip.scrollLeft = Math.max(0, activeTabBtn.offsetLeft - (strip.clientWidth - activeTabBtn.offsetWidth) / 2);
+          }
+
+          const p = boothProfiles[selectedBoothId] || DEFAULT_PROFILES[selectedBoothId];
+          const st = bsAll[selectedBoothId] || { online: false, locked: true, paperStock: 50, welcomeTheme: "cobalt" };
+          const paperVal = Number.isFinite(Number(st.paperStock)) ? Number(st.paperStock) : 50;
+          const curTheme = st.welcomeTheme || "cobalt";
+
+          const headerHtml = `
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-zinc-200/70">
+              <div>
+                <h3 class="font-display font-extrabold text-base sm:text-lg text-[#12121a]">${escapeHtml(p.code.replace("B", "Booth "))} — ${escapeHtml(p.label)}</h3>
+                <div class="text-xs text-zinc-500 font-semibold mt-0.5">${st.online ? "🟢 Online Realtime" : "⚪ Offline"} • ${st.locked ? "Terkunci" : "Terbuka (Siap Foto)"} • Kertas ${paperVal} lbr</div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnBdToggleLock" class="btn-primary px-4 py-2 rounded-full text-xs font-extrabold">
+                  ${st.locked ? "🔓 Buka Kunci" : "🔒 Kunci Booth"}
+                </button>
+              </div>
+            </div>`;
+
+          let bodyHtml = "";
+          if (selectedBoothTab === "ops") {
+            bodyHtml = `
+              <div class="space-y-4">
+                <div>
+                  <label class="text-xs font-bold text-zinc-600 block mb-1">Nama / Lokasi Booth</label>
+                  <input id="bdLabel" type="text" value="${escapeHtml(p.label)}" placeholder="Misal: Mall Central" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold" />
+                </div>
+                <div class="p-3.5 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-extrabold">Mode Maintenance (Layar Tutup Sementara)</div>
+                    <div class="text-[11px] text-zinc-500">Menampilkan pesan pengumuman ke pelanggan tanpa mematikan perangkat</div>
+                  </div>
+                  <button type="button" id="bdMaintSwitch" class="sp-switch ${p.maintenance ? "is-on" : ""}" aria-label="Toggle Maintenance"></button>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-zinc-600 block mb-1">Pesan Layar Maintenance</label>
+                  <input id="bdMaintMsg" type="text" value="${escapeHtml(p.maintenanceMsg)}" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-semibold" />
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-3">
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Jam Buka Otomatis</label>
+                    <input id="bdOpenTime" type="time" value="${escapeHtml(p.openTime)}" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Jam Tutup (Layar Standby)</label>
+                    <input id="bdCloseTime" type="time" value="${escapeHtml(p.closeTime)}" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Bahasa Kiosk</label>
+                    <select id="bdLang" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
+                      <option value="id" ${p.lang === "id" ? "selected" : ""}>Indonesia</option>
+                      <option value="en" ${p.lang === "en" ? "selected" : ""}>English</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Volume Audio (<span id="bdVolVal">${p.volume}</span>%)</label>
+                    <input id="bdVolume" type="range" min="0" max="100" value="${p.volume}" class="w-full mt-2 accent-indigo-600" />
+                  </div>
+                </div>
+              </div>`;
+          } else if (selectedBoothTab === "price") {
+            bodyHtml = `
+              <div class="space-y-4">
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 korean-pill-mint flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-extrabold">Mode Event Gratis (Bypass Pembayaran)</div>
+                    <div class="text-[11px] opacity-80">Cocok untuk acara Wedding, Corporate, atau Promo Grand Opening</div>
+                  </div>
+                  <button type="button" id="bdFreeSwitch" class="sp-switch ${p.freeEvent ? "is-on" : ""}" aria-label="Toggle Free Event"></button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Override Harga Cabang (Rp — Kosongkan = Ikut Global)</label>
+                    <input id="bdPriceOverride" type="number" value="${escapeHtml(p.priceOverride)}" placeholder="Ikuti Harga Global (${state.payment.basePrice})" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Nama Merchant QRIS Booth</label>
+                    <input id="bdQrisMerchant" type="text" value="${escapeHtml(p.qrisMerchant)}" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold" />
+                  </div>
+                </div>
+              </div>`;
+          } else if (selectedBoothTab === "theme") {
+            bodyHtml = `
+              <div class="space-y-4">
+                <div>
+                  <label class="text-xs font-bold text-zinc-600 block mb-2">Tema Layar Depan &amp; Sesi ${escapeHtml(p.code)} (Cloud Realtime)</label>
+                  <div class="grid grid-cols-3 gap-2.5">
+                    ${[
+                      { id: "cobalt", name: "Cobalt", desc: "Default Indie Zine" },
+                      { id: "korean", name: "Korean Pastel", desc: "Ungu Pastel Solid" },
+                      { id: "chrome", name: "Dark Chrome", desc: "Obsidian Neon" }
+                    ].map(t => `
+                      <button type="button" data-bd-theme="${t.id}" class="p-3.5 rounded-2xl border text-left transition active:scale-95 ${
+                        curTheme === t.id ? "btn-primary border-transparent" : "bg-white border-zinc-200 hover:border-indigo-300"
+                      }">
+                        <div class="text-xs font-extrabold">${t.name}</div>
+                        <div class="text-[10.5px] opacity-80 mt-0.5">${t.desc}</div>
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-zinc-600 block mb-1">Filter Kategori Template untuk Booth Ini</label>
+                  <select id="bdFrameCat" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
+                    <option value="ALL" ${p.frameCat === "ALL" ? "selected" : ""}>Tampilkan Semua Kategori (68+ Frame)</option>
+                    <option value="Y2K" ${p.frameCat === "Y2K" ? "selected" : ""}>Khusus Y2K &amp; Trendy</option>
+                    <option value="Minimalist" ${p.frameCat === "Minimalist" ? "selected" : ""}>Khusus Minimalist &amp; Korean</option>
+                    <option value="Event" ${p.frameCat === "Event" ? "selected" : ""}>Khusus Wedding &amp; Event</option>
+                  </select>
+                </div>
+              </div>`;
+          } else if (selectedBoothTab === "camera") {
+            bodyHtml = `
+              <div class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Orientasi Kamera</label>
+                    <select id="bdCamOrient" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
+                      <option value="landscape" ${p.camOrient === "landscape" ? "selected" : ""}>Landscape (16:9 Standar Booth)</option>
+                      <option value="portrait" ${p.camOrient === "portrait" ? "selected" : ""}>Portrait (9:16 Vertikal)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Zoom Digital (<span id="bdZoomVal">${p.camZoom}</span>×)</label>
+                    <input id="bdCamZoom" type="range" min="1" max="2" step="0.1" value="${p.camZoom}" class="w-full mt-2 accent-indigo-600" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-3.5 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 flex items-center justify-between">
+                    <span class="text-xs font-extrabold">Mirror Preview Kamera</span>
+                    <button type="button" id="bdCamMirror" class="sp-switch ${p.camMirror ? "is-on" : ""}"></button>
+                  </div>
+                  <div class="p-3.5 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 flex items-center justify-between">
+                    <span class="text-xs font-extrabold">Screen Flash Ringlight</span>
+                    <button type="button" id="bdScreenFlash" class="sp-switch ${p.screenFlash ? "is-on" : ""}"></button>
+                  </div>
+                </div>
+              </div>`;
+          } else {
+            bodyHtml = `
+              <div class="space-y-4">
+                <div class="p-4 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="text-xs font-extrabold">Stok Kertas ${escapeHtml(p.code)}: <span class="${paperVal <= 10 ? "text-amber-600" : "text-emerald-600"}">${paperVal} lembar</span></div>
+                    <div class="text-[11px] text-zinc-500">Alert otomatis jika stok ≤ 10 lembar</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" id="btnBdAddPaper50" class="btn-primary px-4 py-2 rounded-full text-xs font-extrabold">+50 Lbr</button>
+                    <button type="button" id="btnBdTestPrint" class="btn-glass px-4 py-2 rounded-full text-xs font-extrabold">Test Print</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-zinc-600 block mb-1">Bridge URL (Tervalidasi Lokal / HTTPS)</label>
+                  <input id="bdBridgeUrl" type="url" value="${escapeHtml(p.bridgeUrl)}" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Margin X (mm)</label>
+                    <input id="bdMarginX" type="number" value="${p.marginX}" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Margin Y (mm)</label>
+                    <input id="bdMarginY" type="number" value="${p.marginY}" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+                  </div>
+                </div>
+              </div>`;
+          }
+
+          const footerHtml = `
+            <div class="pt-4 mt-5 border-t border-zinc-200/70 flex justify-end">
+              <button type="button" id="btnBdSaveConfig" class="btn-primary px-6 py-2.5 rounded-full text-xs font-extrabold">Simpan Konfigurasi ${escapeHtml(p.code)}</button>
+            </div>`;
+
+          pane.innerHTML = headerHtml + bodyHtml + footerHtml;
+
+          const btnLock = document.getElementById("btnBdToggleLock");
+          if (btnLock && typeof window.__snaperaWriteBoothState === "function") {
+            btnLock.addEventListener("click", () => {
+              window.__snaperaWriteBoothState(selectedBoothId, { locked: !st.locked });
+              setTimeout(renderBoothDetail, 120);
+            });
+          }
+          const vol = document.getElementById("bdVolume");
+          if (vol) vol.addEventListener("input", () => { const v = document.getElementById("bdVolVal"); if (v) v.textContent = vol.value; });
+          const zm = document.getElementById("bdCamZoom");
+          if (zm) zm.addEventListener("input", () => { const v = document.getElementById("bdZoomVal"); if (v) v.textContent = zm.value; });
+          ["bdMaintSwitch", "bdFreeSwitch", "bdCamMirror", "bdScreenFlash"].forEach((sid) => {
+            const sw = document.getElementById(sid);
+            if (sw) sw.addEventListener("click", () => sw.classList.toggle("is-on"));
+          });
+          pane.querySelectorAll("[data-bd-theme]").forEach((tbtn) => {
+            tbtn.addEventListener("click", () => {
+              const nextTheme = tbtn.dataset.bdTheme;
+              if (typeof window.__snaperaWriteBoothState === "function") {
+                window.__snaperaWriteBoothState(selectedBoothId, { welcomeTheme: nextTheme });
+              }
+              showToast(`Tema ${p.code} diubah ke ${nextTheme.toUpperCase()}`, "success");
+              setTimeout(renderBoothDetail, 120);
+            });
+          });
+          const btnAdd50 = document.getElementById("btnBdAddPaper50");
+          if (btnAdd50 && typeof window.__snaperaWriteBoothState === "function") {
+            btnAdd50.addEventListener("click", () => {
+              window.__snaperaWriteBoothState(selectedBoothId, { paperStock: paperVal + 50 });
+              showToast(`Stok kertas ${p.code} ditambah +50 lbr!`, "success");
+              setTimeout(renderBoothDetail, 120);
+            });
+          }
+          const btnTestPr = document.getElementById("btnBdTestPrint");
+          if (btnTestPr) {
+            btnTestPr.addEventListener("click", () => showToast(`Perintah Test Print dikirim ke ${p.code} (${p.label})`, "info"));
+          }
+          const btnSaveBd = document.getElementById("btnBdSaveConfig");
+          if (btnSaveBd) {
+            btnSaveBd.addEventListener("click", () => {
+              if (selectedBoothTab === "ops") {
+                p.label = (document.getElementById("bdLabel")?.value || p.label).trim() || p.label;
+                p.maintenance = !!document.getElementById("bdMaintSwitch")?.classList.contains("is-on");
+                p.maintenanceMsg = document.getElementById("bdMaintMsg")?.value || p.maintenanceMsg;
+                p.openTime = document.getElementById("bdOpenTime")?.value || p.openTime;
+                p.closeTime = document.getElementById("bdCloseTime")?.value || p.closeTime;
+                p.lang = document.getElementById("bdLang")?.value || p.lang;
+                p.volume = Number(document.getElementById("bdVolume")?.value || p.volume);
+              } else if (selectedBoothTab === "price") {
+                p.freeEvent = !!document.getElementById("bdFreeSwitch")?.classList.contains("is-on");
+                p.priceOverride = document.getElementById("bdPriceOverride")?.value || "";
+                p.qrisMerchant = document.getElementById("bdQrisMerchant")?.value || p.qrisMerchant;
+              } else if (selectedBoothTab === "theme") {
+                p.frameCat = document.getElementById("bdFrameCat")?.value || "ALL";
+              } else if (selectedBoothTab === "camera") {
+                p.camOrient = document.getElementById("bdCamOrient")?.value || "landscape";
+                p.camZoom = Number(document.getElementById("bdCamZoom")?.value || 1);
+                p.camMirror = !!document.getElementById("bdCamMirror")?.classList.contains("is-on");
+                p.screenFlash = !!document.getElementById("bdScreenFlash")?.classList.contains("is-on");
+              } else {
+                const rawUrl = (document.getElementById("bdBridgeUrl")?.value || "").trim();
+                if (rawUrl && typeof isSafeBridgeUrl === "function" && !isSafeBridgeUrl(rawUrl)) {
+                  showToast("Bridge URL harus menggunakan localhost/LAN HTTP atau HTTPS yang valid.", "error");
+                  return;
+                }
+                p.bridgeUrl = rawUrl || p.bridgeUrl;
+                p.marginX = Number(document.getElementById("bdMarginX")?.value || 0);
+                p.marginY = Number(document.getElementById("bdMarginY")?.value || 0);
+              }
+              saveProfiles();
+              if (typeof window.__snaperaSyncBoothBadgesV3 === "function") {
+                window.__snaperaSyncBoothBadgesV3(window.__snaperaBoothStatesRef || {});
+              }
+              showToast(`Konfigurasi ${p.code} (${p.label}) berhasil disimpan!`, "success");
+              renderBoothDetail();
+            });
+          }
+          if (window.lucide) lucide.createIcons();
+        };
+        window.__snaperaRenderBoothDetail = renderBoothDetail;
+
+        document.querySelectorAll("#boothDetailTabStrip .ws-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedBoothTab = btn.dataset.boothTab;
+            renderBoothDetail();
+          });
+        });
+
+        const btnReloadBooth = document.getElementById("btnBoothRemoteReload");
+        if (btnReloadBooth) {
+          btnReloadBooth.addEventListener("click", () => {
+            const p = boothProfiles[selectedBoothId] || DEFAULT_PROFILES[selectedBoothId];
+            showToast(`Sinyal Remote Reload dikirim ke ${p.code} (${p.label})`, "info");
+          });
+        }
+
+        const presetSel = document.getElementById("sdTimerPreset");
+        if (presetSel) {
+          presetSel.addEventListener("change", () => {
+            const cdEl = document.getElementById("sdInitialCountdown");
+            if (!cdEl) return;
+            cdEl.value = presetSel.value === "fast" ? 3 : presetSel.value === "relaxed" ? 7 : 5;
+          });
+        }
+        try {
+          const savedV3 = JSON.parse(localStorage.getItem(V3_SETTINGS_KEY) || "null");
+          if (savedV3) {
+            if (savedV3.footerDefault && document.getElementById("sdFooterDefault")) document.getElementById("sdFooterDefault").value = savedV3.footerDefault;
+            if (savedV3.exportQuality && document.getElementById("sdExportQuality")) document.getElementById("sdExportQuality").value = savedV3.exportQuality;
+            if (savedV3.galleryRetention && document.getElementById("sdGalleryRetention")) document.getElementById("sdGalleryRetention").value = savedV3.galleryRetention;
+            if (typeof savedV3.qrDownload === "boolean" && document.getElementById("sdQrDownloadEnabled")) document.getElementById("sdQrDownloadEnabled").checked = savedV3.qrDownload;
+            if (savedV3.maxCopies && document.getElementById("sdMaxCopies")) document.getElementById("sdMaxCopies").value = savedV3.maxCopies;
+            if (savedV3.autoLockIdle && document.getElementById("sdAutoLockIdle")) document.getElementById("sdAutoLockIdle").value = savedV3.autoLockIdle;
+          }
+        } catch (_) {}
+
+        const saveBtn = document.getElementById("btnSaveSettingDevice");
+        if (saveBtn) {
+          saveBtn.addEventListener("click", () => {
+            const v3Payload = {
+              footerDefault: document.getElementById("sdFooterDefault")?.value || "snapera • capture your vibe",
+              exportQuality: document.getElementById("sdExportQuality")?.value || "ultra",
+              galleryRetention: document.getElementById("sdGalleryRetention")?.value || "30",
+              qrDownload: !!document.getElementById("sdQrDownloadEnabled")?.checked,
+              maxCopies: Number(document.getElementById("sdMaxCopies")?.value || 4),
+              autoLockIdle: Number(document.getElementById("sdAutoLockIdle")?.value || 15)
+            };
+            try { localStorage.setItem(V3_SETTINGS_KEY, JSON.stringify(v3Payload)); } catch (_) {}
+            const newPinEl = document.getElementById("sdNewAdminPin");
+            if (newPinEl && newPinEl.value.trim().length >= 6 && typeof sha256Sync === "function") {
+              try {
+                localStorage.setItem("snapera_custom_admin_pin_hash_v1", sha256Sync("snapera-v2-salt::pin::" + newPinEl.value.trim()));
+                newPinEl.value = "";
+              } catch (_) {}
+            }
+          });
+        }
+
+        window.__snaperaRenderTopTemplates();
+        window.__snaperaSyncBoothBadgesV3(window.__snaperaBoothStatesRef || {});
       })();
 
     }

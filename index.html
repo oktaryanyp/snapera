@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>snapera — Self-Service Photobooth & Cloud Admin Suite</title>
   <script>
@@ -54,17 +55,17 @@
     }
     body.is-welcome-korean .overlap-shadow-wide,
     body.theme-korean #loginSnaperaSvg .overlap-shadow-wide {
-      stroke: #080424;
-      stroke-opacity: 0.38;
+      stroke: #5645c8;
+      stroke-opacity: 0.24;
     }
     body.is-welcome-korean .overlap-shadow-core,
     body.theme-korean #loginSnaperaSvg .overlap-shadow-core {
-      stroke: #050217;
-      stroke-opacity: 0.46;
+      stroke: #4635b8;
+      stroke-opacity: 0.32;
     }
     body.is-welcome-korean .overlap-top-stroke,
     body.theme-korean #loginSnaperaSvg .overlap-top-stroke {
-      stroke: #18114d;
+      stroke: #7c6ae8;
       stroke-width: 24.2;
     }
   </style>
@@ -409,6 +410,20 @@
           </span>
         </div>
       </div>
+      </div>
+    </div>
+
+    <!-- KOREAN PASTEL LOGIN AMBIENT LAYER (SOLID PASTEL ACCENTS, ZERO GRADIENTS) -->
+    <div class="login-korean-only flex fixed top-4 sm:top-6 left-4 sm:left-8 z-20 pointer-events-none items-center gap-2">
+      <span class="px-3 py-1.5 rounded-2xl bg-[#fef7da] border border-[#f6c953]/60 text-[#9e6d04] text-[10px] sm:text-xs font-extrabold tracking-wide shadow-sm">☺ SNAPERA STUDIO</span>
+      <span class="hidden sm:inline-flex px-3 py-1.5 rounded-2xl bg-[#fff0f2] border border-[#ef837b]/45 text-[#d4606b] text-[10px] font-extrabold tracking-wide shadow-sm">PASTEL EDITION</span>
+    </div>
+    <div class="login-korean-only hidden sm:flex fixed bottom-0 inset-x-0 z-10 pointer-events-none border-t border-[#7c6ae8]/15 bg-[#ffffff]/90 backdrop-blur-md px-6 py-2.5 items-center justify-between text-[10px] font-bold tracking-[0.14em] uppercase text-[#6d6a82]">
+      <span class="text-[#7c6ae8] font-extrabold">✦ SNAPERA SELF-PHOTO STUDIO</span>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full bg-[#e9f9f1] text-[#369c70]">68 FRAMES</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-[#eaf4ff] text-[#3b82d6]">HD PRINT + LIVE GIF</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-[#fff0f2] text-[#de6b78]">CLOUD REALTIME</span>
       </div>
     </div>
 
@@ -1525,151 +1540,222 @@
   <!-- FULL ADMIN CONSOLE (SNAPERA — CLEAN, ZERO DUPLICATES)     -->
   <!-- ========================================================= -->
   <div id="adminAppWrapper" class="hidden min-h-[100dvh] lg:h-[100dvh] lg:overflow-hidden w-full flex-col lg:flex-row relative">
-    <!-- Mobile Sidebar Backdrop (Identical Desktop Sidebar Drawer on HP) -->
-    <div id="adminSidebarBackdrop" class="hidden fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-sm lg:hidden transition-opacity"></div>
+    <!-- Legacy backdrop kept hidden for compatibility -->
+    <div id="adminSidebarBackdrop" class="hidden fixed inset-0 z-40 bg-zinc-950/50 backdrop-blur-sm lg:hidden"></div>
 
-    <!-- Unified Left Sidebar (100% Identical on PC & HP Slide-Over Drawer) -->
-    <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full lg:translate-x-0 lg:static bg-gradient-to-b from-[#1a1252] via-[#150f42] to-[#110c36] backdrop-blur-xl text-white flex flex-col justify-between p-4 shrink-0 h-[100dvh] overflow-y-auto shadow-2xl transition-transform duration-200 ease-out">
-      <div>
-        <div class="sidebar-header-row flex items-center justify-between px-1.5 pt-1.5 pb-5">
-          <!-- Brand: Shantell Sans 'Snapera' Wordmark + Cloud Admin Console -->
-          <div class="sidebar-expanded-logo flex flex-col items-start min-w-0">
-            <div id="adminSidebarBrand" class="font-hand-cobalt text-[26px] lg:text-[28px] font-extrabold tracking-tight text-white leading-none select-none">Snapera</div>
-            <div class="text-[10px] text-indigo-200/75 font-semibold mt-1 tracking-wide">Cloud Admin Console</div>
+    <!-- ========================================================= -->
+    <!-- HP FLOATING TOP HEADER CAPSULE (LOGO + SEARCH + BOOTHS + KIOSK + LOGOUT) -->
+    <!-- ========================================================= -->
+    <div id="adminHpTopBar" class="lg:hidden sticky top-3 z-40 mx-3 mt-3 mb-2">
+      <div class="hp-top-capsule px-3 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="sb-brand-btn shrink-0 text-[15px] font-hand-cobalt">S</div>
+          <div class="min-w-0">
+            <div class="font-hand-cobalt text-[15px] font-extrabold leading-tight truncate">Snapera</div>
+            <div class="text-[9.5px] opacity-75 font-semibold leading-none mt-0.5">Cloud Admin</div>
           </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnHpAdminSearch" type="button" title="Cari Menu / Pengaturan" aria-label="Cari Menu" class="hp-header-icon-btn">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+          <div id="hpAdminActiveBooths" class="flex items-center gap-1"></div>
+          <button id="btnAdminLogoutMobile" type="button" title="Kembali ke Layar Depan" aria-label="Layar Depan" class="hp-kiosk-btn">
+            <i data-lucide="monitor" class="w-4 h-4"></i>
+          </button>
+          <button id="btnAdminSignOutMobile" type="button" title="Keluar Akun" aria-label="Keluar Akun" class="hp-header-icon-btn hp-logout-btn">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <!-- Floating HP Search Popover -->
+      <div id="hpAdminSearchPopover" class="hp-search-popover hidden mt-2 p-2.5">
+        <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/10">
+          <i data-lucide="search" class="w-4 h-4 opacity-75 shrink-0"></i>
+          <input id="hpAdminSearchInput" type="text" placeholder="Cari menu, booth, template, pengaturan..." class="w-full bg-transparent text-xs font-semibold outline-none placeholder:opacity-65" />
+          <button id="btnCloseHpSearch" type="button" class="opacity-75 hover:opacity-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div id="hpAdminSearchResults" class="mt-2 flex flex-col gap-1 max-h-52 overflow-y-auto"></div>
+      </div>
+    </div>
 
-          <!-- Minimized Desktop Brand: Circular 'S' Logo Only -->
-          <div class="sidebar-mini-logo sidebar-mini-s-outline hidden items-center justify-center w-10 h-10 shrink-0" title="Snapera">S</div>
-
-          <!-- Collapse / Expand (PC) & Close Drawer (HP) Button -->
-          <button id="btnToggleAdminSidebar" type="button" title="Perkecil / Tutup Menu" aria-label="Perkecil atau Tutup Menu" class="flex w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-indigo-100 items-center justify-center transition active:scale-95 shrink-0">
+    <!-- ========================================================= -->
+    <!-- PC FLOATING CAPSULE SIDEBAR (COLLAPSIBLE, 6 AUDITED MENUS) -->
+    <!-- ========================================================= -->
+    <aside id="adminSidebar" class="hidden lg:flex flex-col justify-between p-3.5 shrink-0 select-none">
+      <div class="flex flex-col gap-3 min-h-0">
+        <!-- Header Row -->
+        <div class="sidebar-header-row flex items-center justify-between gap-2 px-1 pt-0.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button id="btnAdminBrandToggle" type="button" title="Perluas / Perkecil Sidebar" class="sb-brand-btn shrink-0 text-[16px] font-hand-cobalt relative">
+              <span class="brand-s-text">S</span>
+              <span class="brand-expand-icon hidden items-center justify-center"><i data-lucide="panel-left-open" class="w-4 h-4"></i></span>
+            </button>
+            <div class="sidebar-expanded-logo min-w-0">
+              <div id="adminSidebarBrand" class="font-hand-cobalt text-[22px] font-extrabold tracking-tight leading-none truncate">Snapera</div>
+              <div class="text-[10px] opacity-75 font-semibold mt-1 tracking-wide">Cloud Admin Console</div>
+            </div>
+          </div>
+          <button id="btnToggleAdminSidebar" type="button" title="Perkecil Sidebar" aria-label="Perkecil Sidebar" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition active:scale-95 shrink-0">
             <i data-lucide="panel-left-close" class="w-4 h-4"></i>
           </button>
         </div>
 
-        <nav class="grid grid-cols-1 gap-1.5 text-xs font-semibold">
-          <button data-admin-page="dashboard" title="Dashboard" aria-label="Dashboard" class="admin-nav-btn flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white/20 text-white transition">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span class="sidebar-label inline truncate">Dashboard</span>
+        <!-- Quick Search Bar -->
+        <div class="sb-search-wrap relative flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/12 border border-white/15 transition">
+          <i data-lucide="search" class="w-4 h-4 opacity-80 shrink-0"></i>
+          <input id="adminSidebarSearch" type="text" placeholder="Cari menu cepat..." class="sidebar-label w-full bg-transparent text-xs font-semibold outline-none placeholder:opacity-70" />
+          <span class="sb-tooltip">Cari Cepat</span>
+        </div>
+
+        <!-- 6 Audited Navigation Items -->
+        <nav class="flex flex-col gap-1.5 text-xs font-semibold">
+          <button data-admin-page="dashboard" data-active="true" title="Dashboard" aria-label="Dashboard" class="admin-nav-btn is-active relative flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white/20 text-white transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label inline truncate">Dashboard</span>
+            <span class="sb-tooltip">Dashboard</span>
           </button>
-          <button data-admin-page="template" title="Template" aria-label="Template" class="admin-nav-btn flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="frame" class="w-4 h-4 shrink-0"></i><span class="sidebar-label inline truncate">Template</span>
+          <button data-admin-page="booths" title="Kelola Booth" aria-label="Kelola Booth" class="admin-nav-btn relative flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl opacity-85 hover:opacity-100 hover:bg-white/10 transition">
+            <i data-lucide="monitor-smartphone" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label inline truncate">Kelola Booth</span>
+            <span class="sb-tooltip">Kelola Booth &amp; Detail</span>
           </button>
-          <button data-admin-page="transactions" title="Transaksi &amp; Voucher" aria-label="Transaksi dan Voucher" class="admin-nav-btn flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i><span class="sidebar-label inline truncate">Transaksi &amp; Voucher</span>
+          <button data-admin-page="template" title="Template" aria-label="Template" class="admin-nav-btn relative flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl opacity-85 hover:opacity-100 hover:bg-white/10 transition">
+            <i data-lucide="frame" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label inline truncate">Template</span>
+            <span class="sb-tooltip">Template Frame</span>
           </button>
-          <button data-admin-page="pricing" title="Harga Bundle" aria-label="Harga Bundle" class="admin-nav-btn flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="tags" class="w-4 h-4 shrink-0"></i><span class="sidebar-label inline truncate">Harga Bundle</span>
+          <button data-admin-page="transactions" title="Keuangan &amp; Promo" aria-label="Keuangan dan Promo" class="admin-nav-btn relative flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl opacity-85 hover:opacity-100 hover:bg-white/10 transition">
+            <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label inline truncate">Keuangan &amp; Promo</span>
+            <span class="sb-tooltip">Keuangan, Harga &amp; Promo</span>
           </button>
-          <button data-admin-page="gallery" title="Galeri Sesi" aria-label="Galeri Sesi" class="admin-nav-btn flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="images" class="w-4 h-4 shrink-0"></i><span class="sidebar-label inline truncate">Galeri Sesi</span>
+          <button data-admin-page="gallery" title="Galeri Sesi" aria-label="Galeri Sesi" class="admin-nav-btn relative flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl opacity-85 hover:opacity-100 hover:bg-white/10 transition">
+            <i data-lucide="images" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label inline truncate">Galeri Sesi</span>
+            <span class="sb-tooltip">Galeri Arsip Sesi</span>
           </button>
-          <button data-admin-page="settings" title="Pengaturan Device" aria-label="Pengaturan Device" class="admin-nav-btn flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl text-indigo-100/75 hover:bg-white/10 hover:text-white transition">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i><span class="sidebar-label inline truncate">Pengaturan Device</span>
+          <button data-admin-page="settings" title="Pengaturan" aria-label="Pengaturan" class="admin-nav-btn relative flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-2xl opacity-85 hover:opacity-100 hover:bg-white/10 transition">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label inline truncate">Pengaturan</span>
+            <span class="sb-tooltip">Pengaturan &amp; Keamanan</span>
           </button>
         </nav>
       </div>
 
-      <!-- Unified Return-to-Kiosk & Sign Out (Identical on PC & HP) -->
-      <div class="flex flex-col gap-2 pt-5 border-t border-white/10 mt-6">
-        <button id="btnAdminLogout" title="Kembali ke Layar Depan" class="sidebar-footer-btn w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#4b33f5] to-[#6d4aff] hover:brightness-110 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
+      <!-- Bottom Section: Booth Avatars + Kiosk Card + Logout -->
+      <div class="flex flex-col gap-2.5 pt-3 border-t border-white/15 mt-3">
+        <div class="px-1">
+          <div class="sidebar-label text-[10px] font-extrabold uppercase tracking-wider opacity-70 mb-2">Perangkat Booth</div>
+          <div id="pcSidebarBoothRow" class="sb-booth-row flex items-center gap-2"></div>
+        </div>
+        <button id="btnAdminLogout" type="button" title="Kembali ke Layar Depan" class="sb-kiosk-card relative w-full py-2.5 px-3.5 rounded-2xl bg-white/18 hover:bg-white/25 font-extrabold text-xs flex items-center justify-center gap-2 transition active:scale-95">
           <i data-lucide="monitor" class="w-4 h-4 shrink-0"></i>
           <span class="sidebar-label truncate">Kembali ke Layar Depan</span>
+          <span class="sb-tooltip">Kembali ke Layar Depan</span>
         </button>
-        <button id="btnAdminSignOut" title="Keluar Akun" class="sidebar-footer-btn w-full py-2.5 px-4 rounded-2xl bg-white/10 hover:bg-rose-500/25 text-rose-200 hover:text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
-          <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
-          <span class="sidebar-label truncate">Keluar Akun</span>
-        </button>
+        <div class="sb-footer-row flex items-center justify-between gap-2 px-1 pt-1">
+          <div class="sidebar-label flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-[11px] font-extrabold shrink-0">A</div>
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold leading-tight truncate">Owner Admin</div>
+              <div class="text-[9.5px] opacity-70 leading-none">Cloud Sync</div>
+            </div>
+          </div>
+          <button id="btnAdminSignOut" type="button" title="Keluar Akun" aria-label="Keluar Akun" class="w-8 h-8 rounded-full bg-white/12 hover:bg-rose-500/30 flex items-center justify-center transition active:scale-95 shrink-0">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
     </aside>
 
-    <!-- Admin Right Main Workspace -->
-    <div id="adminMainScroll" class="flex-1 min-w-0 p-4 sm:p-5 lg:p-7 pb-16 lg:pb-8 lg:overflow-y-auto lg:h-[100dvh]">
-      <!-- Clean Top Bar (Unified PC + HP Layout with Drawer Trigger on HP) -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5 mb-5 lg:mb-6">
-        <div class="flex items-center gap-3 min-w-0">
-          <button id="btnOpenAdminSidebarMobile" type="button" title="Buka Menu Admin" aria-label="Buka Menu Admin" class="lg:hidden w-10 h-10 rounded-2xl bg-white/90 border border-zinc-200/80 text-zinc-800 shadow-sm flex items-center justify-center shrink-0 active:scale-95 transition">
-            <i data-lucide="panel-left-open" class="w-5 h-5"></i>
-          </button>
-          <div class="min-w-0">
-            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-zinc-500">snapera Remote Management</div>
-            <h2 id="adminPageHeading" class="font-display text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#12121a] truncate">Dashboard</h2>
-          </div>
+    <!-- ========================================================= -->
+    <!-- MAIN ADMIN WORKSPACE                                      -->
+    <!-- ========================================================= -->
+    <div id="adminMainScroll" class="flex-1 min-w-0 px-3 sm:px-5 lg:px-6 py-3 lg:py-4 pb-24 lg:pb-8 lg:overflow-y-auto lg:h-[100dvh]">
+      <!-- Workspace Title Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4 lg:mb-5">
+        <div class="min-w-0">
+          <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-zinc-500">snapera Remote Management</div>
+          <h2 id="adminPageHeading" class="font-display text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#12121a] truncate">Dashboard</h2>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <div id="adminTopActiveBooths" class="flex flex-wrap items-center gap-1.5">
+          <div id="adminTopActiveBooths" class="hidden sm:flex flex-wrap items-center gap-1.5">
             <span class="px-3 py-1 rounded-full bg-zinc-100 text-zinc-500 text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-zinc-400"></span> Belum ada booth aktif
             </span>
           </div>
-          <span id="adminTopPaperPill" class="px-3 py-1 rounded-full bg-white/85 border border-zinc-200 text-[11px] sm:text-xs font-bold text-zinc-700">
+          <span id="adminTopPaperPill" class="px-3 py-1 rounded-full bg-white/90 border border-zinc-200 text-[11px] sm:text-xs font-bold text-zinc-700">
             Kertas: 48 lbr
           </span>
         </div>
       </div>
 
       <!-- ========================================= -->
-      <!-- ADMIN VIEW 1: DASHBOARD                   -->
+      <!-- ADMIN VIEW 1: DASHBOARD (ENRICHED)        -->
       <!-- ========================================= -->
       <div id="admin-view-dashboard" class="admin-view flex flex-col gap-5">
-        <!-- Realtime Cloud Booth Lock Controller (Booth 1, 2, 3) -->
-        <div class="glass-card p-5 flex flex-col gap-3.5 border border-indigo-200/70">
+        <!-- Row 1: KPI Metric Cards (Pastel Stat Accents) -->
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <div class="glass-card p-4 sm:p-5 flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 korean-pill-mint flex items-center justify-center shrink-0">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-zinc-500">Total Pendapatan</div>
+              <div id="kpiTotalNominal" class="korean-stat-1 font-display text-lg sm:text-xl font-extrabold text-[#12121a] mt-0.5 truncate">Rp 0</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 sm:p-5 flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-100 text-indigo-700 korean-pill-pink flex items-center justify-center shrink-0">
+              <i data-lucide="credit-card" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold text-zinc-500">Total Transaksi</div>
+              <div id="kpiTotalTx" class="korean-stat-2 font-display text-lg sm:text-xl font-extrabold text-[#12121a] mt-0.5">0</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 sm:p-5 flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-pink-100 text-pink-600 korean-pill-sky flex items-center justify-center shrink-0">
+              <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold text-zinc-500">Template Aktif</div>
+              <div id="kpiTemplateCount" class="korean-stat-3 font-display text-lg sm:text-xl font-extrabold text-[#12121a] mt-0.5">68 Frame</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 sm:p-5 flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 korean-pill-yellow flex items-center justify-center shrink-0">
+              <i data-lucide="ticket-percent" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold text-zinc-500">Voucher Aktif</div>
+              <div id="kpiVoucherCount" class="korean-stat-4 font-display text-lg sm:text-xl font-extrabold text-[#12121a] mt-0.5">3 Kode</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Realtime Cloud Booth Lock Controller -->
+        <div class="glass-card p-5 flex flex-col gap-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-display font-extrabold text-base text-[#12121a]">Kendali Kunci Perangkat Booth (Cloud Realtime)</h3>
               <p class="text-xs text-zinc-500 font-medium mt-0.5">Pantau status online dan buka/kunci layar tiap booth secara independen lewat Firebase Cloud.</p>
             </div>
-            
+            <button type="button" onclick="window.__snaperaSwitchAdminPage && window.__snaperaSwitchAdminPage('booths')" class="btn-glass px-3.5 py-1.5 rounded-full text-[11px] font-extrabold flex items-center gap-1.5">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Detail Booth
+            </button>
           </div>
           <div id="adminBoothControlGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
         </div>
 
-        <!-- Row 1: KPI Metric Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="glass-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <i data-lucide="wallet" class="w-6 h-6"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-zinc-500">Total Pendapatan</div>
-              <div id="kpiTotalNominal" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5 truncate">Rp 0</div>
-            </div>
-          </div>
-          <div class="glass-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
-              <i data-lucide="credit-card" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-zinc-500">Total Transaksi</div>
-              <div id="kpiTotalTx" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5">0</div>
-            </div>
-          </div>
-          <div class="glass-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center shrink-0">
-              <i data-lucide="layout-grid" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-zinc-500">Template Aktif</div>
-              <div id="kpiTemplateCount" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5">6 Frame</div>
-            </div>
-          </div>
-          <div class="glass-card p-5 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-              <i data-lucide="ticket-percent" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-zinc-500">Voucher Aktif</div>
-              <div id="kpiVoucherCount" class="font-display text-xl font-extrabold text-[#12121a] mt-0.5">3 Kode</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Row 2: Active Booth 1 Card + 7-Day Revenue Chart -->
+        <!-- Row 3: Active Booths + Notifications + 7-Day Revenue Chart -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <div class="xl:col-span-6 glass-card p-5 flex flex-col gap-4">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Active Booth Devices</div>
-                <h3 class="font-display text-xl sm:text-2xl font-extrabold text-[#12121a]">Booth Aktif Saat Ini</h3>
+                <h3 class="font-display text-lg sm:text-xl font-extrabold text-[#12121a]">Booth Aktif &amp; Notifikasi</h3>
               </div>
               <span id="dashActiveBoothCountBadge" class="px-3 py-1 rounded-full bg-zinc-100 text-zinc-600 text-xs font-extrabold shrink-0">0 Booth Online</span>
             </div>
@@ -1678,19 +1764,16 @@
                 Belum ada perangkat booth yang online saat ini.
               </div>
             </div>
-
             <div class="grid grid-cols-2 gap-2.5 text-xs">
-              <div class="p-2.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/70 flex items-center justify-between">
-                <span class="text-emerald-700 font-bold">Mode Kamera</span>
-                <span class="font-bold text-emerald-900">Webcam Asli</span>
+              <div class="p-2.5 rounded-2xl bg-emerald-50/80 border border-emerald-200/70 korean-pill-mint flex items-center justify-between">
+                <span class="font-bold">Mode Kamera</span>
+                <span class="font-extrabold">Webcam Asli</span>
               </div>
-              <div class="p-2.5 rounded-2xl bg-indigo-50/80 border border-indigo-200/70 flex items-center justify-between">
-                <span class="text-indigo-700 font-bold">Email Relay</span>
-                <span id="dashEmailStatusText" class="font-bold text-indigo-900">Share / Mailto</span>
+              <div class="p-2.5 rounded-2xl bg-indigo-50/80 border border-indigo-200/70 korean-pill-sky flex items-center justify-between">
+                <span class="font-bold">Email Relay</span>
+                <span id="dashEmailStatusText" class="font-extrabold">Share / Mailto</span>
               </div>
             </div>
-
-            <!-- Rich Live Notifications & System Alerts (No +Isi 50 Button) -->
             <div class="flex flex-col gap-2">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
@@ -1700,42 +1783,76 @@
               </div>
               <div id="adminNotificationList" class="flex flex-col gap-1.5"></div>
             </div>
-
-            <!-- 3 Distinct Quick Action Tiles (Zero Overlap with Sidebar!) -->
-            <div class="grid grid-cols-3 gap-3 pt-1">
-              <button id="btnTileCreateTicket" class="p-4 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 hover:brightness-105 text-white flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-md">
-                <i data-lucide="qr-code" class="w-6 h-6"></i>
-                <span class="text-xs font-extrabold text-center">Buat QR Ticket</span>
+            <div class="grid grid-cols-3 gap-2.5 pt-1">
+              <button id="btnTileCreateTicket" class="p-3.5 rounded-2xl bg-amber-500 hover:brightness-105 text-white flex flex-col items-center justify-center gap-1.5 transition active:scale-95 shadow-sm">
+                <i data-lucide="qr-code" class="w-5 h-5"></i>
+                <span class="text-[11px] font-extrabold text-center">QR Ticket</span>
               </button>
-              <button id="btnTileCreateVoucher" class="p-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 hover:brightness-105 text-white flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-md">
-                <i data-lucide="ticket-percent" class="w-6 h-6"></i>
-                <span class="text-xs font-extrabold text-center">Buat Voucher</span>
+              <button id="btnTileCreateVoucher" class="p-3.5 rounded-2xl bg-indigo-600 hover:brightness-105 text-white flex flex-col items-center justify-center gap-1.5 transition active:scale-95 shadow-sm">
+                <i data-lucide="ticket-percent" class="w-5 h-5"></i>
+                <span class="text-[11px] font-extrabold text-center">Voucher</span>
               </button>
-              <button id="btnTileExportCsv" class="p-4 rounded-2xl bg-[#12121a] hover:bg-zinc-800 text-white flex flex-col items-center justify-center gap-2 transition active:scale-95 shadow-md">
-                <i data-lucide="file-spreadsheet" class="w-6 h-6 text-emerald-400"></i>
-                <span class="text-xs font-extrabold text-center">Export CSV</span>
+              <button id="btnTileExportCsv" class="p-3.5 rounded-2xl bg-[#12121a] hover:bg-zinc-800 text-white flex flex-col items-center justify-center gap-1.5 transition active:scale-95 shadow-sm">
+                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-400"></i>
+                <span class="text-[11px] font-extrabold text-center">Export CSV</span>
               </button>
             </div>
           </div>
 
-          <!-- Right: 7-Day Revenue Chart -->
-          <div class="xl:col-span-6 glass-card p-5 flex flex-col justify-between">
-            <div class="flex items-center justify-between mb-3">
-              <div>
-                <div class="text-xs font-bold text-zinc-500">Grafik Pendapatan Photobooth</div>
-                <div class="font-display text-xl font-extrabold text-[#12121a]">7 Hari Terakhir</div>
+          <div class="xl:col-span-6 flex flex-col gap-5">
+            <div class="glass-card p-5 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <div class="text-xs font-bold text-zinc-500">Grafik Pendapatan Photobooth</div>
+                  <div class="font-display text-lg sm:text-xl font-extrabold text-[#12121a]">7 Hari Terakhir</div>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 korean-pill-mint">Live Sync</span>
               </div>
-              <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">Live Sync</span>
+              <div class="relative h-56 w-full">
+                <canvas id="revenueChart"></canvas>
+              </div>
             </div>
-            <div class="relative h-64 w-full">
-              <canvas id="revenueChart"></canvas>
+
+            <!-- Enriched Dashboard Card: Template Terpopuler -->
+            <div class="glass-card p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Insight Katalog</div>
+                  <h3 class="font-display text-base font-extrabold text-[#12121a]">Template Terpopuler &amp; Ringkasan Sistem</h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 korean-pill-yellow">SHA-256 Aktif</span>
+              </div>
+              <div id="adminTopTemplatesList" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- ========================================= -->
-      <!-- ADMIN VIEW 2: TEMPLATE MANAGER & BUILDER  -->
+      <!-- ADMIN VIEW 2: KELOLA BOOTH & DETAIL (5 TAB) -->
+      <!-- ========================================= -->
+      <div id="admin-view-booths" class="admin-view hidden flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div id="boothDetailSelectorRow" class="grid grid-cols-3 gap-2.5 w-full sm:w-auto sm:flex sm:items-center"></div>
+          <button id="btnBoothRemoteReload" type="button" class="btn-glass px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Remote Reload
+          </button>
+        </div>
+
+        <!-- 5 Horizontal Sub-Tabs (Flex-Shrink 0 — iOS Bug Fixed!) -->
+        <div id="boothDetailTabStrip" class="ws-tab-strip">
+          <button type="button" data-booth-tab="ops" class="ws-tab-btn is-active">Operasional &amp; Jadwal</button>
+          <button type="button" data-booth-tab="price" class="ws-tab-btn">Harga &amp; QRIS</button>
+          <button type="button" data-booth-tab="theme" class="ws-tab-btn">Tema &amp; Frame</button>
+          <button type="button" data-booth-tab="camera" class="ws-tab-btn">Kamera &amp; Flash</button>
+          <button type="button" data-booth-tab="printer" class="ws-tab-btn">Printer &amp; Margin</button>
+        </div>
+
+        <div id="boothDetailPane" class="glass-card p-5"></div>
+      </div>
+
+      <!-- ========================================= -->
+      <!-- ADMIN VIEW 3: TEMPLATE MANAGER & BUILDER  -->
       <!-- ========================================= -->
       <div id="admin-view-template" class="admin-view hidden flex-col gap-4">
         <!-- Sub-Tab Mode Buttons -->
@@ -2001,31 +2118,19 @@
         </div>
       </div>
 
+
       <!-- ========================================= -->
-      <!-- ADMIN VIEW 3: TRANSAKSI & VOUCHER         -->
+      <!-- ADMIN VIEW 4: KEUANGAN & PROMO (3 TAB)    -->
       <!-- ========================================= -->
-      <div id="admin-view-transactions" class="admin-view hidden flex-col gap-5">
-        <!-- Voucher Manager Card -->
-        <div class="glass-card p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 class="font-display font-extrabold text-lg">Manajemen Voucher &amp; QR Ticket</h3>
-              <p class="text-xs text-zinc-500">Kode voucher langsung aktif di layar Paywall Kiosk.</p>
-            </div>
-            <div class="flex gap-2">
-              <button id="btnTxCreateTicket" class="btn-glass px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
-                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-amber-600"></i> QR Ticket
-              </button>
-              <button id="btnTxCreateVoucher" class="btn-primary px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Voucher
-              </button>
-            </div>
-          </div>
-          <div id="adminVoucherList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div id="admin-view-transactions" class="admin-view hidden flex-col gap-4">
+        <div id="financeTabStrip" class="ws-tab-strip">
+          <button type="button" data-fin-tab="history" class="ws-tab-btn is-active">Riwayat Transaksi</button>
+          <button type="button" data-fin-tab="pricing" class="ws-tab-btn">Harga Global</button>
+          <button type="button" data-fin-tab="promo" class="ws-tab-btn">Voucher &amp; QR Ticket</button>
         </div>
 
-        <!-- Filterable Transactions Table (Per Tanggal / Mingguan / Bulanan + Per Booth) -->
-        <div class="glass-card p-5 overflow-x-auto">
+        <!-- TAB A: RIWAYAT TRANSAKSI -->
+        <div id="fin-pane-history" class="fin-pane glass-card p-5 overflow-x-auto">
           <div class="flex flex-col gap-3 mb-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -2073,16 +2178,12 @@
             <tbody id="adminTxTableBody" class="divide-y divide-zinc-100 font-semibold"></tbody>
           </table>
         </div>
-      </div>
 
-      <!-- ========================================= -->
-      <!-- ADMIN VIEW 4: HARGA BUNDLE                -->
-      <!-- ========================================= -->
-      <div id="admin-view-pricing" class="admin-view hidden flex-col gap-5">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- TAB B: HARGA GLOBAL (MERGED CLEANLY FROM HARGA BUNDLE) -->
+        <div id="fin-pane-pricing" class="fin-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div class="lg:col-span-6 glass-card p-6">
-            <h3 class="font-display font-extrabold text-xl mb-1">Pengaturan Harga Sesi</h3>
-            <p class="text-xs text-zinc-500 mb-5">Perubahan harga langsung tersinkronisasi ke layar Paywall Kiosk.</p>
+            <h3 class="font-display font-extrabold text-xl mb-1">Pengaturan Harga Global</h3>
+            <p class="text-xs text-zinc-500 mb-5">Tarif dasar default untuk seluruh booth (dapat di-override per cabang di menu Kelola Booth).</p>
             <div class="space-y-4">
               <div>
                 <label class="text-xs font-bold text-zinc-600 block mb-1">Harga Dasar Sesi — 1 Lembar (Rp)</label>
@@ -2092,15 +2193,33 @@
                 <label class="text-xs font-bold text-zinc-600 block mb-1">Harga Tambahan Cetak / Lembar (Rp)</label>
                 <input id="bundleExtraPrice" type="number" value="10000" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-zinc-200 font-mono font-bold text-sm" />
               </div>
-              <button id="btnSaveBundlePricing" class="btn-primary px-6 py-3 rounded-full text-xs font-extrabold">Simpan Harga Bundle</button>
+              <button id="btnSaveBundlePricing" class="btn-primary px-6 py-3 rounded-full text-xs font-extrabold">Simpan Harga Global</button>
             </div>
           </div>
-
           <div class="lg:col-span-6 glass-card p-6">
             <h3 class="font-display font-extrabold text-xl mb-1">Simulasi Kalkulasi Paket</h3>
             <p class="text-xs text-zinc-500 mb-4">Pratinjau tarif otomatis yang dilihat pelanggan di Paywall.</p>
             <div id="pricingPreviewCards" class="space-y-2.5 text-xs"></div>
           </div>
+        </div>
+
+        <!-- TAB C: VOUCHER & QR TICKET -->
+        <div id="fin-pane-promo" class="fin-pane hidden glass-card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-display font-extrabold text-lg">Manajemen Voucher &amp; QR Ticket</h3>
+              <p class="text-xs text-zinc-500">Kode voucher langsung aktif di layar Paywall Kiosk.</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btnTxCreateTicket" class="btn-glass px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-amber-600"></i> QR Ticket
+              </button>
+              <button id="btnTxCreateVoucher" class="btn-primary px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Voucher
+              </button>
+            </div>
+          </div>
+          <div id="adminVoucherList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
       </div>
 
@@ -2126,235 +2245,279 @@
         </div>
       </div>
 
+
       <!-- ========================================= -->
-      <!-- ADMIN VIEW 6: PENGATURAN DEVICE (5 TAB)   -->
+      <!-- ADMIN VIEW 6: PENGATURAN (4 CLEAN TABS)   -->
       <!-- ========================================= -->
       <div id="admin-view-settings" class="admin-view hidden flex-col gap-4">
-        <div class="glass-card overflow-hidden">
-          <!-- 5 Clean Tabs -->
-          <div class="px-5 pt-3 flex items-center gap-1 border-b border-zinc-200/70 overflow-x-auto text-xs font-bold">
-            <button data-sd-tab="general" class="sd-tab px-3.5 py-3 border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap">General &amp; Kamera</button>
-            <button data-sd-tab="timer" class="sd-tab px-3.5 py-3 border-b-2 border-transparent text-zinc-500 whitespace-nowrap">Timer</button>
-            <button data-sd-tab="paper" class="sd-tab px-3.5 py-3 border-b-2 border-transparent text-zinc-500 whitespace-nowrap">Kertas &amp; Print</button>
-            <button data-sd-tab="branding" class="sd-tab px-3.5 py-3 border-b-2 border-transparent text-zinc-500 whitespace-nowrap">Tema &amp; Tampilan</button>
-            <button data-sd-tab="email" class="sd-tab px-3.5 py-3 border-b-2 border-transparent text-zinc-500 whitespace-nowrap">Integrasi Email</button>
+        <div id="settingsTabStrip" class="ws-tab-strip">
+          <button type="button" data-sd-tab="security" class="sd-tab ws-tab-btn is-active">Keamanan &amp; Akun</button>
+          <button type="button" data-sd-tab="timer" class="sd-tab ws-tab-btn">Umum &amp; Timer</button>
+          <button type="button" data-sd-tab="branding" class="sd-tab ws-tab-btn">Branding &amp; Arsip</button>
+          <button type="button" data-sd-tab="email" class="sd-tab ws-tab-btn">Email</button>
+        </div>
+
+        <div class="glass-card p-5 sm:p-6">
+          <!-- TAB 1: KEAMANAN & AKUN -->
+          <div id="sd-pane-security" class="sd-pane space-y-5 max-w-3xl">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-2xl bg-emerald-50/75 border border-emerald-200/70 korean-pill-mint flex items-center gap-3">
+                <i data-lucide="shield-check" class="w-5 h-5 shrink-0"></i>
+                <div>
+                  <div class="text-xs font-extrabold">Salted SHA-256 Auth</div>
+                  <div class="text-[11px] opacity-80">Zero password plaintext di kode klien</div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-indigo-50/75 border border-indigo-200/70 korean-pill-sky flex items-center gap-3">
+                <i data-lucide="lock" class="w-5 h-5 shrink-0"></i>
+                <div>
+                  <div class="text-xs font-extrabold">Proteksi Brute-Force</div>
+                  <div class="text-[11px] opacity-80">Kunci otomatis 30 dtk setelah 5× salah</div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50/75 border border-amber-200/70 korean-pill-yellow flex items-center gap-3">
+                <i data-lucide="key-round" class="w-5 h-5 shrink-0"></i>
+                <div>
+                  <div class="text-xs font-extrabold">Signed Session + TTL</div>
+                  <div class="text-[11px] opacity-80">Anti manipulasi localStorage (12 jam)</div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-pink-50/75 border border-pink-200/70 korean-pill-pink flex items-center gap-3">
+                <i data-lucide="shield-alert" class="w-5 h-5 shrink-0"></i>
+                <div>
+                  <div class="text-xs font-extrabold">XSS, CSV &amp; CSPRNG Shield</div>
+                  <div class="text-[11px] opacity-80">Sanitasi HTML, CSV aman &amp; tiket kripto</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Ubah PIN Admin Baru</label>
+                <input id="sdNewAdminPin" type="password" placeholder="Min. 6 digit" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Auto-Lock Admin Idle (Menit)</label>
+                <input id="sdAutoLockIdle" type="number" min="5" max="120" value="15" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Batas Percobaan Login</label>
+                <input id="sdMaxLoginAttempts" type="number" min="3" max="10" value="5" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+            </div>
           </div>
 
-          <div class="p-6">
-            <!-- TAB 1: GENERAL & KAMERA -->
-            <div id="sd-pane-general" class="sd-pane space-y-4 max-w-2xl">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Mode Alur Kiosk</label>
-                  <select id="sdFlowMode" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
-                    <option value="hybrid">Hybrid (Foto → Studio Editor → Cetak)</option>
-                    <option value="express">Express (Foto → Langsung Cetak &amp; Unduh)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Lensa Kamera Default</label>
-                  <select id="sdFacingMode" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
-                    <option value="user">Kamera Depan (Selfie)</option>
-                    <option value="environment">Kamera Belakang</option>
-                  </select>
-                </div>
-              </div>
-              <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white/80 border border-zinc-200/80">
-                <div>
-                  <div class="text-xs font-extrabold">Mirror Kamera Default</div>
-                  <div class="text-[11px] text-zinc-500">Membalik pratinjau kamera seperti cermin saat berpose</div>
-                </div>
-                <input id="sdMirrorDefault" type="checkbox" checked class="w-5 h-5 accent-indigo-600" />
-              </label>
-              <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white/80 border border-zinc-200/80">
-                <div>
-                  <div class="text-xs font-extrabold">Aktifkan Animasi Tali Logo snapera</div>
-                  <div class="text-[11px] text-zinc-500">Tampilkan animasi vektor looping snapera di layar Standby</div>
-                </div>
-                <input id="sdAnimatedLogo" type="checkbox" checked class="w-5 h-5 accent-indigo-600" />
-              </label>
+          <!-- TAB 2: UMUM & TIMER (TANPA ALUR KIOSK & TANPA RETAKE TOGGLE) -->
+          <div id="sd-pane-timer" class="sd-pane hidden space-y-4 max-w-3xl">
+            <div class="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200/70 korean-pill-sky text-xs font-bold">
+              Keunggulan Snapera: pelanggan bebas retake foto sepuasnya selama <strong>Durasi Sesi Foto</strong> masih berjalan.
             </div>
-
-            <!-- TAB 2: TIMER -->
-            <div id="sd-pane-timer" class="sd-pane hidden space-y-4 max-w-2xl">
-              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
-                Seluruh nilai timer di bawah menggunakan satuan detik.
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Standby Kosong (detik)</label>
-                  <input id="sdStandbyTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Payment Time</label>
-                  <input id="sdPaymentTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Frame Picker Time</label>
-                  <input id="sdFrameTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Photo Session Time</label>
-                  <input id="sdPhotoTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Countdown per Jepretan</label>
-                  <input id="sdInitialCountdown" type="number" min="1" max="10" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Editor Time</label>
-                  <input id="sdEditorTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">End Screen Time</label>
-                  <input id="sdEndScreenTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 3: KERTAS & PRINT (INTEGRASI PRINTER NYATA PER BOOTH) -->
-            <div id="sd-pane-paper" class="sd-pane hidden space-y-5 max-w-4xl">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Stok Kertas Saat Ini (Lembar)</label>
-                  <input id="sdPaperStock" type="number" min="0" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Batas Peringatan Kertas Menipis</label>
-                  <input id="sdPaperThreshold" type="number" min="1" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
-                </div>
-              </div>
-
-              <!-- Per-Booth Real Printer Integration -->
-              <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-emerald-50/70 via-white to-indigo-50/60 border border-emerald-200/80 space-y-4">
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider">Real Printer Integration</span>
-                      <span class="text-[11px] font-bold text-indigo-700">Bisa Diatur Saat Offline</span>
-                    </div>
-                    <h4 class="font-display font-extrabold text-base text-[#12121a] mt-1">Integrasi Printer Nyata per Booth</h4>
-                    <p class="text-xs text-zinc-600 font-medium mt-0.5">Hubungkan tiap akun booth langsung ke printer fisiknya (DNP, Canon SELPHY, HiTi, Epson, atau Local Print Server) lengkap dengan ukuran kertas &amp; uji cetak nyata.</p>
-                  </div>
-                </div>
-
-                <div id="adminBoothPrinterGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-3.5"></div>
-
-                <div class="p-3.5 rounded-2xl bg-white/90 border border-zinc-200/80 text-[11px] text-zinc-600 leading-relaxed space-y-1">
-                  <div class="font-extrabold text-[#12121a]">💡 Tips Cetak Otomatis Tanpa Dialog (Silent Print) di PC Booth:</div>
-                  <div>• <strong>Mode Driver Printer OS:</strong> Jalankan Chrome/Edge dengan flag <code class="px-1.5 py-0.5 rounded bg-zinc-100 font-mono text-[10px] text-indigo-700">--kiosk-printing</code> dan atur printer booth sebagai Default Printer OS (ukuran 4R / 2×6 borderless).</div>
-                  <div>• <strong>Mode Local Print Bridge (HTTP):</strong> Arahkan ke agent print lokal (mis. <code class="px-1.5 py-0.5 rounded bg-zinc-100 font-mono text-[10px] text-indigo-700">http://localhost:9100/print</code>) yang menerima JSON <code>{ boothId, printerName, paperSize, copies, imageDataUrl }</code>.</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 4: BRANDING & LOGO -->
-            <div id="sd-pane-branding" class="sd-pane hidden space-y-5 max-w-3xl">
-              <!-- TEMA LAYAR DEPAN PER BOOTH (CLOUD REALTIME) -->
-              <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-indigo-50/80 via-white to-amber-50/70 border border-indigo-200/80 space-y-4">
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-0.5 rounded-full bg-[#4c35f5] text-white text-[10px] font-extrabold uppercase tracking-wider">Per-Booth Theme</span>
-                      <span class="text-[11px] font-bold text-emerald-700">Cloud Realtime</span>
-                    </div>
-                    <h4 class="font-display font-extrabold text-base text-[#12121a] mt-1">Tema Layar Depan Setiap Booth</h4>
-                    <p class="text-xs text-zinc-500 font-medium mt-0.5">Pilih tampilan layar standby secara terpisah untuk Booth 1, Booth 2, dan Booth 3. Antar booth bisa menggunakan tema berbeda secara bersamaan.</p>
-                  </div>
-                </div>
-
-                <div id="adminBoothThemeGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-
-                <!-- Tema Halaman Login (Global Cloud Sync) -->
-                <div class="pt-3 border-t border-indigo-100 flex flex-wrap items-center justify-between gap-2.5">
-                  <div>
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-xs font-extrabold text-[#12121a]">Tema Halaman Login</span>
-                      <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-extrabold uppercase tracking-wider">Default: Cobalt</span>
-                    </div>
-                    <div class="text-[11px] text-zinc-500">Pilih tampilan halaman login untuk semua perangkat (Booth &amp; Admin). Tersinkron otomatis via Cloud.</div>
-                  </div>
-                  <div class="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-white border border-zinc-200 shadow-sm">
-                    <button id="btnLoginThemeCobalt" type="button" data-login-theme="cobalt" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Cobalt</button>
-                    <button id="btnLoginThemeKorean" type="button" data-login-theme="korean" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Korean Style</button>
-                    <button id="btnLoginThemeChrome" type="button" data-login-theme="chrome" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Dark Chrome</button>
-                  </div>
-                </div>
-
-                <!-- Pratinjau Layar Admin -->
-                <div class="pt-3 border-t border-indigo-100 flex flex-wrap items-center justify-between gap-2.5">
-                  <div>
-                    <div class="text-xs font-extrabold text-[#12121a]">Tema Tampilan Admin &amp; Sesi Uji Coba</div>
-                    <div class="text-[11px] text-zinc-500">Terapkan tema ke seluruh halaman Admin serta layar standby &amp; sesi foto saat login sebagai Admin.</div>
-                  </div>
-                  <div class="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-white border border-zinc-200 shadow-sm">
-                    <button id="btnAdminPreviewCobalt" type="button" data-admin-preview-theme="cobalt" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Cobalt</button>
-                    <button id="btnAdminPreviewKorean" type="button" data-admin-preview-theme="korean" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Korean Style</button>
-                    <button id="btnAdminPreviewChrome" type="button" data-admin-preview-theme="chrome" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Dark Chrome</button>
-                  </div>
-                </div>
-              </div>
-
-
-            </div>
-
-            <!-- TAB 5: INTEGRASI EMAIL NYATA (WEBHOOK / EMAILJS) -->
-            <div id="sd-pane-email" class="sd-pane hidden space-y-4 max-w-2xl">
-
-              <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 space-y-1.5">
-                <div class="font-extrabold">Pengiriman Email Otomatis (Lampiran IMG &amp; GIF Nyata)</div>
-                <p class="leading-relaxed text-indigo-900/85">
-                  Karena website berjalan statis di browser (mis. GitHub Pages), pilih salah satu relay gratis di bawah agar email terkirim otomatis dengan lampiran <strong>PNG + GIF</strong>. Jika belum diisi, tombol Kirim otomatis menggunakan <strong>Web Share / Mailto + Unduh IMG &amp; GIF</strong>.
-                </p>
-              </div>
-
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="text-xs font-bold text-zinc-600 block mb-1">Metode Pengiriman Email</label>
-                <select id="sdEmailProvider" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
-                  <option value="share">Bawaan Browser (Web Share / Mailto + Unduh IMG &amp; GIF)</option>
-                  <option value="webhook">Google Apps Script / Webhook URL (Gratis &amp; Lampiran Asli)</option>
-                  <option value="emailjs">EmailJS REST API</option>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Preset Timer Global</label>
+                <select id="sdTimerPreset" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
+                  <option value="normal">Normal (Countdown 5 dtk • Standar)</option>
+                  <option value="fast">Cepat / Ramai (Countdown 3 dtk)</option>
+                  <option value="relaxed">Santai (Countdown 7 dtk)</option>
                 </select>
               </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Batas Maksimal Cetak / Sesi (Lembar)</label>
+                <input id="sdMaxCopies" type="number" min="1" max="12" value="4" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Durasi Sesi Foto (Bebas Retake, dtk)</label>
+                <input id="sdPhotoTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Countdown Jepretan (dtk)</label>
+                <input id="sdInitialCountdown" type="number" min="1" max="10" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Batas Waktu Bayar QRIS (dtk)</label>
+                <input id="sdPaymentTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Pilih Frame (dtk)</label>
+                <input id="sdFrameTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Studio Editor (dtk)</label>
+                <input id="sdEditorTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Layar Selesai / End Screen (dtk)</label>
+                <input id="sdEndScreenTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Standby Kosong (dtk)</label>
+                <input id="sdStandbyTime" type="number" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+              </div>
+            </div>
+          </div>
 
-              <div id="sdEmailWebhookBox" class="hidden space-y-2.5">
-                <label class="text-xs font-bold text-zinc-600 block">Google Apps Script Web App URL (Gratis Gmail)</label>
-                <input id="sdWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/..../exec" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono" />
-                <div class="flex flex-wrap items-center gap-2">
-                  <button id="btnCopyGasScript" type="button" class="px-3.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold active:scale-95 transition">📋 Salin Kode Apps Script</button>
-                  <button id="btnTestWebhookEmail" type="button" class="px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-extrabold active:scale-95 transition">✉️ Tes Kirim Email</button>
+          <!-- TAB 3: BRANDING & ARSIP (TANPA NAMA STUDIO) -->
+          <div id="sd-pane-branding" class="sd-pane hidden space-y-5 max-w-3xl">
+            <div class="p-4 sm:p-5 rounded-3xl bg-white/90 border border-indigo-200/70 space-y-4">
+              <!-- Tema Halaman Login -->
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-extrabold text-[#12121a]">Tema Halaman Login</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 korean-pill-mint text-[9px] font-extrabold uppercase tracking-wider">Default: Cobalt</span>
+                  </div>
+                  <div class="text-[11px] text-zinc-500">Pilih tampilan halaman login untuk semua perangkat (Booth &amp; Admin). Tersinkron otomatis via Cloud.</div>
                 </div>
-                <p class="text-[11px] text-zinc-500 leading-relaxed">Buka <strong>script.google.com</strong> → New Project → tempel kode Apps Script → <strong>Deploy → New deployment → Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>) → salin URL <code>/exec</code> ke kolom di atas lalu Simpan.</p>
+                <div class="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-white border border-zinc-200 shadow-sm">
+                  <button id="btnLoginThemeCobalt" type="button" data-login-theme="cobalt" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Cobalt</button>
+                  <button id="btnLoginThemeKorean" type="button" data-login-theme="korean" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Korean Pastel</button>
+                  <button id="btnLoginThemeChrome" type="button" data-login-theme="chrome" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Dark Chrome</button>
+                </div>
               </div>
 
-              <div id="sdEmailJsBox" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- Pratinjau Layar Admin & Sesi -->
+              <div class="pt-3 border-t border-zinc-200/70 flex flex-wrap items-center justify-between gap-2.5">
                 <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Service ID</label>
-                  <input id="sdEmailJsService" type="text" placeholder="service_xxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono" />
+                  <div class="text-xs font-extrabold text-[#12121a]">Tema Tampilan Admin &amp; Sesi Uji Coba</div>
+                  <div class="text-[11px] text-zinc-500">Terapkan tema ke seluruh halaman Admin serta layar standby &amp; sesi foto saat login sebagai Admin.</div>
                 </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Template ID</label>
-                  <input id="sdEmailJsTemplate" type="text" placeholder="template_xxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono" />
-                </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Public Key</label>
-                  <input id="sdEmailJsKey" type="text" placeholder="public_xxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono" />
+                <div class="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-white border border-zinc-200 shadow-sm">
+                  <button id="btnAdminPreviewCobalt" type="button" data-admin-preview-theme="cobalt" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Cobalt</button>
+                  <button id="btnAdminPreviewKorean" type="button" data-admin-preview-theme="korean" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Korean Pastel</button>
+                  <button id="btnAdminPreviewChrome" type="button" data-admin-preview-theme="chrome" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold transition">Dark Chrome</button>
                 </div>
               </div>
             </div>
 
-            <!-- Save Settings Footer -->
-            <div class="pt-5 mt-6 border-t border-zinc-200/70 flex flex-wrap items-center justify-between gap-3">
-              <button id="btnResetAllSettings" type="button" class="text-xs font-bold text-rose-600 hover:underline">Reset Pengaturan ke Default</button>
-              <button id="btnSaveSettingDevice" type="button" class="btn-primary px-7 py-3 rounded-full text-xs font-extrabold flex items-center gap-2">
-                <i data-lucide="check" class="w-4 h-4"></i> Simpan Semua Pengaturan
-              </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Footer Default Photostrip</label>
+                <input id="sdFooterDefault" type="text" value="snapera • capture your vibe" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Kualitas Ekspor Foto &amp; GIF</label>
+                <select id="sdExportQuality" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
+                  <option value="ultra">Ultra HD (300 DPI + Live GIF Halus)</option>
+                  <option value="balanced">Seimbang (HD 200 DPI + GIF Cepat)</option>
+                  <option value="fast">Cepat (Hemat Kuota Cloud)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Auto-Hapus Arsip Galeri</label>
+                <select id="sdGalleryRetention" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
+                  <option value="7">7 Hari</option>
+                  <option value="30" selected>30 Hari (Disarankan)</option>
+                  <option value="90">90 Hari</option>
+                  <option value="0">Simpan Permanen</option>
+                </select>
+              </div>
+              <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white/80 border border-zinc-200/80">
+                <div>
+                  <div class="text-xs font-extrabold">QR Unduh Softfile Pelanggan</div>
+                  <div class="text-[11px] text-zinc-500">Tampilkan QR PNG + GIF di layar selesai</div>
+                </div>
+                <input id="sdQrDownloadEnabled" type="checkbox" checked class="w-5 h-5 accent-indigo-600" />
+              </label>
             </div>
+
+            <label class="flex items-center justify-between p-3.5 rounded-2xl bg-white/80 border border-zinc-200/80">
+              <div>
+                <div class="text-xs font-extrabold">Animasi Tali Logo Snapera</div>
+                <div class="text-[11px] text-zinc-500">Tampilkan animasi vektor looping Snapera di layar Standby</div>
+              </div>
+              <input id="sdAnimatedLogo" type="checkbox" checked class="w-5 h-5 accent-indigo-600" />
+            </label>
+          </div>
+
+          <!-- TAB 4: INTEGRASI EMAIL -->
+          <div id="sd-pane-email" class="sd-pane hidden space-y-4 max-w-2xl">
+            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 space-y-1.5">
+              <div class="font-extrabold">Pengiriman Email Otomatis (Lampiran IMG &amp; GIF Nyata)</div>
+              <p class="leading-relaxed text-indigo-900/85">
+                Pilih relay gratis di bawah agar email terkirim otomatis dengan lampiran <strong>PNG + GIF</strong>. Jika belum diisi, tombol Kirim otomatis menggunakan <strong>Web Share / Mailto + Unduh IMG &amp; GIF</strong>.
+              </p>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-zinc-600 block mb-1">Metode Pengiriman Email</label>
+              <select id="sdEmailProvider" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
+                <option value="share">Bawaan Browser (Web Share / Mailto + Unduh IMG &amp; GIF)</option>
+                <option value="webhook">Google Apps Script / Webhook URL (Gratis &amp; Lampiran Asli)</option>
+                <option value="emailjs">EmailJS REST API</option>
+              </select>
+            </div>
+            <div id="sdEmailWebhookBox" class="hidden space-y-2.5">
+              <label class="text-xs font-bold text-zinc-600 block">Google Apps Script Web App URL (Gratis Gmail)</label>
+              <input id="sdWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/..../exec" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono" />
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnCopyGasScript" type="button" class="px-3.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold active:scale-95 transition">📋 Salin Kode Apps Script</button>
+                <button id="btnTestWebhookEmail" type="button" class="px-3.5 py-2 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-extrabold active:scale-95 transition">✉️ Tes Kirim Email</button>
+              </div>
+            </div>
+            <div id="sdEmailJsBox" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Service ID</label>
+                <input id="sdEmailJsService" type="text" placeholder="service_xxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Template ID</label>
+                <input id="sdEmailJsTemplate" type="text" placeholder="template_xxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-zinc-600 block mb-1">Public Key</label>
+                <input id="sdEmailJsKey" type="text" placeholder="public_xxxx" class="w-full px-3 py-2 rounded-xl bg-white border border-zinc-200 text-xs font-mono" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Hidden Legacy Anchors (Ensures Zero JS Breakage for Booth-Specific Controls Moved to Kelola Booth) -->
+          <div class="hidden" aria-hidden="true">
+            <select id="sdFlowMode"><option value="hybrid" selected>Hybrid</option><option value="express">Express</option></select>
+            <select id="sdFacingMode"><option value="user" selected>Front</option><option value="environment">Back</option></select>
+            <input id="sdMirrorDefault" type="checkbox" checked />
+            <input id="sdPaperStock" type="number" value="48" />
+            <input id="sdPaperThreshold" type="number" value="10" />
+            <div id="adminBoothThemeGrid"></div>
+            <div id="adminBoothPrinterGrid"></div>
+          </div>
+
+          <!-- Save Settings Footer -->
+          <div class="pt-5 mt-6 border-t border-zinc-200/70 flex flex-wrap items-center justify-between gap-3">
+            <button id="btnResetAllSettings" type="button" class="text-xs font-bold text-rose-600 hover:underline">Reset Pengaturan ke Default</button>
+            <button id="btnSaveSettingDevice" type="button" class="btn-primary px-7 py-3 rounded-full text-xs font-extrabold flex items-center gap-2">
+              <i data-lucide="check" class="w-4 h-4"></i> Simpan Semua Pengaturan
+            </button>
           </div>
         </div>
       </div>
-
     </div>
+
+    <!-- ========================================================= -->
+    <!-- HP FLOATING BOTTOM CAPSULE 6-ICON NAVBAR (ZERO LEAK)      -->
+    <!-- ========================================================= -->
+    <nav id="adminHpBottomNav" class="lg:hidden fixed bottom-3 inset-x-3 z-40">
+      <div class="hp-bottom-capsule p-1.5 grid grid-cols-6 gap-1">
+        <button type="button" data-admin-page="dashboard" title="Dashboard" aria-label="Dashboard" class="hp-nav-pill is-active">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        </button>
+        <button type="button" data-admin-page="booths" title="Kelola Booth" aria-label="Kelola Booth" class="hp-nav-pill">
+          <i data-lucide="monitor-smartphone" class="w-5 h-5"></i>
+        </button>
+        <button type="button" data-admin-page="template" title="Template" aria-label="Template" class="hp-nav-pill">
+          <i data-lucide="frame" class="w-5 h-5"></i>
+        </button>
+        <button type="button" data-admin-page="transactions" title="Keuangan &amp; Promo" aria-label="Keuangan dan Promo" class="hp-nav-pill">
+          <i data-lucide="receipt" class="w-5 h-5"></i>
+        </button>
+        <button type="button" data-admin-page="gallery" title="Galeri Sesi" aria-label="Galeri Sesi" class="hp-nav-pill">
+          <i data-lucide="images" class="w-5 h-5"></i>
+        </button>
+        <button type="button" data-admin-page="settings" title="Pengaturan" aria-label="Pengaturan" class="hp-nav-pill">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </nav>
   </div>
 
   <!-- Success Setting Device Modal (Ref Image 3) -->

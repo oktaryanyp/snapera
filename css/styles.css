@@ -2455,3 +2455,1231 @@
       border: 1px solid rgba(125, 211, 252, 0.34) !important;
     }
 
+
+
+    /* ============================================================
+       DARK CHROME / Y2K — COMPREHENSIVE ADMIN ALL-MENU THEME FIX
+       Eliminates leftover light Tailwind opacity backgrounds & dark text
+       ============================================================ */
+    body.is-welcome-chrome #screen-welcome {
+      overflow-x: hidden !important;
+    }
+
+    /* 1. Neutral Light Surfaces (including /50../95 opacity variants) inside Admin & Modals */
+    body.theme-chrome #adminMainScroll [class*="bg-white/50"],
+    body.theme-chrome #adminMainScroll [class*="bg-white/60"],
+    body.theme-chrome #adminMainScroll [class*="bg-white/65"],
+    body.theme-chrome #adminMainScroll [class*="bg-white/70"],
+    body.theme-chrome #adminMainScroll [class*="bg-white/75"],
+    body.theme-chrome #adminMainScroll [class*="bg-white/80"],
+    body.theme-chrome #adminMainScroll [class*="bg-white/85"],
+    body.theme-chrome #adminMainScroll [class*="bg-white/90"],
+    body.theme-chrome #adminMainScroll [class*="bg-white/95"],
+    body.theme-chrome #adminMainScroll [class*="bg-zinc-50"],
+    body.theme-chrome #adminMainScroll [class*="bg-zinc-100"],
+    body.theme-chrome #adminMainScroll [class*="bg-zinc-200"],
+    body.theme-chrome #adminMainScroll [class*="bg-zinc-300"] {
+      background: rgba(15, 22, 42, 0.88) !important;
+      border-color: rgba(186, 212, 255, 0.18) !important;
+      color: #e2ecff !important;
+    }
+
+    /* 2. Indigo / Violet / Purple / Fuchsia Light Surfaces (Email Relay, Info Notifs, Pricing, Template) */
+    body.theme-chrome #adminMainScroll [class*="bg-indigo-50"],
+    body.theme-chrome #adminMainScroll [class*="bg-indigo-100"],
+    body.theme-chrome #adminMainScroll [class*="bg-violet-50"],
+    body.theme-chrome #adminMainScroll [class*="bg-violet-100"],
+    body.theme-chrome #adminMainScroll [class*="bg-purple-100"],
+    body.theme-chrome #adminMainScroll [class*="bg-fuchsia-100"] {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(29, 78, 216, 0.10)) !important;
+      border-color: rgba(96, 165, 250, 0.34) !important;
+      color: #dbeafe !important;
+    }
+
+    /* 3. Emerald Light Surfaces (Active Booth rows, Camera Mode, Email Active, Paper OK) */
+    body.theme-chrome #adminMainScroll [class*="bg-emerald-50"],
+    body.theme-chrome #adminMainScroll [class*="bg-emerald-100"],
+    body.theme-chrome #adminMainScroll [class*="bg-emerald-200"] {
+      background: rgba(16, 185, 129, 0.14) !important;
+      border-color: rgba(52, 211, 153, 0.32) !important;
+      color: #a7f3d0 !important;
+    }
+
+    /* 4. Amber Light Surfaces (Unlock Warning, Low Paper) */
+    body.theme-chrome #adminMainScroll [class*="bg-amber-50"],
+    body.theme-chrome #adminMainScroll [class*="bg-amber-100"],
+    body.theme-chrome #adminMainScroll [class*="bg-amber-200"] {
+      background: rgba(245, 158, 11, 0.14) !important;
+      border-color: rgba(251, 191, 36, 0.34) !important;
+      color: #fde68a !important;
+    }
+
+    /* 5. Rose Light Surfaces (Delete buttons, Alerts, Expired badges) */
+    body.theme-chrome #adminMainScroll [class*="bg-rose-50"],
+    body.theme-chrome #adminMainScroll [class*="bg-rose-100"] {
+      background: rgba(244, 63, 94, 0.15) !important;
+      border-color: rgba(251, 113, 133, 0.34) !important;
+      color: #fecdd3 !important;
+    }
+
+    /* 6. High-Contrast Luminous Text Overrides for Dark Text Utilities inside Admin */
+    body.theme-chrome #adminMainScroll .text-emerald-950,
+    body.theme-chrome #adminMainScroll .text-emerald-900,
+    body.theme-chrome #adminMainScroll .text-emerald-800,
+    body.theme-chrome #adminMainScroll .text-emerald-700,
+    body.theme-chrome #adminMainScroll .text-emerald-600 {
+      color: #6ee7b7 !important;
+    }
+    body.theme-chrome #adminMainScroll .text-indigo-950,
+    body.theme-chrome #adminMainScroll .text-indigo-900,
+    body.theme-chrome #adminMainScroll .text-indigo-700,
+    body.theme-chrome #adminMainScroll .text-indigo-600,
+    body.theme-chrome #adminMainScroll .text-violet-700,
+    body.theme-chrome #adminMainScroll .text-purple-700 {
+      color: #93c5fd !important;
+    }
+    body.theme-chrome #adminMainScroll .text-amber-900,
+    body.theme-chrome #adminMainScroll .text-amber-800,
+    body.theme-chrome #adminMainScroll .text-amber-700,
+    body.theme-chrome #adminMainScroll .text-amber-600 {
+      color: #fcd34d !important;
+    }
+    body.theme-chrome #adminMainScroll .text-rose-800,
+    body.theme-chrome #adminMainScroll .text-rose-700,
+    body.theme-chrome #adminMainScroll .text-rose-600,
+    body.theme-chrome #adminMainScroll .text-pink-600 {
+      color: #fda4af !important;
+    }
+    body.theme-chrome #adminMainScroll .text-zinc-950,
+    body.theme-chrome #adminMainScroll .text-zinc-900,
+    body.theme-chrome #adminMainScroll .text-zinc-800,
+    body.theme-chrome #adminMainScroll .text-\[\#12121a\] {
+      color: #f1f5ff !important;
+    }
+    body.theme-chrome #adminMainScroll .text-zinc-700,
+    body.theme-chrome #adminMainScroll .text-zinc-600 {
+      color: #b8c9e8 !important;
+    }
+
+    /* 7. Primary Purple/Indigo Buttons & Active Filter Pills inside Admin -> Electric Cobalt Chrome */
+    body.theme-chrome #adminMainScroll button[class*="bg-[#4c35f5]"],
+    body.theme-chrome #adminMainScroll button[class*="bg-indigo-600"],
+    body.theme-chrome #adminMainScroll .admin-gal-booth-tab.bg-\[\#12121a\],
+    body.theme-chrome #adminMainScroll .tpl-cat-btn.bg-\[\#12121a\] {
+      background: linear-gradient(180deg, #4b82ff 0%, #1746e8 100%) !important;
+      border: 1px solid rgba(214, 232, 255, 0.45) !important;
+      color: #ffffff !important;
+    }
+
+    /* 8. Sticky Template Category Bar & Table Headers in Dark Chrome */
+    body.theme-chrome #tplStickyCategoryBar {
+      background: rgba(8, 12, 24, 0.94) !important;
+      border-color: rgba(186, 212, 255, 0.2) !important;
+    }
+    body.theme-chrome #adminMainScroll thead,
+    body.theme-chrome #adminMainScroll thead tr {
+      background: rgba(15, 23, 44, 0.95) !important;
+      color: #93c5fd !important;
+    }
+    body.theme-chrome #adminMainScroll tbody tr {
+      border-color: rgba(186, 212, 255, 0.12) !important;
+    }
+
+    /* 9. Admin Modals (Voucher, QR Ticket, Upload Template, Bundle, PIN) in Dark Chrome */
+    body.theme-chrome #modalCreateVoucher > div,
+    body.theme-chrome #modalAdminQrTicket > div,
+    body.theme-chrome #modalCustomTemplate > div,
+    body.theme-chrome #modalAdminPin > div,
+    body.theme-chrome #modalBundleEditor > div {
+      background: linear-gradient(180deg, rgba(13, 19, 36, 0.98), rgba(7, 10, 20, 0.99)) !important;
+      border: 1px solid rgba(186, 212, 255, 0.24) !important;
+      color: #f1f5ff !important;
+    }
+    body.theme-chrome #modalCreateVoucher input,
+    body.theme-chrome #modalCreateVoucher select,
+    body.theme-chrome #modalCustomTemplate input,
+    body.theme-chrome #modalCustomTemplate select,
+    body.theme-chrome #modalAdminPin input {
+      background: rgba(10, 15, 30, 0.92) !important;
+      border-color: rgba(186, 212, 255, 0.24) !important;
+      color: #f1f5ff !important;
+    }
+    body.theme-chrome #modalCreateVoucher .text-zinc-900,
+    body.theme-chrome #modalAdminQrTicket .text-zinc-900,
+    body.theme-chrome #modalCustomTemplate .text-zinc-900,
+    body.theme-chrome #modalAdminPin .text-zinc-900 {
+      color: #f8fbff !important;
+    }
+    body.theme-chrome #modalCreateVoucher .text-zinc-500,
+    body.theme-chrome #modalAdminQrTicket .text-zinc-500,
+    body.theme-chrome #modalCustomTemplate .text-zinc-500,
+    body.theme-chrome #modalAdminPin .text-zinc-500 {
+      color: #9eb3d9 !important;
+    }
+
+
+
+    /* Dark Chrome Ticker: Smooth seamless scroll to the RIGHT only */
+    @keyframes chromeTickerScrollRight {
+      0% { transform: translateX(-50%); }
+      100% { transform: translateX(0%); }
+    }
+    .chrome-ticker-inner {
+      padding-right: 2.25rem;
+      animation: chromeTickerScrollRight 26s linear infinite !important;
+      will-change: transform;
+    }
+
+
+
+    /* Korean Style Ticker: Smooth seamless scroll to the RIGHT only */
+    .korean-ticker-inner {
+      padding-right: 2.25rem;
+      animation: chromeTickerScrollRight 26s linear infinite !important;
+      will-change: transform;
+    }
+
+
+
+    /* ============================================================
+       MOBILE WELCOME SCREEN SIMPLIFICATION (< 768px)
+       Hide corner decorative widgets & studio clocks on HP while
+       keeping core functions (Logo, Start CTA, Lock & Exit buttons).
+       ============================================================ */
+    @media (max-width: 767px) {
+      /* Hide live clocks on all 3 themes */
+      #chromeStudioClock,
+      #cobaltStudioClock,
+      #koreanStudioClock,
+      #screen-welcome .korean-pill:has(#koreanStudioClock),
+      #screen-welcome span:has(#cobaltStudioClock) {
+        display: none !important;
+      }
+
+      /* Hide corner decorative sketches, floating stickers, and top-left status badges */
+      #screen-welcome .cobalt-sketch-a,
+      #screen-welcome .cobalt-sketch-b,
+      #screen-welcome .korean-bob-a,
+      #screen-welcome .korean-bob-b,
+      #screen-welcome > .cobalt-only.fixed.top-5,
+      #screen-welcome > .korean-only.fixed.top-5,
+      #screen-welcome > .chrome-only.fixed.top-5,
+      #screen-welcome > .cobalt-only.fixed.bottom-\[13\%\],
+      #screen-welcome > .cobalt-only.fixed.bottom-\[12\%\],
+      #screen-welcome > footer.cobalt-only {
+        display: none !important;
+      }
+    }
+
+
+
+    /* ============================================================
+       UNIFIED BUTTON HOVER & CLICK (ACTIVE) INTERACTION SYSTEM
+       Applies crisp, responsive tactile effects across ALL 3 THEMES
+       (Cobalt, Korean Style, Dark Chrome / Y2K) including Template UI
+       ============================================================ */
+    button:not(:disabled) {
+      cursor: pointer;
+      transition:
+        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.16s ease,
+        box-shadow 0.18s ease,
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        color 0.16s ease;
+    }
+    button:disabled {
+      cursor: not-allowed !important;
+      opacity: 0.52 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+
+    /* Universal tactile press feedback on click/tap */
+    button:not(:disabled):active {
+      transform: scale(0.96) translateY(1px) !important;
+      filter: brightness(0.94) !important;
+    }
+
+    /* Universal smooth hover elevation & feedback on pointer devices */
+    @media (hover: hover) {
+      button:not(:disabled):hover {
+        filter: brightness(1.06);
+      }
+
+      /* Template Mode Tabs, Category Pills, & Action Buttons across ALL themes */
+      #btnTplModeList:hover,
+      #btnTplModeCreate:hover,
+      #tplCategoryBar button:hover,
+      #tplSubList button:hover,
+      #adminMainScroll .sd-tab:hover,
+      #adminMainScroll .admin-gal-booth-tab:hover,
+      #adminSidebar .admin-nav-btn:hover,
+      #adminSidebar .sidebar-footer-btn:hover,
+      #adminMainScroll button:not(:disabled):hover {
+        transform: translateY(-1.5px);
+      }
+    }
+
+    /* --- 1. COBALT THEME BUTTON POLISH --- */
+    body.theme-cobalt #tplSubList button.bg-\[\#12121a\],
+    body.theme-cobalt #btnTplModeList.bg-\[\#12121a\],
+    body.theme-cobalt #btnTplModeCreate.bg-\[\#12121a\] {
+      background: #1238d6 !important;
+      color: #ffffff !important;
+      border: 1px solid #0b269c !important;
+    }
+    @media (hover: hover) {
+      body.theme-cobalt #tplSubList button.bg-\[\#12121a\]:hover,
+      body.theme-cobalt #btnTplModeList.bg-\[\#12121a\]:hover,
+      body.theme-cobalt #btnTplModeCreate.bg-\[\#12121a\]:hover,
+      body.theme-cobalt #tplCategoryBar button.bg-indigo-600:hover {
+        background: #0e2eb8 !important;
+        box-shadow: 0 6px 16px -6px rgba(18, 56, 214, 0.55) !important;
+      }
+      body.theme-cobalt #tplCategoryBar button:not(.bg-indigo-600):hover,
+      body.theme-cobalt #btnTplModeList:not(.bg-\[\#12121a\]):hover,
+      body.theme-cobalt #btnTplModeCreate:not(.bg-\[\#12121a\]):hover,
+      body.theme-cobalt #tplSubList button[class*="bg-white"]:hover {
+        background: #eef2ff !important;
+        border-color: #1238d6 !important;
+        color: #1238d6 !important;
+        box-shadow: 0 4px 12px -6px rgba(18, 56, 214, 0.32) !important;
+      }
+      body.theme-cobalt #tplSubList button[class*="bg-amber-100"]:hover {
+        background: #fde68a !important;
+        box-shadow: 0 4px 12px -6px rgba(217, 119, 6, 0.4) !important;
+      }
+      body.theme-cobalt #tplSubList button[class*="bg-emerald-100"]:hover {
+        background: #a7f3d0 !important;
+        box-shadow: 0 4px 12px -6px rgba(5, 150, 105, 0.38) !important;
+      }
+      body.theme-cobalt #tplSubList button[class*="bg-rose-50"]:hover {
+        background: #ffe4e6 !important;
+        border-color: #fb7185 !important;
+        box-shadow: 0 4px 12px -6px rgba(225, 29, 72, 0.32) !important;
+      }
+    }
+
+    /* --- 2. KOREAN STYLE (PURPLE & PINK ONLY) BUTTON POLISH --- */
+    body.theme-korean #tplSubList button.bg-\[\#12121a\],
+    body.theme-korean #btnTplModeList.bg-\[\#12121a\],
+    body.theme-korean #btnTplModeCreate.bg-\[\#12121a\],
+    body.theme-korean #tplCategoryBar button.bg-indigo-600 {
+      background: linear-gradient(135deg, #9333ea 0%, #db2777 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #6b21a8 !important;
+    }
+    @media (hover: hover) {
+      body.theme-korean #tplSubList button.bg-\[\#12121a\]:hover,
+      body.theme-korean #btnTplModeList.bg-\[\#12121a\]:hover,
+      body.theme-korean #btnTplModeCreate.bg-\[\#12121a\]:hover,
+      body.theme-korean #tplCategoryBar button.bg-indigo-600:hover {
+        filter: brightness(1.09) !important;
+        box-shadow: 0 6px 18px -6px rgba(192, 38, 211, 0.55) !important;
+      }
+      body.theme-korean #tplCategoryBar button:not(.bg-indigo-600):hover,
+      body.theme-korean #btnTplModeList:not(.bg-\[\#12121a\]):hover,
+      body.theme-korean #btnTplModeCreate:not(.bg-\[\#12121a\]):hover,
+      body.theme-korean #tplSubList button[class*="bg-white"]:hover {
+        background: #fae8ff !important;
+        border-color: #c026d3 !important;
+        color: #6b21a8 !important;
+        box-shadow: 0 4px 12px -6px rgba(147, 51, 234, 0.34) !important;
+      }
+      body.theme-korean #tplSubList button[class*="bg-amber-100"]:hover,
+      body.theme-korean #tplSubList button[class*="bg-emerald-100"]:hover,
+      body.theme-korean #tplSubList button[class*="bg-rose-50"]:hover {
+        filter: brightness(0.97) saturate(1.12) !important;
+        box-shadow: 0 5px 14px -6px rgba(192, 38, 211, 0.35) !important;
+      }
+    }
+
+    /* --- 3. DARK CHROME / Y2K BUTTON POLISH --- */
+    body.theme-chrome #tplSubList button.bg-\[\#12121a\] {
+      background: linear-gradient(180deg, rgba(32, 46, 82, 0.96) 0%, rgba(18, 27, 50, 0.98) 100%) !important;
+      border: 1px solid rgba(147, 197, 253, 0.34) !important;
+      color: #eef5ff !important;
+    }
+    body.theme-chrome #btnTplModeList.bg-\[\#12121a\],
+    body.theme-chrome #btnTplModeCreate.bg-\[\#12121a\] {
+      background: linear-gradient(180deg, #4b82ff 0%, #1746e8 100%) !important;
+      border: 1px solid rgba(214, 232, 255, 0.5) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 20px -8px rgba(59, 130, 246, 0.65) !important;
+    }
+    @media (hover: hover) {
+      body.theme-chrome #tplSubList button.bg-\[\#12121a\]:hover {
+        background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%) !important;
+        border-color: rgba(196, 224, 255, 0.65) !important;
+        color: #ffffff !important;
+        box-shadow: 0 8px 22px -8px rgba(59, 130, 246, 0.7) !important;
+      }
+      body.theme-chrome #tplCategoryBar button:not(.bg-indigo-600):hover,
+      body.theme-chrome #btnTplModeList:not(.bg-\[\#12121a\]):hover,
+      body.theme-chrome #btnTplModeCreate:not(.bg-\[\#12121a\]):hover,
+      body.theme-chrome #tplSubList button[class*="bg-white"]:hover {
+        background: rgba(37, 58, 108, 0.72) !important;
+        border-color: rgba(147, 197, 253, 0.55) !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 18px -8px rgba(59, 130, 246, 0.55) !important;
+      }
+      body.theme-chrome #tplCategoryBar button.bg-indigo-600:hover,
+      body.theme-chrome #btnTplModeList.bg-\[\#12121a\]:hover,
+      body.theme-chrome #btnTplModeCreate.bg-\[\#12121a\]:hover,
+      body.theme-chrome #adminMainScroll button[class*="bg-[#4c35f5]"]:hover,
+      body.theme-chrome #adminMainScroll button[class*="bg-indigo-600"]:hover {
+        filter: brightness(1.12) !important;
+        box-shadow: 0 10px 26px -8px rgba(59, 130, 246, 0.78) !important;
+      }
+      body.theme-chrome #tplSubList button[class*="bg-amber-100"]:hover {
+        background: rgba(245, 158, 11, 0.28) !important;
+        border-color: rgba(252, 211, 77, 0.65) !important;
+        color: #fef08a !important;
+        box-shadow: 0 6px 18px -8px rgba(245, 158, 11, 0.55) !important;
+      }
+      body.theme-chrome #tplSubList button[class*="bg-emerald-100"]:hover {
+        background: rgba(16, 185, 129, 0.28) !important;
+        border-color: rgba(110, 231, 183, 0.65) !important;
+        color: #d1fae5 !important;
+        box-shadow: 0 6px 18px -8px rgba(16, 185, 129, 0.55) !important;
+      }
+      body.theme-chrome #tplSubList button[class*="bg-rose-50"]:hover {
+        background: rgba(244, 63, 94, 0.28) !important;
+        border-color: rgba(253, 164, 175, 0.65) !important;
+        color: #ffe4e6 !important;
+        box-shadow: 0 6px 18px -8px rgba(244, 63, 94, 0.55) !important;
+      }
+      body.theme-chrome #adminMainScroll button:not(:disabled):hover {
+        border-color: rgba(186, 212, 255, 0.45);
+      }
+    }
+
+    /* Subtle keyboard focus-visible ring across all themes */
+    button:focus-visible {
+      outline: 2px solid rgba(59, 130, 246, 0.7);
+      outline-offset: 2px;
+    }
+    body.theme-korean button:focus-visible {
+      outline-color: rgba(192, 38, 211, 0.75);
+    }
+
+
+
+    /* ============================================================
+       GALLERY SESSION CARD BUTTONS — INITIAL SHADOW + HOVER/ACTIVE
+       (Preview, Thumbnail, Unduh, Hapus across Cobalt, Korean, Chrome)
+       ============================================================ */
+    [data-gal-prev] {
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.16);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    [data-gal-prev-btn],
+    [data-gal-dl-btn],
+    [data-gal-del] {
+      box-shadow: 0 3px 10px -4px rgba(15, 23, 42, 0.24);
+    }
+
+    /* Cobalt Theme */
+    body.theme-cobalt [data-gal-prev-btn] {
+      background: #1238d6 !important;
+      color: #ffffff !important;
+      border: 1px solid #0b269c !important;
+      box-shadow: 0 4px 12px -4px rgba(18, 56, 214, 0.42) !important;
+    }
+    body.theme-cobalt [data-gal-dl-btn] {
+      background: #eef2ff !important;
+      color: #1238d6 !important;
+      border: 1px solid rgba(18, 56, 214, 0.28) !important;
+      box-shadow: 0 3px 10px -4px rgba(18, 56, 214, 0.24) !important;
+    }
+    body.theme-cobalt [data-gal-del] {
+      border: 1px solid rgba(244, 63, 94, 0.24) !important;
+      box-shadow: 0 3px 10px -4px rgba(225, 29, 72, 0.22) !important;
+    }
+
+    /* Korean Style Theme (Purple & Pink Only) */
+    body.theme-korean [data-gal-prev-btn] {
+      background: linear-gradient(135deg, #9333ea 0%, #db2777 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid #6b21a8 !important;
+      box-shadow: 0 4px 14px -4px rgba(192, 38, 211, 0.45) !important;
+    }
+    body.theme-korean [data-gal-dl-btn] {
+      background: #fae8ff !important;
+      color: #7e22ce !important;
+      border: 1px solid rgba(192, 38, 211, 0.34) !important;
+      box-shadow: 0 3px 10px -4px rgba(147, 51, 234, 0.25) !important;
+    }
+    body.theme-korean [data-gal-del] {
+      border: 1px solid rgba(236, 72, 153, 0.32) !important;
+      box-shadow: 0 3px 10px -4px rgba(219, 39, 119, 0.24) !important;
+    }
+
+    /* Dark Chrome / Y2K Theme */
+    body.theme-chrome [data-gal-prev] {
+      border: 1px solid rgba(186, 212, 255, 0.2) !important;
+      box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.72), 0 0 14px -6px rgba(59, 130, 246, 0.35) !important;
+    }
+    body.theme-chrome [data-gal-prev-btn] {
+      background: linear-gradient(180deg, rgba(36, 52, 92, 0.96) 0%, rgba(18, 27, 50, 0.98) 100%) !important;
+      color: #eef5ff !important;
+      border: 1px solid rgba(147, 197, 253, 0.36) !important;
+      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.65), 0 0 14px -6px rgba(59, 130, 246, 0.45) !important;
+    }
+    body.theme-chrome [data-gal-dl-btn] {
+      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.6), 0 0 12px -6px rgba(56, 189, 248, 0.4) !important;
+    }
+    body.theme-chrome [data-gal-del] {
+      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.6), 0 0 12px -6px rgba(244, 63, 94, 0.38) !important;
+    }
+
+    @media (hover: hover) {
+      [data-gal-prev]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px -10px rgba(18, 56, 214, 0.34) !important;
+      }
+      body.theme-cobalt [data-gal-prev-btn]:hover {
+        background: #0e2eb8 !important;
+        box-shadow: 0 8px 18px -6px rgba(18, 56, 214, 0.58) !important;
+      }
+      body.theme-cobalt [data-gal-dl-btn]:hover {
+        background: #dbeafe !important;
+        border-color: #1238d6 !important;
+      }
+      body.theme-korean [data-gal-prev-btn]:hover {
+        filter: brightness(1.08) !important;
+        box-shadow: 0 8px 18px -6px rgba(192, 38, 211, 0.58) !important;
+      }
+      body.theme-korean [data-gal-dl-btn]:hover {
+        background: #f5d0fe !important;
+        border-color: #c026d3 !important;
+      }
+      body.theme-chrome [data-gal-prev]:hover {
+        border-color: rgba(147, 197, 253, 0.55) !important;
+        box-shadow: 0 14px 28px -10px rgba(37, 99, 235, 0.55) !important;
+      }
+      body.theme-chrome [data-gal-prev-btn]:hover {
+        background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%) !important;
+        border-color: rgba(196, 224, 255, 0.65) !important;
+        box-shadow: 0 8px 22px -6px rgba(59, 130, 246, 0.72) !important;
+      }
+      body.theme-chrome [data-gal-dl-btn]:hover {
+        background: rgba(56, 189, 248, 0.28) !important;
+        border-color: rgba(125, 211, 252, 0.65) !important;
+        color: #e0f2fe !important;
+      }
+      body.theme-chrome [data-gal-del]:hover {
+        background: rgba(244, 63, 94, 0.28) !important;
+        border-color: rgba(253, 164, 175, 0.65) !important;
+        color: #ffe4e6 !important;
+      }
+    }
+
+
+
+    /* ============================================================
+       MATCH #btnGalPrevDlGif 3D SHADOW & HOVER/PRESS TO #btnGalPrevDlPng
+       ============================================================ */
+    #btnGalPrevDlGif {
+      box-shadow: 0 4px 0 #9d174d, 0 10px 20px -10px rgba(219, 39, 119, 0.55) !important;
+      border: 2px solid #9d174d !important;
+    }
+    @media (hover: hover) {
+      #btnGalPrevDlGif:not(:disabled):hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 0 #9d174d, 0 14px 24px -10px rgba(219, 39, 119, 0.65) !important;
+      }
+    }
+    #btnGalPrevDlGif:not(:disabled):active {
+      transform: translateY(2px) scale(0.98) !important;
+      box-shadow: 0 1px 0 #9d174d !important;
+    }
+
+    /* Cobalt Theme: Match exact 3D tactile depth of .btn-primary */
+    body.theme-cobalt #btnGalPrevDlGif {
+      background: #db2777 !important;
+      border: 2px solid #9d174d !important;
+      box-shadow: 0 4px 0 #9d174d, 0 10px 20px -10px rgba(157, 23, 77, 0.45) !important;
+    }
+    @media (hover: hover) {
+      body.theme-cobalt #btnGalPrevDlGif:not(:disabled):hover {
+        background: #be185d !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 0 #831843, 0 14px 24px -10px rgba(157, 23, 77, 0.55) !important;
+      }
+    }
+    body.theme-cobalt #btnGalPrevDlGif:not(:disabled):active {
+      transform: translateY(2px) scale(0.98) !important;
+      box-shadow: 0 1px 0 #831843 !important;
+    }
+
+    /* Korean Style Theme: Match exact pop-art border & hard shadow of .btn-primary */
+    body.theme-korean #btnGalPrevDlGif {
+      background: linear-gradient(135deg, #db2777, #a855f7) !important;
+      border: 2.5px solid #341159 !important;
+      box-shadow: 0 4px 0 #341159 !important;
+    }
+    @media (hover: hover) {
+      body.theme-korean #btnGalPrevDlGif:not(:disabled):hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 0 #341159 !important;
+        filter: brightness(1.06) !important;
+      }
+    }
+    body.theme-korean #btnGalPrevDlGif:not(:disabled):active {
+      transform: translateY(2px) scale(0.98) !important;
+      box-shadow: 0 1px 0 #341159 !important;
+    }
+
+    /* Dark Chrome / Y2K Theme: Match exact luminous bevel & glow of .btn-primary */
+    body.theme-chrome #btnGalPrevDlGif {
+      background: linear-gradient(180deg, #38bdf8 0%, #2563eb 58%, #1d4ed8 100%) !important;
+      border: 1px solid rgba(214, 232, 255, 0.52) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 0 26px -6px rgba(56, 189, 248, 0.65), 0 10px 22px -10px rgba(0, 0, 0, 0.85) !important;
+    }
+    @media (hover: hover) {
+      body.theme-chrome #btnGalPrevDlGif:not(:disabled):hover {
+        transform: translateY(-2px) !important;
+        filter: brightness(1.1) !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 0 32px -4px rgba(56, 189, 248, 0.82), 0 14px 26px -10px rgba(0, 0, 0, 0.9) !important;
+      }
+    }
+    body.theme-chrome #btnGalPrevDlGif:not(:disabled):active {
+      transform: translateY(1px) scale(0.98) !important;
+    }
+
+
+/* ============================================================================
+   SNAPERA V3: NEW FLOATING CAPSULE ADMIN NAVBAR (PC + HP) & KOREAN PASTEL THEME
+   ============================================================================ */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Horizontal sub-tab strip: NEVER squishes in flex column on iOS/mobile */
+.ws-tab-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  min-height: 38px;
+  flex-shrink: 0;
+  -webkit-overflow-scrolling: touch;
+}
+.ws-tab-btn {
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+@media (hover: hover) {
+  .ws-tab-btn:hover { background: rgba(18, 56, 214, 0.10); color: #121524; }
+}
+.ws-tab-btn:active { transform: scale(0.95); }
+.ws-tab-btn.is-active {
+  background: #1238d6;
+  color: #ffffff;
+  box-shadow: 0 5px 14px -5px rgba(18, 56, 214, 0.45);
+}
+
+/* Toggle Switch */
+.sp-switch {
+  width: 38px;
+  height: 21px;
+  border-radius: 999px;
+  background: rgba(128, 134, 152, 0.34);
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+.sp-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sp-switch.is-on { background: #1238d6; }
+.sp-switch.is-on::after { transform: translateX(17px); }
+
+/* ---- PC FLOATING CAPSULE SIDEBAR ---- */
+@media (min-width: 1024px) {
+  #adminAppWrapper {
+    padding: 16px !important;
+    gap: 20px !important;
+    align-items: stretch !important;
+  }
+  #adminSidebar {
+    width: 274px !important;
+    height: calc(100dvh - 32px) !important;
+    border-radius: 30px !important;
+    padding: 16px !important;
+    overflow: visible !important;
+    position: relative !important;
+    transition: width 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1), padding 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  #adminSidebar .sb-scroll-area {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  #adminSidebar.sidebar-collapsed {
+    width: 68px !important;
+    border-radius: 34px !important;
+    padding: 12px 10px !important;
+    align-items: center !important;
+  }
+  #adminSidebar.sidebar-collapsed .sb-scroll-area {
+    overflow: visible !important;
+  }
+  #adminSidebar.sidebar-collapsed .sb-hide-collapsed {
+    display: none !important;
+  }
+  #adminSidebar.sidebar-collapsed .admin-nav-btn,
+  #adminSidebar.sidebar-collapsed .sb-search-wrap,
+  #adminSidebar.sidebar-collapsed .sb-kiosk-card {
+    width: 44px !important;
+    height: 44px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+  }
+  #adminSidebar.sidebar-collapsed .sb-booth-row {
+    flex-direction: column !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+  #adminSidebar.sidebar-collapsed .sb-footer-row {
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+  #adminSidebar.sidebar-collapsed .sb-brand-btn:hover .brand-s-text { display: none; }
+  #adminSidebar.sidebar-collapsed .sb-brand-btn:hover .brand-expand-icon { display: flex !important; }
+  #adminSidebar:not(.sidebar-collapsed) .sb-tooltip { display: none !important; }
+  #adminMainScroll {
+    height: calc(100dvh - 32px) !important;
+    padding: 6px 8px 24px 4px !important;
+  }
+}
+
+/* Floating Tooltip when PC Capsule is Collapsed */
+.sb-tooltip {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-6px);
+  background: #161923;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65);
+  transition: opacity 0.16s ease, transform 0.18s ease;
+  z-index: 90;
+}
+#adminSidebar.sidebar-collapsed .admin-nav-btn:hover .sb-tooltip,
+#adminSidebar.sidebar-collapsed .sb-search-wrap:hover .sb-tooltip,
+#adminSidebar.sidebar-collapsed .sb-kiosk-card:hover .sb-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Cobalt Default Sidebar & HP Capsules */
+#adminSidebar,
+.hp-top-capsule,
+.hp-bottom-capsule,
+.hp-search-popover {
+  background: #1238d6 !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  box-shadow: 0 22px 48px -16px rgba(18, 56, 214, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.hp-top-capsule { border-radius: 24px; }
+.hp-bottom-capsule { border-radius: 999px; }
+.hp-search-popover { border-radius: 20px; }
+
+.sb-brand-btn {
+  width: 36px; height: 36px; border-radius: 999px;
+  background: #ffffff; color: #1238d6;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; transition: transform 0.15s ease;
+}
+.sb-brand-btn:active { transform: scale(0.93); }
+
+.sb-booth-avatar {
+  position: relative; width: 34px; height: 34px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16); border: 1.5px solid rgba(255, 255, 255, 0.26);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 800; color: #ffffff; cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.sb-booth-avatar:active { transform: scale(0.93); }
+
+.hp-nav-pill {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 42px; border-radius: 999px;
+  color: rgba(235, 242, 255, 0.78); cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+.hp-nav-pill:active { transform: scale(0.92); }
+.hp-nav-pill.is-active {
+  background: #ffffff; color: #1238d6;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.28);
+}
+.hp-header-icon-btn {
+  width: 32px; height: 32px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.15); color: #ffffff;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+.hp-header-icon-btn:active { transform: scale(0.92); }
+.hp-kiosk-btn {
+  width: 32px; height: 32px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  background: #ffffff; color: #1238d6;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.14s ease;
+}
+.hp-kiosk-btn:active { transform: scale(0.92); }
+
+/* ---- DARK CHROME THEME: CAPSULE SIDEBAR & HP NAVBAR ---- */
+body.theme-chrome #adminSidebar,
+body.theme-chrome .hp-top-capsule,
+body.theme-chrome .hp-bottom-capsule,
+body.theme-chrome .hp-search-popover {
+  background: #10131c !important;
+  border: 1px solid rgba(186, 212, 255, 0.16) !important;
+  color: #f1f5ff !important;
+  box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+body.theme-chrome .sb-brand-btn,
+body.theme-chrome .hp-kiosk-btn {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+}
+body.theme-chrome .hp-nav-pill { color: #8ea0c2 !important; }
+body.theme-chrome .hp-nav-pill.is-active {
+  background: #1e2942 !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+body.theme-chrome .hp-header-icon-btn {
+  background: #191f2e !important;
+  color: #9bb0d6 !important;
+}
+body.theme-chrome .sb-booth-avatar {
+  background: #191f2e !important;
+  border-color: rgba(186, 212, 255, 0.22) !important;
+  color: #f1f5ff !important;
+}
+body.theme-chrome .ws-tab-btn { color: #93a4c4 !important; }
+body.theme-chrome .ws-tab-btn.is-active {
+  background: #3b82f6 !important;
+  color: #ffffff !important;
+}
+body.theme-chrome .sp-switch.is-on { background: #3b82f6 !important; }
+
+/* ============================================================================
+   NEW KOREAN PASTEL THEME (ALL SCREENS: LOGIN -> STANDBY -> SESI -> ADMIN!)
+   Solid Pastel Purple Dominant (#7c6ae8) + Solid Pastel Accents:
+   Pink (#ef837b), Sky Blue (#5ba4f5), Butter Yellow (#f6c953), Mint (#4eb889)
+   NO GRADIENTS — Clean Warm Cream (#fdfbf7) + Crisp White (#ffffff)
+   ============================================================================ */
+body.theme-korean,
+body.is-welcome-korean,
+body.auth-theme-korean,
+body.theme-korean #kioskAppWrapper,
+body.theme-korean #adminAppWrapper,
+body.auth-theme-korean #authLoginView {
+  background: #fdfbf7 !important;
+  background-image: none !important;
+  color: #1e1c2b !important;
+}
+
+/* Korean Login Screen */
+body.auth-theme-korean .auth-bg-decor,
+body.auth-theme-korean .cobalt-login-star {
+  opacity: 0.22 !important;
+}
+body.auth-theme-korean #authLoginCard {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.22) !important;
+  box-shadow: 0 20px 44px -18px rgba(124, 106, 232, 0.22) !important;
+  color: #1e1c2b !important;
+}
+body.auth-theme-korean #authBrandLogo,
+body.auth-theme-korean .auth-brand-title,
+body.auth-theme-korean h1,
+body.auth-theme-korean h2 {
+  color: #1e1c2b !important;
+}
+body.auth-theme-korean #authSubmitBtn,
+body.auth-theme-korean button[type="submit"] {
+  background: #7c6ae8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #6a56e0 !important;
+  box-shadow: 0 8px 20px -6px rgba(124, 106, 232, 0.45) !important;
+}
+body.auth-theme-korean input {
+  background: #faf8ff !important;
+  border-color: rgba(124, 106, 232, 0.26) !important;
+  color: #1e1c2b !important;
+}
+
+/* Korean Standby / Welcome Screen (Clean Pastel Cream + Solid Purple Ribbon + Pastel Stickers) */
+body.is-welcome-korean .korean-stage-bg {
+  background: #fdfbf7 !important;
+  background-image: none !important;
+}
+body.is-welcome-korean .korean-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(124, 106, 232, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(124, 106, 232, 0.07) 1px, transparent 1px) !important;
+}
+body.is-welcome-korean .korean-orbit-disc {
+  background: #ffffff !important;
+  border: 2px solid rgba(124, 106, 232, 0.16) !important;
+  box-shadow: 0 24px 60px -22px rgba(124, 106, 232, 0.18) !important;
+}
+body.is-welcome-korean .korean-orbit-ring-outer {
+  border-color: rgba(239, 131, 123, 0.32) !important;
+}
+body.is-welcome-korean .korean-orbit-ring-inner {
+  border-color: rgba(91, 164, 245, 0.30) !important;
+}
+body.is-welcome-korean #snaperaStandbyPath {
+  stroke: #7c6ae8 !important;
+  filter: drop-shadow(0 8px 18px rgba(124, 106, 232, 0.28)) !important;
+}
+body.is-welcome-korean .btn-korean-start {
+  background: #7c6ae8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 2px solid #6754df !important;
+  box-shadow: 0 10px 26px -8px rgba(124, 106, 232, 0.50) !important;
+}
+body.is-welcome-korean .btn-korean-start:hover {
+  background: #6d5ce7 !important;
+  transform: translateY(-2px);
+}
+body.is-welcome-korean .korean-pill {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.22) !important;
+  color: #5b48d6 !important;
+  box-shadow: 0 6px 16px -8px rgba(124, 106, 232, 0.18) !important;
+}
+body.is-welcome-korean .korean-sticker-badge {
+  background: #fef7da !important;
+  border: 1.5px solid rgba(246, 201, 83, 0.55) !important;
+  color: #9e6d04 !important;
+}
+body.is-welcome-korean .korean-ticker-bar {
+  background: #7c6ae8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-top: 2px solid #6a56e0 !important;
+}
+
+/* Korean Kiosk Session Screens (Paywall, Frame Picker, Sesi Foto, Editor, Print) */
+body.theme-korean .glass-card,
+body.theme-korean .kiosk-panel,
+body.theme-korean #screen-paywall .bg-white,
+body.theme-korean #screen-layout .bg-white,
+body.theme-korean #screen-capture .bg-white,
+body.theme-korean #screen-editor .bg-white,
+body.theme-korean #screen-print .bg-white {
+  background: #ffffff !important;
+  border-color: rgba(124, 106, 232, 0.16) !important;
+  box-shadow: 0 12px 30px -14px rgba(124, 106, 232, 0.14) !important;
+}
+body.theme-korean .btn-primary,
+body.theme-korean #btnGalPrevDlPng {
+  background: #7c6ae8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #6a56e0 !important;
+  box-shadow: 0 6px 18px -6px rgba(124, 106, 232, 0.45) !important;
+}
+body.theme-korean #btnGalPrevDlGif {
+  background: #ef837b !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #df6f66 !important;
+  box-shadow: 0 6px 18px -6px rgba(239, 131, 123, 0.45) !important;
+}
+body.theme-korean .btn-secondary {
+  background: #f2efff !important;
+  color: #5b48d6 !important;
+  border-color: rgba(124, 106, 232, 0.24) !important;
+}
+body.theme-korean .ws-tab-btn.is-active,
+body.theme-korean .sp-switch.is-on {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+}
+
+/* Korean Admin Console: Floating White Capsules + Solid Purple Dominant + Pastel Accents */
+body.theme-korean #adminSidebar,
+body.theme-korean .hp-top-capsule,
+body.theme-korean .hp-bottom-capsule,
+body.theme-korean .hp-search-popover {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.20) !important;
+  color: #1e1c2b !important;
+  box-shadow: 0 18px 42px -16px rgba(124, 106, 232, 0.18), 0 2px 8px -2px rgba(30, 28, 43, 0.05) !important;
+}
+body.theme-korean #adminSidebarBrand,
+body.theme-korean #adminSidebar .text-white {
+  color: #1e1c2b !important;
+}
+body.theme-korean #adminSidebar .text-indigo-200\/75,
+body.theme-korean #adminSidebar .text-indigo-100\/75 {
+  color: #6d6a82 !important;
+}
+body.theme-korean .sb-brand-btn,
+body.theme-korean .hp-kiosk-btn {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px -6px rgba(124, 106, 232, 0.42) !important;
+}
+body.theme-korean #adminSidebar .admin-nav-btn {
+  color: #6d6a82 !important;
+}
+body.theme-korean #adminSidebar .admin-nav-btn.is-active,
+body.theme-korean .hp-nav-pill.is-active {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px -6px rgba(124, 106, 232, 0.42) !important;
+}
+body.theme-korean .hp-nav-pill { color: #6d6a82 !important; }
+body.theme-korean .sb-booth-avatar {
+  background: #eaf4ff !important;
+  color: #468ce0 !important;
+  border-color: rgba(91, 164, 245, 0.38) !important;
+}
+body.theme-korean .hp-header-icon-btn {
+  background: #fef6d8 !important;
+  color: #c28a0e !important;
+}
+body.theme-korean .hp-logout-btn {
+  background: #fff0f2 !important;
+  color: #e3727d !important;
+}
+body.theme-korean #adminMainScroll .bg-white,
+body.theme-korean #adminMainScroll .bg-white\/90,
+body.theme-korean #adminMainScroll .bg-white\/85 {
+  background: #ffffff !important;
+  border-color: rgba(124, 106, 232, 0.16) !important;
+  box-shadow: 0 10px 26px -14px rgba(124, 106, 232, 0.14) !important;
+}
+body.theme-korean .korean-stat-1 { color: #7c6ae8 !important; }
+body.theme-korean .korean-stat-2 { color: #ef837b !important; }
+body.theme-korean .korean-stat-3 { color: #4eb889 !important; }
+body.theme-korean .korean-stat-4 { color: #5ba4f5 !important; }
+body.theme-korean .korean-pill-pink { background: #fff0f2 !important; color: #de6b78 !important; border-color: rgba(239, 131, 123, 0.35) !important; }
+body.theme-korean .korean-pill-mint { background: #e9f9f1 !important; color: #369c70 !important; border-color: rgba(78, 184, 137, 0.35) !important; }
+body.theme-korean .korean-pill-yellow { background: #fef7da !important; color: #b58008 !important; border-color: rgba(246, 201, 83, 0.42) !important; }
+body.theme-korean .korean-pill-sky { background: #eaf4ff !important; color: #3b82d6 !important; border-color: rgba(91, 164, 245, 0.35) !important; }
+
+
+/* ============================================================================
+   SNAPERA V3.1: FULL-SITE KOREAN PASTEL REFINEMENT (LOGIN -> STANDBY -> SESI -> ADMIN)
+   Overrides legacy neo-brutalist #18114d borders & radial gradients completely.
+   Dominant: Solid Pastel Purple (#7c6ae8) on Warm Cream (#fdfbf7) & White (#ffffff)
+   Accents: Pink (#ef837b), Sky Blue (#5ba4f5), Butter Yellow (#f6c953), Mint (#4eb889)
+   ============================================================================ */
+body:not(.theme-korean) .login-korean-only { display: none !important; }
+body.theme-korean .login-cobalt-only,
+body.theme-korean .login-chrome-only { display: none !important; }
+
+body.theme-korean .aura-backdrop {
+  background: #fdfbf7 !important;
+  background-image: none !important;
+  animation: none !important;
+}
+body.theme-korean .aura-backdrop::after {
+  background-image:
+    linear-gradient(rgba(124, 106, 232, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 106, 232, 0.045) 1px, transparent 1px) !important;
+  background-size: 44px 44px !important;
+}
+
+/* Login Gate in Korean Pastel */
+body.theme-korean #authLoginGate {
+  background: #fdfbf7 !important;
+  background-image: none !important;
+  color: #1e1c2b !important;
+}
+body.theme-korean #loginSnaperaSvg .auth-ribbon-path-indigo {
+  stroke: #7c6ae8 !important;
+}
+body.theme-korean .login-burst-tl { color: #ef837b !important; }
+body.theme-korean .login-burst-br { color: #5ba4f5 !important; }
+body.theme-korean .login-left-caption { color: #6d6a82 !important; }
+body.theme-korean #authLoginCard {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.22) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 22px 48px -20px rgba(124, 106, 232, 0.20), 0 2px 10px -2px rgba(30, 28, 43, 0.04) !important;
+  color: #1e1c2b !important;
+}
+body.theme-korean #authLoginCard .auth-clean-input {
+  background: #faf8ff !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.24) !important;
+  color: #1e1c2b !important;
+  border-radius: 16px !important;
+}
+body.theme-korean #authLoginCard .auth-clean-input:focus {
+  border-color: #7c6ae8 !important;
+  box-shadow: 0 0 0 3px rgba(124, 106, 232, 0.16) !important;
+}
+body.theme-korean #btnAuthSubmit {
+  background: #7c6ae8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1.5px solid #6b58e0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 22px -8px rgba(124, 106, 232, 0.45) !important;
+}
+body.theme-korean #btnAuthSubmit:hover {
+  background: #6d5ce7 !important;
+}
+
+/* Override Old Neo-Brutalist Cards & Buttons across Photo Session + Admin */
+body.theme-korean .glass-card {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.18) !important;
+  box-shadow: 0 14px 32px -18px rgba(124, 106, 232, 0.18), 0 2px 8px -2px rgba(30, 28, 43, 0.04) !important;
+}
+body.theme-korean .btn-primary {
+  background: #7c6ae8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1.5px solid #6b58e0 !important;
+  box-shadow: 0 8px 20px -6px rgba(124, 106, 232, 0.42) !important;
+}
+body.theme-korean .btn-primary:hover {
+  background: #6d5ce7 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -6px rgba(124, 106, 232, 0.48) !important;
+}
+body.theme-korean .btn-primary:active {
+  transform: scale(0.97) !important;
+  box-shadow: 0 4px 12px -4px rgba(124, 106, 232, 0.35) !important;
+}
+body.theme-korean .btn-glass {
+  background: #ffffff !important;
+  color: #4f46a8 !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.24) !important;
+  box-shadow: 0 4px 12px -6px rgba(124, 106, 232, 0.14) !important;
+}
+body.theme-korean .btn-glass:hover {
+  background: #f3f0ff !important;
+  border-color: rgba(124, 106, 232, 0.42) !important;
+}
+
+/* Kiosk Top Header Controls (Paywall -> Layout -> Capture -> Editor -> Print) */
+body.theme-korean #progressStepper,
+body.theme-korean #mobileStepBadge,
+body.theme-korean #btnGlobalBack,
+body.theme-korean #btnToggleSound,
+body.theme-korean #btnAdminLock,
+body.theme-korean #btnKioskLogout {
+  background: #ffffff !important;
+  color: #1e1c2b !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.22) !important;
+  box-shadow: 0 6px 16px -8px rgba(124, 106, 232, 0.18) !important;
+}
+body.theme-korean #timerPill {
+  background: #fef7da !important;
+  color: #9e6d04 !important;
+  border: 1.5px solid rgba(246, 201, 83, 0.55) !important;
+  box-shadow: 0 6px 16px -8px rgba(246, 201, 83, 0.28) !important;
+}
+body.theme-korean #progressStepper .step-active {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-weight: 800 !important;
+}
+body.theme-korean #adminBoothControlGrid > div,
+body.theme-korean #adminBoothThemeGrid > div,
+body.theme-korean #adminBoothPrinterGrid > div,
+body.theme-korean #adminGalleryGrid > div {
+  border: 1.5px solid rgba(124, 106, 232, 0.18) !important;
+  box-shadow: 0 10px 24px -14px rgba(124, 106, 232, 0.16) !important;
+  background: #ffffff !important;
+}
+body.theme-korean #adminAppWrapper input:not([type="checkbox"]):not([type="color"]):not([type="range"]),
+body.theme-korean #adminAppWrapper select,
+body.theme-korean #adminAppWrapper textarea {
+  border: 1.5px solid rgba(124, 106, 232, 0.22) !important;
+  background: #faf8ff !important;
+  color: #1e1c2b !important;
+}
+body.theme-korean #adminAppWrapper input:focus,
+body.theme-korean #adminAppWrapper select:focus,
+body.theme-korean #adminAppWrapper textarea:focus {
+  border-color: #7c6ae8 !important;
+  box-shadow: 0 0 0 3px rgba(124, 106, 232, 0.16) !important;
+}
+body.theme-korean #adminSidebar .admin-nav-btn[data-active="true"],
+body.theme-korean #adminSidebar .admin-nav-btn.bg-white {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 6px 16px -6px rgba(124, 106, 232, 0.42) !important;
+}
+body.theme-korean #adminSidebar .sb-kiosk-card {
+  background: #f3f0ff !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.22) !important;
+  color: #4f46a8 !important;
+}
+body.theme-korean #adminSidebar .sb-search-wrap {
+  background: #faf8ff !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.20) !important;
+  color: #1e1c2b !important;
+}
+body.theme-korean #adminSidebar .sb-search-wrap input {
+  color: #1e1c2b !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+body.theme-korean #btnTileCreateTicket {
+  background: #f6c953 !important;
+  background-image: none !important;
+  color: #5c3d00 !important;
+}
+body.theme-korean #btnTileCreateVoucher {
+  background: #7c6ae8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+body.theme-korean #btnTileExportCsv {
+  background: #4eb889 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+body.theme-korean #btnTileExportCsv i,
+body.theme-korean #btnTileExportCsv svg {
+  color: #ffffff !important;
+}
