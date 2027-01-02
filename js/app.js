@@ -13070,6 +13070,10 @@ Terima kasih sudah berfoto di ${brandName}!`;
                 </div>
               </div>`;
           } else {
+            const curMode = st.printerMode || p.printerMode || "browser";
+            const curPaper = st.paperSize || p.paperSize || "4R";
+            const curPrName = st.printerName || p.printerName || "Printer Default OS";
+            const curBridge = st.bridgeUrl || p.bridgeUrl || "http://localhost:9100/print";
             bodyHtml = `
               <div class="space-y-4">
                 <div class="p-4 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 flex flex-wrap items-center justify-between gap-3">
@@ -13082,10 +13086,41 @@ Terima kasih sudah berfoto di ${brandName}!`;
                     <button type="button" id="btnBdTestPrint" class="btn-glass px-4 py-2 rounded-full text-xs font-extrabold">Test Print</button>
                   </div>
                 </div>
-                <div>
-                  <label class="text-xs font-bold text-zinc-600 block mb-1">Bridge URL (Tervalidasi Lokal / HTTPS)</label>
-                  <input id="bdBridgeUrl" type="url" value="${escapeHtml(p.bridgeUrl)}" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Mode Printer</label>
+                    <select id="bdPrinterMode" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
+                      <option value="browser" ${curMode === "browser" ? "selected" : ""}>Driver OS (Browser / --kiosk-printing)</option>
+                      <option value="bridge" ${curMode === "bridge" ? "selected" : ""}>Local Print Bridge (Silent Server)</option>
+                      <option value="simulate" ${curMode === "simulate" ? "selected" : ""}>Simulasi Saja (Tanpa Cetak Fisik)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Ukuran Kertas</label>
+                    <select id="bdPaperSize" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold">
+                      <option value="4R" ${curPaper === "4R" ? "selected" : ""}>4R (4×6 inch — Standar Studio)</option>
+                      <option value="2R" ${curPaper === "2R" ? "selected" : ""}>2R (2×6 inch — Photostrip)</option>
+                      <option value="A6" ${curPaper === "A6" ? "selected" : ""}>A6 (105×148 mm)</option>
+                    </select>
+                  </div>
                 </div>
+
+                <div id="bdKioskPrintHint" class="${curMode === "browser" ? "" : "hidden"} p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-[11px] text-emerald-900">
+                  <strong>Mode Driver OS aktif:</strong> Buka Chrome Booth dengan <code class="font-mono font-bold">--kiosk --kiosk-printing</code> dan jadikan printer booth sebagai <em>Default Printer</em> Windows agar cetak berjalan otomatis tanpa pop-up.
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Nama Printer di Windows / OS</label>
+                    <input id="bdPrinterName" type="text" value="${escapeHtml(curPrName)}" placeholder="Misal: Canon SELPHY CP1500" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-bold" />
+                  </div>
+                  <div id="bdBridgeUrlWrap" class="${curMode === "bridge" ? "" : "opacity-60"}">
+                    <label class="text-xs font-bold text-zinc-600 block mb-1">Bridge URL (Khusus Mode Bridge)</label>
+                    <input id="bdBridgeUrl" type="url" value="${escapeHtml(curBridge)}" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-zinc-200 text-xs font-mono font-bold" />
+                  </div>
+                </div>
+
                 <div class="grid grid-cols-2 gap-3">
                   <div>
                     <label class="text-xs font-bold text-zinc-600 block mb-1">Margin X (mm)</label>
@@ -13139,9 +13174,24 @@ Terima kasih sudah berfoto di ${brandName}!`;
               setTimeout(renderBoothDetail, 120);
             });
           }
+          const selPrMode = document.getElementById("bdPrinterMode");
+          if (selPrMode) {
+            selPrMode.addEventListener("change", () => {
+              const m = selPrMode.value;
+              document.getElementById("bdKioskPrintHint")?.classList.toggle("hidden", m !== "browser");
+              document.getElementById("bdBridgeUrlWrap")?.classList.toggle("opacity-60", m !== "bridge");
+            });
+          }
           const btnTestPr = document.getElementById("btnBdTestPrint");
           if (btnTestPr) {
-            btnTestPr.addEventListener("click", () => showToast(`Perintah Test Print dikirim ke ${p.code} (${p.label})`, "info"));
+            btnTestPr.addEventListener("click", async () => {
+              if (typeof window.__snaperaDispatchRealPrinterJob === "function") {
+                showToast(`Mengirim Test Print ke ${p.code} (${p.label})...`, "info");
+                await window.__snaperaDispatchRealPrinterJob({ forceReal: true, copies: 1 });
+              } else {
+                showToast(`Perintah Test Print dikirim ke ${p.code} (${p.label})`, "info");
+              }
+            });
           }
           const btnSaveBd = document.getElementById("btnBdSaveConfig");
           if (btnSaveBd) {
@@ -13166,14 +13216,28 @@ Terima kasih sudah berfoto di ${brandName}!`;
                 p.camMirror = !!document.getElementById("bdCamMirror")?.classList.contains("is-on");
                 p.screenFlash = !!document.getElementById("bdScreenFlash")?.classList.contains("is-on");
               } else {
+                const nextMode = document.getElementById("bdPrinterMode")?.value || "browser";
+                const nextPaper = document.getElementById("bdPaperSize")?.value || "4R";
+                const nextPrName = (document.getElementById("bdPrinterName")?.value || "").trim() || "Printer Default OS";
                 const rawUrl = (document.getElementById("bdBridgeUrl")?.value || "").trim();
-                if (rawUrl && typeof isSafeBridgeUrl === "function" && !isSafeBridgeUrl(rawUrl)) {
-                  showToast("Bridge URL harus menggunakan localhost/LAN HTTP atau HTTPS yang valid.", "error");
+                if (nextMode === "bridge" && rawUrl && typeof isSafeBridgeUrl === "function" && !isSafeBridgeUrl(rawUrl)) {
+                  showToast("Bridge URL harus menggunakan localhost (http://localhost:...) atau HTTPS yang valid.", "error");
                   return;
                 }
+                p.printerMode = nextMode;
+                p.paperSize = nextPaper;
+                p.printerName = nextPrName;
                 p.bridgeUrl = rawUrl || p.bridgeUrl;
                 p.marginX = Number(document.getElementById("bdMarginX")?.value || 0);
                 p.marginY = Number(document.getElementById("bdMarginY")?.value || 0);
+                if (typeof window.__snaperaWriteBoothState === "function") {
+                  window.__snaperaWriteBoothState(selectedBoothId, {
+                    printerMode: nextMode,
+                    paperSize: nextPaper,
+                    printerName: nextPrName,
+                    bridgeUrl: p.bridgeUrl
+                  });
+                }
               }
               saveProfiles();
               if (typeof window.__snaperaSyncBoothBadgesV3 === "function") {
