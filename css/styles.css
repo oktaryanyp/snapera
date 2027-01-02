@@ -3386,10 +3386,13 @@ body.is-welcome-korean .korean-pill {
   box-shadow: 0 6px 16px -8px rgba(124, 106, 232, 0.18) !important;
 }
 body.is-welcome-korean .korean-sticker-badge {
-  background: #fef7da !important;
-  border: 1.5px solid rgba(246, 201, 83, 0.55) !important;
-  color: #9e6d04 !important;
+  border-width: 1.5px !important;
+  box-shadow: 0 8px 20px -10px rgba(124, 106, 232, 0.18) !important;
 }
+body.is-welcome-korean .korean-sticker-purple { background: #f2efff !important; border-color: rgba(124, 106, 232, 0.35) !important; color: #5b48d6 !important; }
+body.is-welcome-korean .korean-sticker-pink { background: #fff0f2 !important; border-color: rgba(239, 131, 123, 0.42) !important; color: #d4606b !important; }
+body.is-welcome-korean .korean-sticker-sky { background: #eaf4ff !important; border-color: rgba(91, 164, 245, 0.42) !important; color: #3b82d6 !important; }
+body.is-welcome-korean .korean-sticker-yellow { background: #fef7da !important; border-color: rgba(246, 201, 83, 0.55) !important; color: #9e6d04 !important; }
 body.is-welcome-korean .korean-ticker-bar {
   background: #7c6ae8 !important;
   background-image: none !important;
@@ -3404,7 +3407,7 @@ body.theme-korean #screen-paywall .bg-white,
 body.theme-korean #screen-layout .bg-white,
 body.theme-korean #screen-capture .bg-white,
 body.theme-korean #screen-editor .bg-white,
-body.theme-korean #screen-print .bg-white {
+body.theme-korean #screen-review .bg-white {
   background: #ffffff !important;
   border-color: rgba(124, 106, 232, 0.16) !important;
   box-shadow: 0 12px 30px -14px rgba(124, 106, 232, 0.14) !important;
@@ -3682,4 +3685,567 @@ body.theme-korean #btnTileExportCsv {
 body.theme-korean #btnTileExportCsv i,
 body.theme-korean #btnTileExportCsv svg {
   color: #ffffff !important;
+}
+
+
+/* ============================================================================
+   SNAPERA V3.2: COMPLETE KOREAN PASTEL FULL-FLOW CONSISTENCY (ZERO GRADIENTS)
+   + DARK CHROME ADMIN CONTRAST POLISH
+   ============================================================================ */
+/* Neutralize all gradients across Paywall, Layout, Capture, Editor, Review in Korean Pastel */
+body.theme-korean #screen-paywall [class*="bg-gradient-"],
+body.theme-korean #screen-layout [class*="bg-gradient-"],
+body.theme-korean #screen-capture [class*="bg-gradient-"],
+body.theme-korean #screen-editor [class*="bg-gradient-"],
+body.theme-korean #screen-review [class*="bg-gradient-"] {
+  background-image: none !important;
+}
+body.theme-korean #screen-paywall .from-indigo-600 {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+}
+body.theme-korean #screen-paywall .from-pink-100,
+body.theme-korean #screen-paywall .from-rose-100 {
+  background: #fff0f2 !important;
+  border-color: rgba(239, 131, 123, 0.35) !important;
+}
+body.theme-korean #screen-paywall .from-teal-100 {
+  background: #e9f9f1 !important;
+  border-color: rgba(78, 184, 137, 0.35) !important;
+}
+body.theme-korean #screen-paywall .from-violet-100 {
+  background: #f2efff !important;
+  border-color: rgba(124, 106, 232, 0.28) !important;
+}
+
+/* Active dark/indigo buttons across Kiosk Session & Admin become solid pastel purple #7c6ae8 */
+body.theme-korean #screen-paywall .bg-\[\#12121a\],
+body.theme-korean #screen-layout .bg-\[\#12121a\],
+body.theme-korean #screen-capture .bg-\[\#12121a\],
+body.theme-korean #screen-editor .bg-\[\#12121a\],
+body.theme-korean #screen-review .bg-\[\#12121a\],
+body.theme-korean #screen-review .bg-indigo-600,
+body.theme-korean #adminAppWrapper .bg-\[\#12121a\],
+body.theme-korean #adminAppWrapper .bg-indigo-600,
+body.theme-korean #adminAppWrapper [data-login-theme][class*="bg-[#4c35f5]"],
+body.theme-korean #adminAppWrapper [data-admin-preview-theme][class*="bg-[#4c35f5]"] {
+  background: #7c6ae8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #6b58e0 !important;
+}
+body.theme-korean #screen-review .bg-zinc-900 {
+  background: #ef837b !important;
+  color: #ffffff !important;
+  border-color: #df6f66 !important;
+}
+body.theme-korean .text-indigo-700,
+body.theme-korean .text-indigo-600,
+body.theme-korean .text-\[\#4c35f5\],
+body.theme-korean .text-\[\#4b33f5\] {
+  color: #6a56e0 !important;
+}
+body.theme-korean .bg-indigo-50,
+body.theme-korean .bg-indigo-100 {
+  background: #f2efff !important;
+}
+body.theme-korean .bg-emerald-50,
+body.theme-korean .bg-emerald-100 {
+  background: #e9f9f1 !important;
+  color: #2f8e64 !important;
+}
+body.theme-korean .bg-amber-50,
+body.theme-korean .bg-amber-100 {
+  background: #fef7da !important;
+  color: #9e6d04 !important;
+}
+body.theme-korean .bg-pink-50,
+body.theme-korean .bg-pink-100 {
+  background: #fff0f2 !important;
+  color: #d4606b !important;
+}
+
+/* Modals & Virtual Keyboard in Korean Pastel */
+body.theme-korean #modalAdminLogin > div,
+body.theme-korean #modalVoucher > div,
+body.theme-korean #modalAdminVoucher > div,
+body.theme-korean #modalAdminTicket > div,
+body.theme-korean #modalSettingSuccess > div,
+body.theme-korean #modalConfirmDeleteTemplate > div,
+body.theme-korean #virtualKeyboard {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(124, 106, 232, 0.22) !important;
+  color: #1e1c2b !important;
+  box-shadow: 0 22px 50px -20px rgba(124, 106, 232, 0.28) !important;
+}
+body.theme-korean #modalAdminVoucher .bg-indigo-600,
+body.theme-korean #virtualKeyboard .bg-\[\#12121a\] {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+}
+
+/* Dark Chrome Admin V3 Contrast Polish (Kelola Booth, Top Templates, Search Popover) */
+body.theme-chrome #boothDetailPane,
+body.theme-chrome #boothDetailSelectorRow button:not(.btn-primary),
+body.theme-chrome #adminTopTemplatesList button {
+  background: #141926 !important;
+  border-color: rgba(186, 212, 255, 0.14) !important;
+  color: #eef4ff !important;
+}
+body.theme-chrome #boothDetailPane .bg-zinc-50\/90,
+body.theme-chrome #boothDetailPane .bg-emerald-50\/70,
+body.theme-chrome #admin-view-settings .bg-emerald-50\/75,
+body.theme-chrome #admin-view-settings .bg-indigo-50\/75,
+body.theme-chrome #admin-view-settings .bg-amber-50\/75,
+body.theme-chrome #admin-view-settings .bg-pink-50\/75,
+body.theme-chrome #admin-view-settings .bg-indigo-50\/80 {
+  background: #181f30 !important;
+  border-color: rgba(186, 212, 255, 0.15) !important;
+  color: #e6eeff !important;
+}
+body.theme-chrome #adminTopPaperPill {
+  background: #141926 !important;
+  border-color: rgba(186, 212, 255, 0.18) !important;
+  color: #dbe7ff !important;
+}
+
+
+/* ============================================================================
+   SNAPERA V3.3 — KOREAN PASTEL LOGO FIX & FULL-SITE 3D TACTILE BUTTON SYSTEM
+   ============================================================================ */
+
+/* 1. Fix Animated Snapera Ribbon Logo on Standby & Login (No #341159 dark strokes) */
+body.theme-korean #loginSnaperaSvg .auth-ribbon-path-indigo,
+body.theme-korean #loginSnaperaSvg .overlap-top-stroke,
+body.is-welcome-korean #snaperaStandbyPath,
+body.is-welcome-korean #standbySnaperaSvg .overlap-top-stroke {
+  stroke: #7c6ae8 !important;
+}
+body.theme-korean #loginSnaperaSvg .overlap-shadow-wide,
+body.is-welcome-korean #standbySnaperaSvg .overlap-shadow-wide {
+  stroke: #5e4cc9 !important;
+  stroke-opacity: 0.16 !important;
+}
+body.theme-korean #loginSnaperaSvg .overlap-shadow-core,
+body.is-welcome-korean #standbySnaperaSvg .overlap-shadow-core {
+  stroke: #4e3cb8 !important;
+  stroke-opacity: 0.24 !important;
+}
+
+/* 2. Soft Pastel Cards (Replace legacy #341159 harsh borders & shadows) */
+body.theme-korean #authLoginCard,
+body.theme-korean .glass-card {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1.5px solid #e7e2fb !important;
+  box-shadow: 0 14px 32px -14px rgba(124, 106, 232, 0.16), 0 4px 0 rgba(220, 213, 251, 0.65) !important;
+}
+body.theme-korean .auth-clean-input:focus {
+  border-color: #7c6ae8 !important;
+  box-shadow: 0 0 0 3px rgba(124, 106, 232, 0.2) !important;
+}
+body.theme-korean #headerBrandTitle {
+  color: #6b58db !important;
+}
+body.theme-korean .korean-ticker-bar {
+  background: #7c6ae8 !important;
+  border-top-color: #6b58db !important;
+}
+
+/* 3. Stepper Active Pill (Solid Pastel Purple + Clean 3D Ledge, Zero Gradient) */
+body.theme-korean #progressStepper .step-active,
+body.theme-korean #progressStepper .step-pill.bg-\[\#12121a\],
+body.theme-korean #progressStepper .step-pill[class*="bg-[#12121a]"],
+body.theme-korean #progressStepper .step-pill[class*="bg-zinc-900"] {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #6b58db !important;
+  box-shadow: 0 3px 0 #5946c2 !important;
+}
+
+/* 4. Unified Primary Pastel Purple 3D Tactile Buttons (Login, Standby, Sesi Foto, Admin) */
+body.theme-korean #btnAuthSubmit,
+body.theme-korean .btn-primary,
+body.is-welcome-korean .btn-korean-start,
+body.theme-korean #btnPrintPlus,
+body.theme-korean #btnAdminSimRealPay,
+body.theme-korean #btnReprintManual,
+body.theme-korean #btnTestWebhookEmail,
+body.theme-korean [data-pr-test],
+body.theme-korean #btnGalPrevDlGif,
+body.theme-korean button.bg-zinc-900,
+body.theme-korean .bg-\[\#12121a\] {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #6b58db !important;
+  box-shadow: 0 4px 0 #5946c2, 0 10px 20px -8px rgba(124, 106, 232, 0.36) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+body.is-welcome-korean .btn-korean-start {
+  box-shadow: 0 5px 0 #5946c2, 0 14px 28px -8px rgba(124, 106, 232, 0.4) !important;
+}
+@media (hover: hover) {
+  body.theme-korean #btnAuthSubmit:not(:disabled):hover,
+  body.theme-korean .btn-primary:not(:disabled):hover,
+  body.theme-korean #btnPrintPlus:not(:disabled):hover,
+  body.theme-korean #btnAdminSimRealPay:not(:disabled):hover,
+  body.theme-korean #btnReprintManual:not(:disabled):hover,
+  body.theme-korean #btnTestWebhookEmail:not(:disabled):hover,
+  body.theme-korean [data-pr-test]:not(:disabled):hover,
+  body.theme-korean #btnGalPrevDlGif:not(:disabled):hover,
+  body.theme-korean button.bg-zinc-900:not(:disabled):hover {
+    background: #8776ef !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 0 #5946c2, 0 14px 26px -8px rgba(124, 106, 232, 0.44) !important;
+    filter: none !important;
+  }
+  body.is-welcome-korean .btn-korean-start:not(:disabled):hover {
+    background: #8776ef !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 7px 0 #5946c2, 0 18px 32px -8px rgba(124, 106, 232, 0.48) !important;
+    filter: none !important;
+  }
+}
+body.theme-korean #btnAuthSubmit:not(:disabled):active,
+body.theme-korean .btn-primary:not(:disabled):active,
+body.theme-korean #btnPrintPlus:not(:disabled):active,
+body.theme-korean #btnAdminSimRealPay:not(:disabled):active,
+body.theme-korean #btnReprintManual:not(:disabled):active,
+body.theme-korean #btnTestWebhookEmail:not(:disabled):active,
+body.theme-korean [data-pr-test]:not(:disabled):active,
+body.theme-korean #btnGalPrevDlGif:not(:disabled):active,
+body.theme-korean button.bg-zinc-900:not(:disabled):active {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 #5946c2, 0 4px 10px -4px rgba(124, 106, 232, 0.28) !important;
+}
+body.is-welcome-korean .btn-korean-start:not(:disabled):active {
+  transform: translateY(4px) !important;
+  box-shadow: 0 1px 0 #5946c2, 0 4px 10px -4px rgba(124, 106, 232, 0.28) !important;
+}
+
+/* 5. Paywall 3 Method CTAs — Distinct Solid Pastel Accents with Matching 3D Ledges */
+body.theme-korean #btnMethodQris span.w-full {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #6b58db !important;
+  box-shadow: 0 4px 0 #5946c2, 0 8px 18px -6px rgba(124, 106, 232, 0.34) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+body.theme-korean #btnMethodVoucher span.w-full {
+  background: #ef837b !important;
+  color: #ffffff !important;
+  border: 1.5px solid #de6f67 !important;
+  box-shadow: 0 4px 0 #c95951, 0 8px 18px -6px rgba(239, 131, 123, 0.34) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+body.theme-korean #btnMethodTicket span.w-full {
+  background: #5ba4f5 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #4891e3 !important;
+  box-shadow: 0 4px 0 #3478c9, 0 8px 18px -6px rgba(91, 164, 245, 0.34) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+@media (hover: hover) {
+  body.theme-korean #btnMethodQris:hover span.w-full {
+    background: #8776ef !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 0 #5946c2, 0 12px 22px -6px rgba(124, 106, 232, 0.42) !important;
+  }
+  body.theme-korean #btnMethodVoucher:hover span.w-full {
+    background: #f59089 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 0 #c95951, 0 12px 22px -6px rgba(239, 131, 123, 0.42) !important;
+  }
+  body.theme-korean #btnMethodTicket:hover span.w-full {
+    background: #6db0fa !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 0 #3478c9, 0 12px 22px -6px rgba(91, 164, 245, 0.42) !important;
+  }
+}
+body.theme-korean #btnMethodQris:active span.w-full {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 #5946c2 !important;
+}
+body.theme-korean #btnMethodVoucher:active span.w-full {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 #c95951 !important;
+}
+body.theme-korean #btnMethodTicket:active span.w-full {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 #3478c9 !important;
+}
+
+/* 6. QRIS Total Tagihan Box & Simulasi Lunas Pastel Mint 3D Button */
+body.theme-korean #paywallQrisView .bg-\[\#12121a\] {
+  background: #7c6ae8 !important;
+  border: 1.5px solid #6b58db !important;
+  box-shadow: 0 8px 20px -8px rgba(124, 106, 232, 0.34) !important;
+}
+body.theme-korean #paywallQrisView .bg-\[\#12121a\] .text-zinc-400 {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+body.theme-korean #btnSimulateQrisPaid {
+  background: #63d4a5 !important;
+  color: #0f3d2b !important;
+  border: 1.5px solid #4cc291 !important;
+  box-shadow: 0 4px 0 #349c71, 0 8px 16px -6px rgba(52, 156, 113, 0.3) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+@media (hover: hover) {
+  body.theme-korean #btnSimulateQrisPaid:not(:disabled):hover {
+    background: #74dfb3 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 0 #349c71, 0 12px 20px -6px rgba(52, 156, 113, 0.38) !important;
+  }
+}
+body.theme-korean #btnSimulateQrisPaid:not(:disabled):active {
+  transform: translateY(3px) !important;
+  box-shadow: 0 1px 0 #349c71 !important;
+}
+
+/* 7. Secondary / Glass / White 3D Tactile Buttons Across All Screens */
+body.theme-korean .btn-glass,
+body.theme-korean #btnPrintMinus {
+  background: #ffffff !important;
+  color: #463a7a !important;
+  border: 1.5px solid #dfd8fc !important;
+  box-shadow: 0 3px 0 #dcd5fb, 0 6px 14px -8px rgba(124, 106, 232, 0.18) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease !important;
+}
+@media (hover: hover) {
+  body.theme-korean .btn-glass:not(:disabled):hover,
+  body.theme-korean #btnPrintMinus:not(:disabled):hover {
+    background: #f5f2ff !important;
+    border-color: #cfc5fa !important;
+    transform: translateY(-1.5px) !important;
+    box-shadow: 0 4.5px 0 #cfc5fa, 0 10px 18px -8px rgba(124, 106, 232, 0.24) !important;
+  }
+}
+body.theme-korean .btn-glass:not(:disabled):active,
+body.theme-korean #btnPrintMinus:not(:disabled):active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #dcd5fb !important;
+}
+
+/* 8. Admin Active Tabs, Booth Pills & Progress Bar (Solid Pastel Purple + 3D Depth) */
+body.theme-korean .ws-tab-btn.is-active,
+body.theme-korean .booth-pill.is-active {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #6b58db !important;
+  box-shadow: 0 3px 0 #5946c2, 0 8px 16px -6px rgba(124, 106, 232, 0.32) !important;
+}
+body.theme-korean .ws-tab-btn:not(.is-active):hover,
+body.theme-korean .booth-pill:not(.is-active):hover {
+  transform: translateY(-1px);
+}
+body.theme-korean .ws-tab-btn:active,
+body.theme-korean .booth-pill:active {
+  transform: translateY(1.5px);
+}
+body.theme-korean #printProgressBar {
+  background: #7c6ae8 !important;
+}
+
+/* SNAPERA V3.3.1 — NAVBAR COLLAPSED TOGGLE & DESKTOP PERSISTENCE FIX */
+#adminSidebar.sidebar-collapsed #btnToggleAdminSidebar {
+  display: none !important;
+}
+#adminSidebar.sidebar-collapsed #btnAdminBrandToggle {
+  cursor: pointer;
+}
+@media (min-width: 1024px) {
+  #adminSidebar {
+    transform: none !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+/* SNAPERA V3.3.2 — TEMPLATE FRAME, GALLERY & ADMIN PASTEL 3D BUTTONS */
+
+/* 1. Template Mode Tabs, Category Bar Active Pill, Edit Template, Gallery Preview Buttons (Solid Pastel Purple #7c6ae8 + 3D Ledge, ZERO Gradient) */
+body.theme-korean #tplSubList button.bg-\[\#12121a\],
+body.theme-korean #btnTplModeList.bg-\[\#12121a\],
+body.theme-korean #btnTplModeCreate.bg-\[\#12121a\],
+body.theme-korean #tplCategoryBar button.bg-indigo-600,
+body.theme-korean #adminGalleryBoothFilterBar button.bg-\[\#12121a\],
+body.theme-korean #adminGalleryBoothFilterBar button.bg-indigo-600,
+body.theme-korean #adminAppWrapper [data-gal-prev-btn],
+body.theme-korean #btnGalPrevDlPng,
+body.theme-korean #btnGalPrevDlGif {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #6b58db !important;
+  box-shadow: 0 3.5px 0 #5946c2, 0 8px 16px -6px rgba(124, 106, 232, 0.34) !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+@media (hover: hover) {
+  body.theme-korean #tplSubList button.bg-\[\#12121a\]:not(:disabled):hover,
+  body.theme-korean #btnTplModeList.bg-\[\#12121a\]:not(:disabled):hover,
+  body.theme-korean #btnTplModeCreate.bg-\[\#12121a\]:not(:disabled):hover,
+  body.theme-korean #tplCategoryBar button.bg-indigo-600:not(:disabled):hover,
+  body.theme-korean #adminGalleryBoothFilterBar button.bg-\[\#12121a\]:not(:disabled):hover,
+  body.theme-korean #adminGalleryBoothFilterBar button.bg-indigo-600:not(:disabled):hover,
+  body.theme-korean #adminAppWrapper [data-gal-prev-btn]:not(:disabled):hover,
+  body.theme-korean #btnGalPrevDlPng:not(:disabled):hover,
+  body.theme-korean #btnGalPrevDlGif:not(:disabled):hover {
+    background: #8776ef !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 5.5px 0 #5946c2, 0 12px 22px -6px rgba(124, 106, 232, 0.42) !important;
+    filter: none !important;
+  }
+}
+body.theme-korean #tplSubList button.bg-\[\#12121a\]:not(:disabled):active,
+body.theme-korean #btnTplModeList.bg-\[\#12121a\]:not(:disabled):active,
+body.theme-korean #btnTplModeCreate.bg-\[\#12121a\]:not(:disabled):active,
+body.theme-korean #tplCategoryBar button.bg-indigo-600:not(:disabled):active,
+body.theme-korean #adminGalleryBoothFilterBar button.bg-\[\#12121a\]:not(:disabled):active,
+body.theme-korean #adminGalleryBoothFilterBar button.bg-indigo-600:not(:disabled):active,
+body.theme-korean #adminAppWrapper [data-gal-prev-btn]:not(:disabled):active,
+body.theme-korean #btnGalPrevDlPng:not(:disabled):active,
+body.theme-korean #btnGalPrevDlGif:not(:disabled):active {
+  transform: translateY(2.5px) !important;
+  box-shadow: 0 1px 0 #5946c2 !important;
+}
+
+/* 2. Template Inactive Pills & Duplikat Button (Crisp White + Soft Pastel Lavender 3D Ledge) */
+body.theme-korean #tplCategoryBar button:not(.bg-indigo-600),
+body.theme-korean #btnTplModeList:not(.bg-\[\#12121a\]),
+body.theme-korean #btnTplModeCreate:not(.bg-\[\#12121a\]),
+body.theme-korean #tplSubList button[class*="bg-white"] {
+  background: #ffffff !important;
+  color: #463a7a !important;
+  border: 1.5px solid #dfd8fc !important;
+  box-shadow: 0 3px 0 #dcd5fb !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease !important;
+}
+@media (hover: hover) {
+  body.theme-korean #tplCategoryBar button:not(.bg-indigo-600):hover,
+  body.theme-korean #btnTplModeList:not(.bg-\[\#12121a\]):hover,
+  body.theme-korean #btnTplModeCreate:not(.bg-\[\#12121a\]):hover,
+  body.theme-korean #tplSubList button[class*="bg-white"]:hover {
+    background: #f5f2ff !important;
+    border-color: #cfc5fa !important;
+    transform: translateY(-1.5px) !important;
+    box-shadow: 0 4.5px 0 #cfc5fa !important;
+  }
+}
+body.theme-korean #tplCategoryBar button:not(.bg-indigo-600):active,
+body.theme-korean #btnTplModeList:not(.bg-\[\#12121a\]):active,
+body.theme-korean #btnTplModeCreate:not(.bg-\[\#12121a\]):active,
+body.theme-korean #tplSubList button[class*="bg-white"]:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #dcd5fb !important;
+}
+
+/* 3. Template Card Action Buttons — Pastel Yellow (Nonaktifkan), Pastel Mint (Aktifkan), Pastel Coral-Pink (Hapus) with 3D Tactile Depth */
+body.theme-korean #tplSubList button[class*="bg-amber-100"] {
+  background: #fef3c7 !important;
+  color: #8a5a00 !important;
+  border: 1.5px solid #f5d87e !important;
+  box-shadow: 0 3px 0 #e5c258 !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+@media (hover: hover) {
+  body.theme-korean #tplSubList button[class*="bg-amber-100"]:hover {
+    background: #fdeaa4 !important;
+    transform: translateY(-1.5px) !important;
+    box-shadow: 0 4.5px 0 #e5c258 !important;
+  }
+}
+body.theme-korean #tplSubList button[class*="bg-amber-100"]:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #e5c258 !important;
+}
+
+body.theme-korean #tplSubList button[class*="bg-emerald-100"] {
+  background: #d9f7e8 !important;
+  color: #166534 !important;
+  border: 1.5px solid #9be3be !important;
+  box-shadow: 0 3px 0 #6cc99c !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+@media (hover: hover) {
+  body.theme-korean #tplSubList button[class*="bg-emerald-100"]:hover {
+    background: #c3f2dc !important;
+    transform: translateY(-1.5px) !important;
+    box-shadow: 0 4.5px 0 #6cc99c !important;
+  }
+}
+body.theme-korean #tplSubList button[class*="bg-emerald-100"]:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #6cc99c !important;
+}
+
+body.theme-korean #tplSubList button[class*="bg-rose-50"] {
+  background: #feeceb !important;
+  color: #b43931 !important;
+  border: 1.5px solid #f6bdb9 !important;
+  box-shadow: 0 3px 0 #e69d98 !important;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, background-color 0.14s ease !important;
+}
+@media (hover: hover) {
+  body.theme-korean #tplSubList button[class*="bg-rose-50"]:hover {
+    background: #fddbd8 !important;
+    transform: translateY(-1.5px) !important;
+    box-shadow: 0 4.5px 0 #e69d98 !important;
+  }
+}
+body.theme-korean #tplSubList button[class*="bg-rose-50"]:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 1px 0 #e69d98 !important;
+}
+
+/* 4. Gallery Preview Modal Card (Clean Pastel Lavender Surface, No Magenta Border) */
+body.theme-korean #galPrevCard {
+  background: #ffffff !important;
+  border: 1.5px solid #dfd8fc !important;
+  box-shadow: 0 18px 40px -14px rgba(124, 106, 232, 0.24) !important;
+}
+body.theme-korean #btnGalPrevDlGif {
+  background: #ef837b !important;
+  border-color: #de6f67 !important;
+  box-shadow: 0 3.5px 0 #c95951, 0 8px 16px -6px rgba(239, 131, 123, 0.34) !important;
+}
+@media (hover: hover) {
+  body.theme-korean #btnGalPrevDlGif:not(:disabled):hover {
+    background: #f59089 !important;
+    box-shadow: 0 5.5px 0 #c95951, 0 12px 22px -6px rgba(239, 131, 123, 0.42) !important;
+  }
+}
+body.theme-korean #btnGalPrevDlGif:not(:disabled):active {
+  box-shadow: 0 1px 0 #c95951 !important;
+}
+
+/* SNAPERA V3.3.3 — NAVBAR HOVER TOOLTIP STACKING & THEME FIX */
+@media (min-width: 1024px) {
+  #adminSidebar {
+    z-index: 45 !important;
+    overflow: visible !important;
+  }
+  #adminMainScroll {
+    position: relative;
+    z-index: 1 !important;
+  }
+}
+#adminSidebar .sb-tooltip {
+  z-index: 99 !important;
+  left: calc(100% + 16px) !important;
+  padding: 7px 13px !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+}
+body.theme-korean #adminSidebar .sb-tooltip {
+  background: #7c6ae8 !important;
+  color: #ffffff !important;
+  border: 1.5px solid #6b58db !important;
+  box-shadow: 0 3px 0 #5946c2, 0 10px 22px -6px rgba(124, 106, 232, 0.42) !important;
+}
+body.theme-cobalt #adminSidebar .sb-tooltip {
+  background: #1238d6 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 10px 24px -6px rgba(18, 56, 214, 0.42) !important;
 }

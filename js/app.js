@@ -8401,6 +8401,11 @@ Terima kasih sudah berfoto di ${brandName}!`;
         }
       });
 
+      const isKorean = document.body.classList.contains("theme-korean");
+      const isChrome = document.body.classList.contains("theme-chrome");
+      const chartBorder = isKorean ? "#7c6ae8" : isChrome ? "#3b82f6" : "#1238d6";
+      const chartFill = isKorean ? "rgba(124, 106, 232, 0.14)" : isChrome ? "rgba(59, 130, 246, 0.16)" : "rgba(18, 56, 214, 0.12)";
+      const chartPoint = isKorean ? "#ef837b" : isChrome ? "#93c5fd" : "#12121a";
       revenueChartInstance = new Chart(ctx, {
         type: "line",
         data: {
@@ -8408,12 +8413,12 @@ Terima kasih sudah berfoto di ${brandName}!`;
           datasets: [{
             label: "Pendapatan (Rp)",
             data: totals,
-            borderColor: "#4c35f5",
-            backgroundColor: "rgba(76, 53, 245, 0.12)",
+            borderColor: chartBorder,
+            backgroundColor: chartFill,
             borderWidth: 3,
             tension: 0.35,
             fill: true,
-            pointBackgroundColor: "#12121a",
+            pointBackgroundColor: chartPoint,
             pointRadius: 4
           }]
         },
@@ -9066,6 +9071,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
       wrap.innerHTML = "";
       if (!state.admin.vouchers.length) {
         wrap.innerHTML = `<div class="col-span-full text-xs text-zinc-500 py-4 text-center">Belum ada kode voucher aktif.</div>`;
+        renderAdminTickets();
         return;
       }
       state.admin.vouchers.forEach((v, idx) => {
@@ -9088,6 +9094,75 @@ Terima kasih sudah berfoto di ${brandName}!`;
           showToast(`Voucher ${v.code} dihapus.`, "info");
         });
         card.appendChild(del);
+        wrap.appendChild(card);
+      });
+      renderAdminTickets();
+    }
+
+    function getTicketPurposeLabel(t) {
+      if (t.purpose === "vip_bundle") return "VIP / Event Pass (Gratis s/d 4 Lbr)";
+      if (t.purpose === "discount_nominal") return `Potongan ${formatRp(t.discountVal || 10000)}`;
+      if (t.purpose === "reprint_only") return "Kompensasi / Cetak Ulang";
+      return "Sesi Gratis (1× Foto + Cetak)";
+    }
+
+    function getTicketScopeLabel(scope) {
+      if (scope === "booth1") return "Booth 1";
+      if (scope === "booth2") return "Booth 2";
+      if (scope === "booth3") return "Booth 3";
+      return "Semua Booth";
+    }
+
+    function renderAdminTickets() {
+      const wrap = document.getElementById("adminTicketList");
+      const badge = document.getElementById("adminTicketCountBadge");
+      if (!wrap) return;
+      if (!Array.isArray(state.admin.tickets)) state.admin.tickets = [];
+      if (badge) badge.textContent = `${state.admin.tickets.length} Tiket`;
+      wrap.innerHTML = "";
+      if (!state.admin.tickets.length) {
+        wrap.innerHTML = `<div class="col-span-full text-xs text-zinc-500 py-4 text-center rounded-2xl border border-dashed border-zinc-200/80">Belum ada QR Ticket yang digenerate. Klik tombol <strong>QR Ticket</strong> di atas untuk membuat.</div>`;
+        return;
+      }
+      state.admin.tickets.forEach((t, idx) => {
+        const isExpired = t.expiresAt && Date.now() > t.expiresAt;
+        const isDepleted = t.maxUses > 0 && (t.usedCount || 0) >= t.maxUses;
+        const statusTxt = isExpired ? "Kedaluwarsa" : isDepleted ? "Habis Dipakai" : "Aktif";
+        const statusCls = isExpired || isDepleted
+          ? "bg-rose-50 text-rose-700"
+          : "bg-emerald-50 text-emerald-700";
+        const usageTxt = t.maxUses > 0 ? `${t.usedCount || 0}/${t.maxUses}×` : `${t.usedCount || 0}/∞`;
+        const expTxt = t.expiresAt ? new Date(t.expiresAt).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "Tanpa Batas";
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-2xl bg-white/90 border border-zinc-200 flex flex-col gap-2 justify-between";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-mono font-extrabold text-xs text-indigo-700">${escapeHtml(t.code)}</div>
+              <div class="text-[11px] font-bold text-zinc-700 mt-0.5">${escapeHtml(getTicketPurposeLabel(t))}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${statusCls}">${statusTxt}</span>
+          </div>
+          <div class="text-[10.5px] text-zinc-500 flex flex-wrap gap-x-2.5 gap-y-0.5">
+            <span>📍 ${escapeHtml(getTicketScopeLabel(t.boothScope))}</span>
+            <span>🎟️ ${escapeHtml(usageTxt)}</span>
+            <span>⏳ ${escapeHtml(expTxt)}</span>
+          </div>
+          ${t.note ? `<div class="text-[10.5px] text-zinc-600 italic truncate">"${escapeHtml(t.note)}"</div>` : ""}
+          <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-zinc-100">
+            <button type="button" data-view-ticket="${idx}" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10.5px] font-extrabold">Lihat QR</button>
+            <button type="button" data-del-ticket="${idx}" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10.5px] font-bold">Hapus</button>
+          </div>
+        `;
+        card.querySelector(`[data-view-ticket="${idx}"]`).addEventListener("click", () => {
+          if (typeof window.__snaperaShowTicketInModal === "function") window.__snaperaShowTicketInModal(t);
+        });
+        card.querySelector(`[data-del-ticket="${idx}"]`).addEventListener("click", () => {
+          state.admin.tickets.splice(idx, 1);
+          savePersistentState();
+          renderAdminTickets();
+          showToast(`Tiket QR ${t.code} dihapus.`, "info");
+        });
         wrap.appendChild(card);
       });
     }
@@ -9487,7 +9562,7 @@ Terima kasih sudah berfoto di ${brandName}!`;
 
     function setSettingDeviceTab(tabId) {
       if (tabId === "general" || tabId === "paper") tabId = "timer";
-      if (window.__snaperaAuthSession?.role === "booth" && (tabId === "branding" || tabId === "email" || tabId === "security")) {
+      if (window.__snaperaAuthSession?.role === "booth" && (tabId === "branding" || tabId === "theme" || tabId === "email" || tabId === "security")) {
         tabId = "timer";
       }
       let activeBtn = null;
@@ -9590,7 +9665,6 @@ Terima kasih sudah berfoto di ${brandName}!`;
     /* ================================================================
        15. EVENT BINDING & BOOTSTRAP
        ================================================================ */
-    async function bootApp() {
 
     /* ========================================================= */
     /* SECURITY UTILITIES: XSS, CSV, CSPRNG, URL, SHA-256, AUTH  */
@@ -9735,6 +9809,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
       return timingSafeEqualStr(sess.sig || "", expected);
     }
 
+    async function bootApp() {
+
       loadPersistentState();
       // Preload any custom template overlays saved in localStorage
       for (const tpl of LAYOUTS) {
@@ -9802,7 +9878,15 @@ Terima kasih sudah berfoto di ${brandName}!`;
           showToast(`Terlalu banyak percobaan PIN. Coba lagi dalam ${waitSec} dtk.`, "warn");
           return;
         }
-        if (timingSafeEqualStr(snaperaHashCredential("admin_pin", val), ADMIN_PASSWORD_HASH)) {
+        let activePinHash = ADMIN_PASSWORD_HASH;
+        let maxPinAttempts = 5;
+        try {
+          const customHash = localStorage.getItem("snapera_custom_admin_pin_hash_v1");
+          if (customHash && /^[a-f0-9]{64}$/i.test(customHash)) activePinHash = customHash;
+          const v3Cfg = JSON.parse(localStorage.getItem("snapera_v3_settings") || "null");
+          if (v3Cfg && Number(v3Cfg.maxLoginAttempts) >= 3) maxPinAttempts = Number(v3Cfg.maxLoginAttempts);
+        } catch (_) {}
+        if (timingSafeEqualStr(snaperaHashCredential("admin_pin", val), activePinHash)) {
           adminPinFailCount = 0;
           adminPinLockUntil = 0;
           const enteredBooth = (boothInp ? boothInp.value : "").trim();
@@ -9816,10 +9900,10 @@ Terima kasih sudah berfoto di ${brandName}!`;
           switchAppMode("admin");
         } else {
           adminPinFailCount += 1;
-          if (adminPinFailCount >= 5) {
+          if (adminPinFailCount >= maxPinAttempts) {
             adminPinLockUntil = Date.now() + 30000;
             adminPinFailCount = 0;
-            showToast("PIN salah 5x. Akses PIN dikunci 30 detik.", "warn");
+            showToast(`PIN salah ${maxPinAttempts}x. Akses PIN dikunci 30 detik.`, "warn");
           }
           playTone(220, 0.12, "sawtooth", 0.08);
           if (err) err.classList.remove("hidden");
@@ -9960,6 +10044,41 @@ Terima kasih sudah berfoto di ${brandName}!`;
       document.getElementById("btnSimulateTicketValid").addEventListener("click", () => {
         state.payment.discountAmount = state.payment.basePrice + (state.payment.printQty - 1) * state.payment.extraPrintPrice;
         completePayment("Tiket QR valid! Sesi dimulai.", "Scan Ticket");
+      });
+      document.getElementById("btnVerifyTicketCode")?.addEventListener("click", () => {
+        const raw = (document.getElementById("inputTicketCode")?.value || "").trim().toUpperCase();
+        if (!raw) { showToast("Masukkan kode tiket QR terlebih dahulu.", "warn"); return; }
+        const tickets = Array.isArray(state.admin.tickets) ? state.admin.tickets : [];
+        const t = tickets.find(item => String(item.code).toUpperCase() === raw);
+        if (!t) { showToast("Kode tiket QR tidak ditemukan.", "warn"); return; }
+        if (t.expiresAt && Date.now() > t.expiresAt) { showToast("Tiket QR sudah kedaluwarsa.", "warn"); return; }
+        if (t.maxUses > 0 && (t.usedCount || 0) >= t.maxUses) { showToast("Kuota pemakaian tiket QR sudah habis.", "warn"); return; }
+        const activeBooth = window.__snaperaAuthSession?.boothId || "booth1";
+        if (t.boothScope && t.boothScope !== "all" && window.__snaperaAuthSession?.role === "booth" && t.boothScope !== activeBooth) {
+          showToast(`Tiket ini hanya berlaku di ${getTicketScopeLabel(t.boothScope)}.`, "warn");
+          return;
+        }
+        t.usedCount = (t.usedCount || 0) + 1;
+        savePersistentState();
+        renderAdminTickets();
+        const total = state.payment.basePrice + (state.payment.printQty - 1) * state.payment.extraPrintPrice;
+        if (t.purpose === "discount_nominal") {
+          state.payment.discountAmount = Math.min(total, t.discountVal || 10000);
+          const rem = Math.max(0, total - state.payment.discountAmount);
+          if (rem === 0) {
+            completePayment(`Tiket potongan ${formatRp(t.discountVal)} valid! Sesi dimulai.`, `QR Ticket (${t.code})`);
+          } else {
+            updatePaywallPrice();
+            showToast(`Potongan ${formatRp(t.discountVal)} diterapkan! Sisa bayar ${formatRp(rem)}.`, "success");
+            showPaywallSub("qris");
+          }
+        } else {
+          if (t.purpose === "vip_bundle" && state.payment.printQty < 4) {
+            state.payment.printQty = Math.min(4, Math.max(state.payment.printQty, 2));
+          }
+          state.payment.discountAmount = state.payment.basePrice + (state.payment.printQty - 1) * state.payment.extraPrintPrice;
+          completePayment(`Tiket ${getTicketPurposeLabel(t)} valid! Sesi dimulai.`, `QR Ticket (${t.code})`);
+        }
       });
 
       // Layout & Single-Camera Capture + Retake
@@ -10302,12 +10421,143 @@ Terima kasih sudah berfoto di ${brandName}!`;
         document.getElementById("newVoucherCode").value = "";
         openModal("modalAdminVoucher");
       };
-      const openCreateTicketModal = () => {
-        const code = generateSecureTicketCode();
-        document.getElementById("adminTicketCodeText").textContent = code;
-        drawProceduralQR("adminTicketQrCanvas", code);
-        openModal("modalAdminTicket");
+      let currentModalTicket = null;
+      const syncTicketMetaPreview = (ticketObj) => {
+        const purpose = ticketObj ? ticketObj.purpose : (document.getElementById("ticketPurpose")?.value || "free_session");
+        const discountVal = ticketObj ? (ticketObj.discountVal || 10000) : (parseInt(document.getElementById("ticketDiscountVal")?.value, 10) || 10000);
+        const boothScope = ticketObj ? ticketObj.boothScope : (document.getElementById("ticketBoothScope")?.value || "all");
+        const maxUses = ticketObj ? ticketObj.maxUses : parseInt(document.getElementById("ticketMaxUses")?.value || "1", 10);
+        const expiryDays = ticketObj ? ticketObj.expiryDays : parseInt(document.getElementById("ticketExpiryDays")?.value || "7", 10);
+        const note = ticketObj ? (ticketObj.note || "") : (document.getElementById("ticketNote")?.value.trim() || "");
+        const discWrap = document.getElementById("ticketDiscountWrap");
+        if (discWrap) discWrap.classList.toggle("hidden", purpose !== "discount_nominal");
+        const badge = document.getElementById("adminTicketMetaBadge");
+        if (badge) {
+          const pLabel = getTicketPurposeLabel({ purpose, discountVal });
+          const bLabel = getTicketScopeLabel(boothScope);
+          const uLabel = maxUses > 0 ? `${maxUses}× Pakai` : "Unlimited";
+          const eLabel = expiryDays > 0 ? `${expiryDays} Hari` : "Tanpa Batas";
+          badge.textContent = `${pLabel} • ${bLabel} • ${uLabel} • ${eLabel}${note ? " • " + note : ""}`;
+        }
       };
+
+      const renderTicketInModal = (ticketObj) => {
+        currentModalTicket = ticketObj;
+        document.getElementById("adminTicketCodeText").textContent = ticketObj.code;
+        drawProceduralQR("adminTicketQrCanvas", ticketObj.code);
+        if (document.getElementById("ticketPurpose")) document.getElementById("ticketPurpose").value = ticketObj.purpose || "free_session";
+        if (document.getElementById("ticketDiscountVal")) document.getElementById("ticketDiscountVal").value = ticketObj.discountVal || 10000;
+        if (document.getElementById("ticketBoothScope")) document.getElementById("ticketBoothScope").value = ticketObj.boothScope || "all";
+        if (document.getElementById("ticketMaxUses")) document.getElementById("ticketMaxUses").value = String(ticketObj.maxUses ?? 1);
+        if (document.getElementById("ticketExpiryDays")) document.getElementById("ticketExpiryDays").value = String(ticketObj.expiryDays ?? 7);
+        if (document.getElementById("ticketNote")) document.getElementById("ticketNote").value = ticketObj.note || "";
+        syncTicketMetaPreview(ticketObj);
+        openModal("modalAdminTicket");
+        if (window.lucide) lucide.createIcons();
+      };
+      window.__snaperaShowTicketInModal = renderTicketInModal;
+
+      const openCreateTicketModal = () => {
+        const previewCode = generateSecureTicketCode();
+        currentModalTicket = {
+          code: previewCode,
+          purpose: document.getElementById("ticketPurpose")?.value || "free_session",
+          discountVal: parseInt(document.getElementById("ticketDiscountVal")?.value, 10) || 10000,
+          boothScope: document.getElementById("ticketBoothScope")?.value || "all",
+          maxUses: parseInt(document.getElementById("ticketMaxUses")?.value || "1", 10),
+          expiryDays: parseInt(document.getElementById("ticketExpiryDays")?.value || "7", 10),
+          note: ""
+        };
+        if (document.getElementById("ticketNote")) document.getElementById("ticketNote").value = "";
+        document.getElementById("adminTicketCodeText").textContent = previewCode;
+        drawProceduralQR("adminTicketQrCanvas", previewCode);
+        syncTicketMetaPreview(null);
+        openModal("modalAdminTicket");
+        if (window.lucide) lucide.createIcons();
+      };
+
+      ["ticketPurpose", "ticketDiscountVal", "ticketBoothScope", "ticketMaxUses", "ticketExpiryDays", "ticketNote"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(el.tagName === "INPUT" ? "input" : "change", () => syncTicketMetaPreview(null));
+      });
+
+      document.getElementById("btnGenerateSaveTicket")?.addEventListener("click", () => {
+        if (!Array.isArray(state.admin.tickets)) state.admin.tickets = [];
+        const code = generateSecureTicketCode();
+        const purpose = document.getElementById("ticketPurpose")?.value || "free_session";
+        const discountVal = Math.max(1000, parseInt(document.getElementById("ticketDiscountVal")?.value, 10) || 10000);
+        const boothScope = document.getElementById("ticketBoothScope")?.value || "all";
+        const maxUses = parseInt(document.getElementById("ticketMaxUses")?.value || "1", 10);
+        const expiryDays = parseInt(document.getElementById("ticketExpiryDays")?.value || "7", 10);
+        const note = (document.getElementById("ticketNote")?.value || "").trim().slice(0, 40);
+        const now = Date.now();
+        const ticket = {
+          code,
+          purpose,
+          discountVal,
+          boothScope,
+          maxUses,
+          usedCount: 0,
+          expiryDays,
+          expiresAt: expiryDays > 0 ? now + expiryDays * 86400000 : 0,
+          note,
+          createdAt: now
+        };
+        state.admin.tickets.unshift(ticket);
+        savePersistentState();
+        renderTicketInModal(ticket);
+        renderAdminTickets();
+        playSuccessChime();
+        showToast(`Tiket QR ${code} berhasil dibuat & disimpan!`, "success");
+      });
+
+      document.getElementById("btnCopyAdminTicket")?.addEventListener("click", async () => {
+        const code = document.getElementById("adminTicketCodeText")?.textContent?.trim() || "";
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast(`Kode ${code} disalin ke clipboard.`, "success");
+        } catch {
+          showToast(`Kode tiket: ${code}`, "info");
+        }
+      });
+
+      document.getElementById("btnDownloadAdminTicket")?.addEventListener("click", () => {
+        const qrCanvas = document.getElementById("adminTicketQrCanvas");
+        const code = document.getElementById("adminTicketCodeText")?.textContent?.trim() || "TKT-SNAPERA";
+        const meta = document.getElementById("adminTicketMetaBadge")?.textContent?.trim() || "";
+        if (!qrCanvas) return;
+        const out = document.createElement("canvas");
+        out.width = 480;
+        out.height = 580;
+        const ctx = out.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, out.width, out.height);
+        ctx.fillStyle = "#7c6ae8";
+        ctx.fillRect(0, 0, out.width, 76);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("SNAPERA QR TICKET", out.width / 2, 48);
+        ctx.drawImage(qrCanvas, 100, 104, 280, 280);
+        ctx.fillStyle = "#18181b";
+        ctx.font = "800 24px monospace";
+        ctx.fillText(code, out.width / 2, 434);
+        ctx.fillStyle = "#52525b";
+        ctx.font = "600 14px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(meta.slice(0, 56), out.width / 2, 474);
+        if (meta.length > 56) ctx.fillText(meta.slice(56, 112), out.width / 2, 498);
+        ctx.fillStyle = "#a1a1aa";
+        ctx.font = "600 12px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("Pindai di menu Scan Ticket Kiosk Snapera", out.width / 2, 544);
+        const a = document.createElement("a");
+        a.href = out.toDataURL("image/png");
+        a.download = `Snapera-${code}.png`;
+        a.click();
+        showToast(`QR ${code} berhasil diunduh (PNG).`, "success");
+      });
+
+      document.getElementById("btnCloseAdminTicketX")?.addEventListener("click", () => closeModal("modalAdminTicket"));
       document.getElementById("btnTileCreateVoucher").addEventListener("click", openCreateVoucherModal);
       document.getElementById("btnTxCreateVoucher").addEventListener("click", openCreateVoucherModal);
       document.getElementById("btnTileCreateTicket").addEventListener("click", openCreateTicketModal);
@@ -12058,7 +12308,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
           }
 
           window.__snaperaBoothStatesRef = boothStates;
-          window.__snaperaWriteBoothState = writeBoothState;
+          window.__snaperaWriteBoothState = async (bid, patch) => {
+            await persistBoothCloud(bid, patch);
+            renderAdminBoothCards();
+            renderAdminBoothThemeGrid();
+            renderAdminBoothPrinterGrid();
+            applyActiveWelcomeTheme();
+          };
           if (typeof window.__snaperaSyncBoothBadgesV3 === "function") {
             window.__snaperaSyncBoothBadgesV3(boothStates);
           }
@@ -12280,13 +12536,15 @@ Terima kasih sudah berfoto di ${brandName}!`;
         const openAdminMobileDrawer = () => {
           if (!adminSidebarEl) return;
           adminSidebarEl.classList.remove("-translate-x-full");
-          adminSidebarEl.classList.add("translate-x-0");
-          if (adminSidebarBackdrop) adminSidebarBackdrop.classList.remove("hidden");
+          if (window.innerWidth < 1024) {
+            adminSidebarEl.classList.add("translate-x-0");
+            if (adminSidebarBackdrop) adminSidebarBackdrop.classList.remove("hidden");
+          }
         };
         const closeAdminMobileDrawer = () => {
           if (!adminSidebarEl) return;
-          adminSidebarEl.classList.add("-translate-x-full");
-          adminSidebarEl.classList.remove("translate-x-0");
+          // Desktop uses floating capsule sidebar (never slide off-screen); mobile uses bottom capsule nav
+          adminSidebarEl.classList.remove("-translate-x-full", "translate-x-0");
           if (adminSidebarBackdrop) adminSidebarBackdrop.classList.add("hidden");
         };
         window.__snaperaCloseAdminMobileDrawer = closeAdminMobileDrawer;
@@ -12463,8 +12721,13 @@ Terima kasih sudah berfoto di ${brandName}!`;
           btnBrandToggle.addEventListener("click", () => {
             const sb = document.getElementById("adminSidebar");
             if (sb && sb.classList.contains("sidebar-collapsed")) {
+              sb.classList.remove("sidebar-collapsed");
+              try { localStorage.setItem("snapera_admin_sidebar_collapsed", "0"); } catch (_) {}
               const toggleBtn = document.getElementById("btnToggleAdminSidebar");
-              if (toggleBtn) toggleBtn.click();
+              if (toggleBtn) {
+                toggleBtn.innerHTML = `<i data-lucide="panel-left-close" class="w-4 h-4"></i>`;
+                if (window.lucide) lucide.createIcons();
+              }
             }
           });
         }
@@ -12483,7 +12746,8 @@ Terima kasih sudah berfoto di ${brandName}!`;
           { label: "Galeri Sesi", sub: "Arsip HD PNG & Live GIF", page: "gallery" },
           { label: "Pengaturan — Keamanan & Akun", sub: "SHA-256, brute-force, ubah PIN admin", page: "settings", sdTab: "security" },
           { label: "Pengaturan — Umum & Timer", sub: "Preset timer, durasi sesi foto bebas retake", page: "settings", sdTab: "timer" },
-          { label: "Pengaturan — Branding & Arsip", sub: "Tema login/admin, kualitas ekspor, QR unduh", page: "settings", sdTab: "branding" },
+          { label: "Pengaturan — Tema & Tampilan", sub: "Tema halaman login, admin, dan animasi logo", page: "settings", sdTab: "theme" },
+          { label: "Pengaturan — Branding & Arsip", sub: "Footer photostrip, kualitas ekspor, QR unduh", page: "settings", sdTab: "branding" },
           { label: "Pengaturan — Email Relay", sub: "Apps Script webhook & EmailJS", page: "settings", sdTab: "email" }
         ];
 
@@ -12955,8 +13219,34 @@ Terima kasih sudah berfoto di ${brandName}!`;
             if (typeof savedV3.qrDownload === "boolean" && document.getElementById("sdQrDownloadEnabled")) document.getElementById("sdQrDownloadEnabled").checked = savedV3.qrDownload;
             if (savedV3.maxCopies && document.getElementById("sdMaxCopies")) document.getElementById("sdMaxCopies").value = savedV3.maxCopies;
             if (savedV3.autoLockIdle && document.getElementById("sdAutoLockIdle")) document.getElementById("sdAutoLockIdle").value = savedV3.autoLockIdle;
+            if (savedV3.maxLoginAttempts && document.getElementById("sdMaxLoginAttempts")) document.getElementById("sdMaxLoginAttempts").value = savedV3.maxLoginAttempts;
           }
         } catch (_) {}
+
+        // Admin Idle Auto-Lock Watchdog (respects sdAutoLockIdle)
+        let lastAdminActivity = Date.now();
+        const bumpAdminActivity = () => { lastAdminActivity = Date.now(); };
+        ["click", "keydown", "touchstart", "pointerdown"].forEach((ev) => {
+          window.addEventListener(ev, bumpAdminActivity, { passive: true });
+        });
+        setInterval(() => {
+          const adminWrap = document.getElementById("adminAppWrapper");
+          if (!adminWrap || adminWrap.classList.contains("hidden")) {
+            lastAdminActivity = Date.now();
+            return;
+          }
+          let idleMins = 15;
+          try {
+            const cfg = JSON.parse(localStorage.getItem(V3_SETTINGS_KEY) || "null");
+            if (cfg && Number(cfg.autoLockIdle) >= 5) idleMins = Number(cfg.autoLockIdle);
+          } catch (_) {}
+          if (Date.now() - lastAdminActivity > idleMins * 60 * 1000) {
+            lastAdminActivity = Date.now();
+            showToast(`Admin idle ${idleMins} menit — kembali ke layar depan otomatis.`, "info");
+            const backBtn = document.getElementById("btnAdminLogout");
+            if (backBtn) backBtn.click();
+          }
+        }, 30000);
 
         const saveBtn = document.getElementById("btnSaveSettingDevice");
         if (saveBtn) {
@@ -12967,14 +13257,16 @@ Terima kasih sudah berfoto di ${brandName}!`;
               galleryRetention: document.getElementById("sdGalleryRetention")?.value || "30",
               qrDownload: !!document.getElementById("sdQrDownloadEnabled")?.checked,
               maxCopies: Number(document.getElementById("sdMaxCopies")?.value || 4),
-              autoLockIdle: Number(document.getElementById("sdAutoLockIdle")?.value || 15)
+              autoLockIdle: Math.max(5, Math.min(120, Number(document.getElementById("sdAutoLockIdle")?.value || 15))),
+              maxLoginAttempts: Math.max(3, Math.min(10, Number(document.getElementById("sdMaxLoginAttempts")?.value || 5)))
             };
             try { localStorage.setItem(V3_SETTINGS_KEY, JSON.stringify(v3Payload)); } catch (_) {}
             const newPinEl = document.getElementById("sdNewAdminPin");
-            if (newPinEl && newPinEl.value.trim().length >= 6 && typeof sha256Sync === "function") {
+            if (newPinEl && newPinEl.value.trim().length >= 6 && typeof snaperaHashCredential === "function") {
               try {
-                localStorage.setItem("snapera_custom_admin_pin_hash_v1", sha256Sync("snapera-v2-salt::pin::" + newPinEl.value.trim()));
+                localStorage.setItem("snapera_custom_admin_pin_hash_v1", snaperaHashCredential("admin_pin", newPinEl.value.trim()));
                 newPinEl.value = "";
+                showToast("PIN Admin baru berhasil dienkripsi & diperbarui!", "success");
               } catch (_) {}
             }
           });
